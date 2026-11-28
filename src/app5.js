@@ -280,7 +280,7 @@ function printInvoice(v){
     '<div class="top" style="margin-top:26px"><div><div class="mute">' + B2("Bill to", "ลูกค้า") + '</div><b>' + esc(v.to) + "</b>" + (v.email ? "<br>" + esc(v.email) : "") + '</div><div><div class="mute">' + B2("Issued", "วันที่ออก") + '</div>' + D(niceY(v.issued)) + '<div class="mute" style="margin-top:6px">' + B2("Due", "ครบกำหนด") + '</div>' + D(niceY(v.due)) + "</div></div>" +
     "<table><tr><th>" + B2("Description", "รายการ") + "</th><th class=r>" + B2("Qty", "จำนวน") + "</th><th class=r>" + B2("Price", "ราคา") + "</th><th class=r>" + B2("Amount", "จำนวนเงิน") + "</th></tr>" + rows + "</table>" +
     '<table class="tot"><tr><td class=r>' + B2("Subtotal", "รวมก่อน VAT") + '</td><td class=r style="width:160px">' + baht(sub) + "</td></tr><tr><td class=r>" + (v.vat ? B2("VAT 7%", "ภาษีมูลค่าเพิ่ม 7%") : B2("No VAT", "ไม่มี VAT")) + "</td><td class=r>" + baht(tot - sub) + '</td></tr><tr class="big"><td class=r>' + B2("Total", "รวมทั้งสิ้น") + '</td><td class=r>' + baht(tot) + "</td></tr></table>" +
-    (v.paid ? "<p><b>" + (TH ? "ชำระแล้วเมื่อ " + D(niceY(v.paid)) : "Paid on " + niceY(v.paid) + ".") + "</b></p>" : "") + '<p class="note">' + (TH ? "จัดทำด้วย ThuraGirl (เวอร์ชันทดสอบ)" : "Made with ThuraGirl (test build).") + '</p></main></body></html>';
+    (v.paid ? "<p><b>" + (TH ? "ชำระแล้วเมื่อ " + D(niceY(v.paid)) : "Paid on " + niceY(v.paid) + ".") + "</b></p>" : "") + '<p class="note">' + (TH ? "จัดทำด้วยธุระเกิร์ล (เวอร์ชันทดสอบ)" : "Made with ThuraGirl (test build).") + '</p></main></body></html>';
   var url = URL.createObjectURL(new Blob([h], { type: "text/html" })), w = window.open(url, "_blank");
   if (!w){ var a = document.createElement("a"); a.href = url; a.download = v.id + ".html"; document.body.appendChild(a); a.click(); a.remove(); toast("Saved the invoice as a file"); }
   setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
@@ -304,7 +304,7 @@ function openRemind(v, initial){
   var known = knownEmail(u, v.to), sug = !v.email && known;
   if (sug) v.email = known;
   var em = fld("Send to", v.email, { type: "email", ph: "customer@example.com", on: function(x){ v.email = x.trim(); rememberEmail(u, v.to, v.email); save(); hint.hidden = true; } }); b.appendChild(em);
-  var hint = el("p", "em-hint", sug ? L("Suggested from your contacts. Change it if it should go to someone else.", "แนะนำจากรายชื่อติดต่อของคุณ แก้ได้ถ้าต้องส่งให้คนอื่น") : !v.email ? L("No email for " + v.to + " yet. Add it once and I remember it for next time.", "ยังไม่มีอีเมลของ " + v.to + " ใส่ครั้งเดียว หนูจำไว้ให้ครั้งหน้า") : "");
+  var hint = el("p", "em-hint", sug ? L("Suggested from your contacts. Change it if it should go to someone else.", "แนะนำจากรายชื่อติดต่อของคุณ แก้ได้ถ้าต้องส่งให้คนอื่น") : !v.email ? L("No email for " + v.to + " yet. Add it once and I remember it for next time.", "ยังไม่มีอีเมลของ " + v.to + " ใส่ครั้งเดียว ครั้งหน้าจะจำไว้ให้ค่ะ") : "");
   hint.hidden = !hint.textContent; hint.setAttribute("data-noi18n", ""); b.appendChild(hint);
   var ta = fld("Message", msg, { area: 1, wide: 1 }); $("textarea", ta).rows = 8; b.appendChild(ta);
   function done(how){ if (!initial){ v.reminded = today(); } else v.sent = today(); save(); refresh(); closeGS(); toast(how); }
@@ -485,7 +485,7 @@ function micToggle(){
   r.onstart = function(){ chat.on = true; mic.classList.add("rec"); mic.setAttribute("aria-pressed", "true"); inp.placeholder = L("Listening…", "กำลังฟัง…"); };
   r.onresult = function(ev){ var s = ""; for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; inp.value = s; $("#b-send").disabled = !s.trim(); if (ev.results[ev.results.length - 1].isFinal) got = s; };
   r.onerror = function(ev){ if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast("Microphone access is blocked. Allow it for this site to talk to me."); else if (ev.error === "no-speech") toast("I didn't hear anything. Tap the mic and try again."); else if (ev.error !== "aborted") toast(L("Voice input stopped. Tap the mic to try again.", "การรับเสียงหยุดไป แตะไมค์เพื่อลองอีกครั้ง")); };
-  r.onend = function(){ chat.on = false; mic.classList.remove("rec"); mic.setAttribute("aria-pressed", "false"); inp.placeholder = L("Ask ThuraGirl", "ถาม ThuraGirl"); if (got.trim()) ask(got); };
+  r.onend = function(){ chat.on = false; mic.classList.remove("rec"); mic.setAttribute("aria-pressed", "false"); inp.placeholder = L("Ask ThuraGirl", "ถามธุระเกิร์ล"); if (got.trim()) ask(got); };
   chat.rec = r; try { r.start(); } catch (e) { toast("Voice input could not start."); }
 }
 function chatFile(f){ anyUpload(f); }

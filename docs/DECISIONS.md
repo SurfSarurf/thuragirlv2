@@ -30,4 +30,5 @@ Decided by the product owner during v2 design. Build to these unless they are ch
 | Updates in place | Actions refresh the page without jumping to the top or replaying the entrance animation. |
 | Design | Option B: neutral greys plus one teal accent; red only for overdue text; amber only for stale items; pink only in the logo; thin line icons; no emoji. EN and TH, day and night, including the auditor pages and the landing screenshots. |
 | Security | Passkey offered as the recommended sign-in; authenticator-app 2FA with backup codes for owners and auditors. Auditor sessions last 12 hours. |
+| Brand writing | The name is "ThuraGirl" in English text; lowercase "thuragirl" only in the logo, domain and handles; "ธุระเกิร์ล" inside Thai text. In Thai she never calls herself หนู, ดิฉัน or เรา: drop the pronoun, or use ธุระเกิร์ล where a subject is needed, with ค่ะ/นะคะ for warmth. Thai lines are rewritten to read naturally, not swapped word for word. |
 | Versions | v1 lives in the `thuragirl` repository and is not touched. v2 is this repository. |

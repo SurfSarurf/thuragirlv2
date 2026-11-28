@@ -4,7 +4,7 @@ function syncSteps(u){
   var c = u.setup.conn || {}, has = function(ks){ return ks.some(function(k){ return !!c[k]; }); };
   return [
     { k: "bank", on: !!(u.banks || []).length, ic: "i-pay", t: L("Connect your bank", "เชื่อมต่อบัญชีธนาคาร"), m: L("Your cash, money in and out", "เงินสด เงินเข้าและออก"), b: L("Connect", "เชื่อมต่อ"), fn: function(){ openUpload(); } },
-    { k: "books", on: has(BOOKS_K), ic: "i-doc", t: L("Sync your books", "ซิงก์บัญชี"), m: L("Your accounting app, or let ThuraGirl keep them", "โปรแกรมบัญชีของคุณ หรือให้ ThuraGirl ทำให้"), b: L("Choose", "เลือก"), fn: function(){ openConnect(false); } },
+    { k: "books", on: has(BOOKS_K), ic: "i-doc", t: L("Sync your books", "ซิงก์บัญชี"), m: L("Your accounting app, or let ThuraGirl keep them", "โปรแกรมบัญชีของคุณ หรือให้ธุระเกิร์ลทำให้"), b: L("Choose", "เลือก"), fn: function(){ openConnect(false); } },
     { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("POS and delivery. Optional", "POS และเดลิเวอรี ไม่บังคับ"), b: L("Add", "เพิ่ม"), fn: function(){ openConnect(false); } }
   ];
 }
@@ -44,5 +44,5 @@ function paintSync(u){
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
-  if (Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can start on your books.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วหนูจะเริ่มทำบัญชีให้")); }, 1200); }
+  if (Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can start on your books.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
 }

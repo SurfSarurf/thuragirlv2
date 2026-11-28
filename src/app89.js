@@ -1,6 +1,6 @@
 /* ── forgot password: ask for the email, send a link, set a new password ── */
 function openForgot(prefill, onDone){
-  var b = openGS(L("Password", "รหัสผ่าน"), L("Reset your password", "ตั้งรหัสผ่านใหม่"), L("I send a link to your email. It works for 30 minutes.", "หนูจะส่งลิงก์ไปที่อีเมลของคุณ ใช้ได้ 30 นาที"));
+  var b = openGS(L("Password", "รหัสผ่าน"), L("Reset your password", "ตั้งรหัสผ่านใหม่"), L("I send a link to your email. It works for 30 minutes.", "จะส่งลิงก์ไปที่อีเมลของคุณ ใช้ได้ 30 นาที"));
   var st = { email: prefill || "" };
   var f = fld(L("Email", "อีเมล"), st.email, { type: "email", ph: "you@company.co.th", on: function(v){ st.email = v; go2.disabled = !/^\S+@\S+\.\S+$/.test(v.trim()); } });
   b.appendChild(f);
@@ -40,7 +40,7 @@ function newPass(acc, onDone){
 /* ── delete my account (PDPA right to erasure) ── */
 function deleteCard(u, root){
   var c = card(L("Delete my account", "ลบบัญชีของฉัน"));
-  c.appendChild(el("p", "st-p", L("This removes your sign-in, your companies' books, files and settings from ThuraGirl. Filed tax records we must keep by law are kept for 5 years, then deleted.", "ลบการเข้าสู่ระบบ บัญชี ไฟล์ และการตั้งค่าของบริษัทคุณออกจาก ThuraGirl เอกสารภาษีที่ยื่นแล้วซึ่งกฎหมายกำหนดให้เก็บ จะเก็บไว้ 5 ปีแล้วลบ")));
+  c.appendChild(el("p", "st-p", L("This removes your sign-in, your companies' books, files and settings from ThuraGirl. Filed tax records we must keep by law are kept for 5 years, then deleted.", "ลบการเข้าสู่ระบบ บัญชี ไฟล์ และการตั้งค่าของบริษัทคุณออกจากธุระเกิร์ล เอกสารภาษีที่ยื่นแล้วซึ่งกฎหมายกำหนดให้เก็บ จะเก็บไว้ 5 ปีแล้วลบ")));
   c.appendChild(btn("pill soft danger-out", L("Delete my account", "ลบบัญชีของฉัน"), function(){ openDelete(u); }));
   root.appendChild(c);
 }
@@ -59,7 +59,7 @@ function openDelete(u){
   });
   del.disabled = true;
   b.appendChild(foot(btn("pill soft", L("Keep my account", "เก็บบัญชีไว้"), closeGS), del));
-  b.appendChild(el("p", "tnote", L("Test build: this clears the account from this browser. The live app also deletes it from ThuraGirl's servers and emails you a confirmation.", "เวอร์ชันทดสอบ: ลบบัญชีออกจากเบราว์เซอร์นี้ ระบบจริงจะลบออกจากเซิร์ฟเวอร์ของ ThuraGirl และส่งอีเมลยืนยันให้")));
+  b.appendChild(el("p", "tnote", L("Test build: this clears the account from this browser. The live app also deletes it from ThuraGirl's servers and emails you a confirmation.", "เวอร์ชันทดสอบ: ลบบัญชีออกจากเบราว์เซอร์นี้ ระบบจริงจะลบออกจากเซิร์ฟเวอร์ของธุระเกิร์ล และส่งอีเมลยืนยันให้")));
 }
 
 /* ── demo: /dashboard/#/demo opens a ready-made restaurant with sample books, no sign-up ── */

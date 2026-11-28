@@ -167,8 +167,8 @@ function renderBrief(){
     ["That's all for today. Enjoy your coffee, {n}.", "วันนี้มีแค่นี้ ดื่มกาแฟให้อร่อยนะคะ คุณ {n}"],
     ["That's everything. Go get them, {n}.", "ครบแล้วค่ะ ลุยเลยนะคะ คุณ {n}"],
     ["All caught up. Have a lovely day, {n}.", "ตามทันหมดแล้ว ขอให้เป็นวันที่ดีนะคะ คุณ {n}"],
-    ["The books are in good hands. Off you go, {n}.", "บัญชีอยู่ในมือหนูแล้ว ไปทำงานได้เลยค่ะ คุณ {n}"],
-    ["That's the lot. I'll keep an eye on things, {n}.", "หมดแล้วค่ะ เดี๋ยวหนูคอยดูให้นะคะ คุณ {n}"],
+    ["The books are in good hands. Off you go, {n}.", "บัญชีอยู่ในมือธุระเกิร์ลแล้ว ไปทำงานได้เลยค่ะ คุณ {n}"],
+    ["That's the lot. I'll keep an eye on things, {n}.", "หมดแล้วค่ะ เดี๋ยวธุระเกิร์ลคอยดูให้นะคะ คุณ {n}"],
     ["Done for now. Take a breath, {n}.", "เท่านี้ก่อนค่ะ พักหายใจสักนิดนะคะ คุณ {n}"],
     ["You're all set. Make it a good one, {n}.", "พร้อมแล้วค่ะ ขอให้วันนี้ดีนะคะ คุณ {n}"]];
   var bye = wd === 1 ? ["That's your week started. Have a good one, {n}.", "เริ่มต้นสัปดาห์เรียบร้อย ขอให้เป็นสัปดาห์ที่ดีนะคะ คุณ {n}"]

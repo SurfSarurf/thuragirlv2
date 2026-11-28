@@ -62,7 +62,7 @@ function cogsSheet(F){
   li(L("Cost of goods sold", "ต้นทุนขาย"), baht(F.cogs));
   b.appendChild(ul);
   var st = stockAt(u, F.to);
-  b.appendChild(NIx(el("p", "tnote", st ? L("Stock on hand " + baht(st.v) + ", counted " + niceY(st.d) + ". Count it at each month end and I keep cost of sales exact.", "สต็อกคงเหลือ " + baht(st.v) + " นับเมื่อ " + dmy(st.d) + " นับทุกสิ้นเดือนแล้วหนูจะคำนวณต้นทุนขายได้แม่นยำ")
+  b.appendChild(NIx(el("p", "tnote", st ? L("Stock on hand " + baht(st.v) + ", counted " + niceY(st.d) + ". Count it at each month end and I keep cost of sales exact.", "สต็อกคงเหลือ " + baht(st.v) + " นับเมื่อ " + dmy(st.d) + " นับทุกสิ้นเดือน ต้นทุนขายจะได้แม่นยำค่ะ")
     : L("No stock count yet, so all stock bought counts as used. Add a count at month end for an exact figure.", "ยังไม่มีการนับสต็อก จึงนับสต็อกที่ซื้อทั้งหมดเป็นของที่ใช้ไป นับสต็อกสิ้นเดือนเพื่อให้ได้ตัวเลขที่แม่นยำ"))));
   b.appendChild(btn("pill soft wide", L("Count stock now", "นับสต็อกตอนนี้"), function(){ closeGS(); stockSheet({ end: today(), month: MONTH[day(today()).getMonth()] }); }));
   var d = { v: "" };
@@ -99,7 +99,7 @@ function bsPrint(S){
   r("h", "Liabilities", "หนี้สิน"); S.liabs.forEach(function(x){ r("r", x[0], BS_TH[x[0]] || x[0], x[1], 2); }); r("s", "Total liabilities", "รวมหนี้สิน", S.tL);
   r("g", "Owner's equity", "ส่วนของผู้ถือหุ้น", S.eq);
   var M = { isModel: 1, th: th, rows: rows, co: coName(u), taxid: (u.company || {}).taxid || "", title: th ? "งบแสดงฐานะการเงิน" : "Statement of financial position", period: (th ? "ณ วันที่ " : "As of ") + niceY(S.asOf), unit: th ? "หน่วย: บาท" : "Amounts in Thai Baht",
-    note: th ? "จัดทำโดย ThuraGirl เป็นงบภายในที่ยังไม่ผ่านการตรวจสอบ ส่วนของผู้ถือหุ้นคำนวณจากสินทรัพย์หักหนี้สิน" : "Prepared by ThuraGirl. Unaudited management accounts; owner's equity is assets less liabilities.", made: (th ? "จัดทำวันที่ " : "Prepared ") + niceY(today()), file: "BS-" + S.asOf };
+    note: th ? "จัดทำโดยธุระเกิร์ล เป็นงบภายในที่ยังไม่ผ่านการตรวจสอบ ส่วนของผู้ถือหุ้นคำนวณจากสินทรัพย์หักหนี้สิน" : "Prepared by ThuraGirl. Unaudited management accounts; owner's equity is assets less liabilities.", made: (th ? "จัดทำวันที่ " : "Prepared ") + niceY(today()), file: "BS-" + S.asOf };
   plPrint(M);
 }
 
@@ -162,7 +162,7 @@ function profitTileFix(){
 function payPick(){
   var u = me(), open = (u.bills || []).filter(function(v){ return !v.paid; }).sort(function(a, b){ return a.due < b.due ? -1 : 1; });
   if (!open.length){ startPayFlow(); return; }
-  var b = openGS(L("Pay", "จ่าย"), L("Which bill?", "จ่ายบิลไหน"), L("Bills I already have. Tap one to pay it, so nothing is typed twice.", "บิลที่หนูมีอยู่แล้ว แตะเพื่อจ่าย จะได้ไม่ต้องกรอกซ้ำ")); NIx(b);
+  var b = openGS(L("Pay", "จ่าย"), L("Which bill?", "จ่ายบิลไหน"), L("Bills I already have. Tap one to pay it, so nothing is typed twice.", "บิลที่มีอยู่แล้ว แตะเพื่อจ่าย จะได้ไม่ต้องกรอกซ้ำ")); NIx(b);
   var list = el("div", "co-list");
   open.forEach(function(v){
     var late = v.due < today(), r = el("button", "co-row"); r.type = "button";
@@ -190,7 +190,7 @@ openBill = function(v){
     box.appendChild(el("small", "", billKind(v) === "stock" ? L("Goes to stock on hand, and into cost of goods sold as it is used.", "เข้าสต็อกคงเหลือ และเป็นต้นทุนขายเมื่อใช้ไป") : billKind(v) === "asset" ? L("Equipment is an asset. Your auditor spreads its cost over its life.", "อุปกรณ์เป็นสินทรัพย์ ผู้สอบบัญชีจะทยอยตัดค่าเสื่อมตามอายุการใช้งาน") : L("Counts as a cost in the month of the bill.", "นับเป็นค่าใช้จ่ายในเดือนของบิล")));
   }
   var lk = el("p", "st-p");
-  lk.textContent = v.paid ? (v.tx ? L("Linked to the bank line on " + niceY(v.tx.split("|")[1]) + ". Counted once.", "จับคู่กับรายการธนาคารวันที่ " + dmy(v.tx.split("|")[1]) + " แล้ว นับครั้งเดียว") : L("When the payment shows up in your bank statement, I link it to this bill so it is counted once.", "เมื่อรายการจ่ายเงินขึ้นในรายการเดินบัญชี หนูจะจับคู่กับบิลนี้ให้ จึงนับครั้งเดียว"))
+  lk.textContent = v.paid ? (v.tx ? L("Linked to the bank line on " + niceY(v.tx.split("|")[1]) + ". Counted once.", "จับคู่กับรายการธนาคารวันที่ " + dmy(v.tx.split("|")[1]) + " แล้ว นับครั้งเดียว") : L("When the payment shows up in your bank statement, I link it to this bill so it is counted once.", "เมื่อรายการจ่ายเงินขึ้นในรายการเดินบัญชี จะจับคู่กับบิลนี้ให้ จึงนับครั้งเดียว"))
     : L("Mark it paid after you transfer. The bank line is matched to this bill later, not counted twice.", "กดว่าจ่ายแล้วหลังโอน ภายหลังรายการธนาคารจะถูกจับคู่กับบิลนี้ ไม่นับซ้ำ");
   box.appendChild(lk);
   b.insertBefore(box, b.firstChild);
@@ -206,7 +206,7 @@ function auditorCard(u, root){
   var ul = el("ul", "shB-l");
   [[L("Email", "อีเมล"), a.email || DEMO_AUD.email], [L("Phone", "โทรศัพท์"), a.phone || DEMO_AUD.phone]].forEach(function(x){ var li = el("li"); li.appendChild(el("span", "", x[0])); li.appendChild(el("b", "", x[1])); ul.appendChild(li); });
   c.appendChild(ul);
-  c.appendChild(el("p", "tnote", L("ThuraGirl assigns a licensed auditor (CPA) to every company. They review your months and sign the year-end statements. To ask for a change, write in the chat.", "ThuraGirl จัดผู้สอบบัญชีรับอนุญาต (CPA) ให้ทุกบริษัท ผู้สอบบัญชีตรวจบัญชีรายเดือนและลงนามงบการเงินสิ้นปี หากต้องการเปลี่ยน พิมพ์บอกในแชทได้")));
+  c.appendChild(el("p", "tnote", L("ThuraGirl assigns a licensed auditor (CPA) to every company. They review your months and sign the year-end statements. To ask for a change, write in the chat.", "ธุระเกิร์ลจัดผู้สอบบัญชีรับอนุญาต (CPA) ให้ทุกบริษัท ผู้สอบบัญชีตรวจบัญชีรายเดือนและลงนามงบการเงินสิ้นปี หากต้องการเปลี่ยน พิมพ์บอกในแชทได้")));
   root.appendChild(c);
 }
 var _renderSettings = renderSettings;

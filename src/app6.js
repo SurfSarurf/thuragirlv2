@@ -186,7 +186,7 @@ function connList(u, again, compact){
       tb.addEventListener("click", function(){
         if (tgOn) delete u.setup.conn.tgbooks; else { u.setup.conn.tgbooks = Date.now(); ["flow", "peak"].forEach(function(k){ delete u.setup.conn[k]; }); }
         save(); if (again) again(); var gsd2 = $("#gs"); if (gsd2 && !gsd2.hidden) gsd2.setAttribute("data-dirty", "1"); paintSync(u);
-        if (!tgOn) toast(L("Done. I keep your books, so there is nothing to sync.", "เรียบร้อย หนูดูแลบัญชีให้เอง ไม่ต้องเชื่อมต่อโปรแกรมใด"));
+        if (!tgOn) toast(L("Done. I keep your books, so there is nothing to sync.", "เรียบร้อย ธุระเกิร์ลดูแลบัญชีให้เอง ไม่ต้องเชื่อมต่อโปรแกรมใด"));
       });
       list.appendChild(tb);
     }
@@ -228,7 +228,7 @@ function paintEmpty(u){
   if (lock){
     var left = regLeft(u);
     h.textContent = "First, your company.";
-    p.textContent = (left ? L(left + " of 5 parts left. ", "เหลืออีก " + left + " จาก 5 ส่วน ") : L("All 5 parts are done. ", "ครบทั้ง 5 ส่วนแล้ว ")) + L("Bank statements and your dashboard open once the company is registered, and I take it to DBD for you.", "รายการเดินบัญชีและแดชบอร์ดจะเปิดเมื่อบริษัทจดทะเบียนแล้ว หนูยื่น DBD ให้เอง");
+    p.textContent = (left ? L(left + " of 5 parts left. ", "เหลืออีก " + left + " จาก 5 ส่วน ") : L("All 5 parts are done. ", "ครบทั้ง 5 ส่วนแล้ว ")) + L("Bank statements and your dashboard open once the company is registered, and I take it to DBD for you.", "รายการเดินบัญชีและแดชบอร์ดจะเปิดเมื่อบริษัทจดทะเบียนแล้ว ธุระเกิร์ลยื่น DBD ให้เอง");
   } else {
     h.textContent = (u.banks || []).length ? "Almost there." : "Welcome, " + first(u) + ".";
     p.textContent = "Connect your bank or upload a statement, and I build your dashboard from it: your cash, money in and out, and what needs you.";

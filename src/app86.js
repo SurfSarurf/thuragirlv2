@@ -34,7 +34,7 @@ function plModel(F){
     period: W("For the period " + dt(F.from) + " to " + dt(F.to), "สำหรับงวดตั้งแต่วันที่ " + dt(F.from) + " ถึงวันที่ " + dt(F.to)),
     unit: W("Amounts in Thai Baht", "หน่วย: บาท"),
     note: W("Prepared by ThuraGirl on an accrual basis from bank statements, invoices, bills and stock counts. Income tax is an estimate. Unaudited management accounts; your accountant finalises the annual financial statements under TFRS for NPAEs.",
-      "จัดทำโดย ThuraGirl ตามเกณฑ์คงค้าง จากรายการเดินบัญชี ใบแจ้งหนี้ บิล และการนับสต็อก ภาษีเงินได้เป็นตัวเลขประมาณการ เป็นงบภายในที่ยังไม่ผ่านการตรวจสอบ ผู้สอบบัญชีจะจัดทำงบการเงินประจำปีตามมาตรฐาน TFRS for NPAEs"),
+      "จัดทำโดยธุระเกิร์ล ตามเกณฑ์คงค้าง จากรายการเดินบัญชี ใบแจ้งหนี้ บิล และการนับสต็อก ภาษีเงินได้เป็นตัวเลขประมาณการ เป็นงบภายในที่ยังไม่ผ่านการตรวจสอบ ผู้สอบบัญชีจะจัดทำงบการเงินประจำปีตามมาตรฐาน TFRS for NPAEs"),
     made: W("Prepared " + dt(today()), "จัดทำวันที่ " + dt(today())),
     file: "PL-" + (coName(u) || "company").replace(/[^\w฀-๿]+/g, "-").replace(/^-|-$/g, "") + "-" + F.from + "-to-" + F.to
   };
