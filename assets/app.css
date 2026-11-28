@@ -1788,4 +1788,27 @@
     *{animation:none!important;transition:none!important}
   }
 
+  /* HR and payroll */
+  .hrtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .hrtag{font:700 11px/1 var(--font-num,inherit);letter-spacing:.02em;padding:4px 8px;border-radius:99px;background:var(--m-soft);color:var(--m-mute)}
+  .hrtag.warn{background:var(--m-tint);color:var(--m-warn)}
+  .hrsec{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--m-mute);margin:18px 0 8px}
+  .hrscan{display:grid;gap:4px;background:var(--m-soft);border-radius:18px;padding:14px 16px;margin-bottom:4px}
+  .hrscan span{font-size:13px;color:var(--m-mute)}.hrscan .pill{justify-self:start;margin-top:6px}
+  .hrbal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .hrb{background:var(--m-soft);border-radius:16px;padding:10px 12px;display:grid;gap:2px}.hrb b{font-size:20px}.hrb span{font-size:12px;color:var(--m-mute)}
+  .hrtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+  .hrt{background:var(--m-soft);border-radius:16px;padding:10px 12px;display:grid;gap:2px;min-width:0}.hrt span{font-size:12px;color:var(--m-mute)}.hrt b{font-size:17px;overflow-wrap:anywhere}
+  .hrt.on{background:var(--m-accent);color:var(--m-accent-ink)}.hrt.on span{color:var(--m-accent-ink);opacity:.8}.hrt.on b{color:var(--m-accent-ink)}
+  .hrrun{display:grid}
+  .hrr{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border:0;border-top:1px solid var(--m-line);padding:11px 2px;color:inherit;font:inherit;cursor:pointer;width:100%}
+  .hrr .a{display:grid;gap:2px;min-width:0}.hrr small{font-size:12px;color:var(--m-mute)}.hrr small.hl{color:var(--m-hint)}.hrr small.wn{color:var(--m-warn)}.hrr > .num{font-weight:800;white-space:nowrap}
+  .hrslip{display:grid}.hrslip .sl{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--m-line);font-size:14px}
+  .hrslip .sl.t{font-weight:800;border-top:1.5px solid var(--m-ink)}.hrslip .sl.big{font-size:17px}
+  .hrwarn{margin:10px 0 0;padding-left:18px;color:var(--m-warn);font-size:13px}
+  @container stage (max-width:560px){ .hrtiles{grid-template-columns:repeat(2,minmax(0,1fr))} .hrbal{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .ob-row .tx .hrtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+  .ob-row .tx .hrtags .hrtag{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;border-radius:99px;background:var(--m-bg);color:var(--m-mute);white-space:nowrap}
+  .ob-row .tx .hrtags .hrtag.warn{color:var(--m-warn)}
+
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
