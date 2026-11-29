@@ -1087,3 +1087,5 @@
   .hrtag.hrst.warn{color:var(--m-warn)}.hrtag.hrst.bad{color:var(--m-bad)}.hrtag.hrst.ok{color:var(--m-hint)}
   .hrpay .hrtiles{margin:0}
   #b-team-btn{position:relative}
+  /* top bar with four buttons: on the smallest phones the mascot stands in for the wordmark */
+  @container stage (max-width:374px){ .logo span{display:none} .navl{min-width:0} }
