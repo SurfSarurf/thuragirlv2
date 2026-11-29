@@ -166,7 +166,7 @@ function renderSettings(){
   if (T === "account"){ profileCard(u, root); appearanceCard(u, root); accountCard(u, root); }
   else if (T === "notif") notifCard(u, root);
   else if (T === "company"){ companyCard(u, root); recordsCard(u, root); }
-  else if (T === "team"){ teamCard(u, root); accessCard(u, root); }
+  else if (T === "team"){ paySetCard(u, root); accessCard(u, root); }
   else if (T === "apps"){ var cn = card("Connected apps"); cn.appendChild(connList(u, function(){ renderSettings(); })); root.appendChild(cn); if (!gated(u)) banksCard(u, root); }
   else if (T === "files"){ filesCard(u, root); if (!gated(u)) dataCard(u, root); }
   else if (T === "security"){ securityCard(u, root); tfaCard(u, root); deleteCard(u, root); }

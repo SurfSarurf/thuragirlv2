@@ -110,7 +110,7 @@ function route(){
   }
   if (PAGE === "signup"){ location.replace("../dashboard/"); return; }
   $("#scr-auth").hidden = true; $("#app").hidden = false;
-  tab = ["money", "brief", "settings", "register"].indexOf(r) >= 0 ? r : "home";
+  tab = ["money", "brief", "team", "settings", "register"].indexOf(r) >= 0 ? r : "home";
   if (tab === "register" && u.path !== "new") tab = "home";
   showTab();
 }

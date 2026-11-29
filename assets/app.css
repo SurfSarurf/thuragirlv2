@@ -1810,5 +1810,15 @@
   .ob-row .tx .hrtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
   .ob-row .tx .hrtags .hrtag{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:5px 8px;border-radius:99px;background:var(--m-bg);color:var(--m-mute);white-space:nowrap}
   .ob-row .tx .hrtags .hrtag.warn{color:var(--m-warn)}
+  .hrpay{gap:14px}
+  .hrpay-t{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .hrpay-t > div{display:grid;gap:2px;min-width:0}
+  .hrpay-k{font-size:13px;font-weight:700;color:var(--m-mute)}
+  .hrpay-n{font-size:34px;letter-spacing:-.03em;line-height:1.1}
+  .hrpay-s{font-size:13px;color:var(--m-mute)}
+  .hrtag.hrst{flex:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:99px;background:var(--m-soft);color:var(--m-mute);white-space:nowrap}
+  .hrtag.hrst.warn{color:var(--m-warn)}.hrtag.hrst.bad{color:var(--m-bad)}.hrtag.hrst.ok{color:var(--m-hint)}
+  .hrpay .hrtiles{margin:0}
+  #b-team-btn{position:relative}
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}

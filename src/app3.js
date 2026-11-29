@@ -244,6 +244,7 @@ $("#b-back").addEventListener("click", function(){ go(""); });
 $("#b-logo").addEventListener("click", function(){ go(""); });
 $("#b-money-btn").addEventListener("click", function(){ go(tab === "money" ? "" : "money"); });
 $("#b-brief-btn").addEventListener("click", function(){ go(tab === "brief" ? "" : "brief"); });
+$("#b-team-btn").addEventListener("click", function(){ go(tab === "team" ? "" : "team"); });
 $("#b-co").addEventListener("click", function(){ go(tab === "settings" ? "" : "settings"); });
 $$('#app [data-go="money"]').forEach(function(b){ b.addEventListener("click", function(){ go("money"); }); });
 $$("#app .js-upload").forEach(function(b){ b.addEventListener("click", function(){ openUpload(); }); });

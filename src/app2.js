@@ -6,11 +6,11 @@ function initials(s){ var w = s.replace(/^บริษัท\s*/, "").replace(/\
 function showTab(){
   var u = me(), app = $("#app");
   app.classList.toggle("nodata", !u.hasData);
-  ["home", "money", "brief", "settings", "register"].forEach(function(t){ $("#b-" + t).hidden = t !== tab; });
+  ["home", "money", "brief", "team", "settings", "register"].forEach(function(t){ $("#b-" + t).hidden = t !== tab; });
   $("#b-back").hidden = tab === "home";
   $("#b-money-btn").setAttribute("aria-pressed", String(tab === "money"));
-  $("#b-brief-btn").setAttribute("aria-pressed", String(tab === "brief"));
-  $(".dockB").hidden = tab === "settings" || tab === "register";
+  $("#b-brief-btn").setAttribute("aria-pressed", String(tab === "brief")); $("#b-team-btn").setAttribute("aria-pressed", String(tab === "team"));
+  $(".dockB").hidden = tab === "settings" || tab === "register" || tab === "team";
   $("#b-co-n").textContent = coName(u); $("#b-co-i").textContent = initials(coName(u));
   var wasBrief = lastTab === "brief"; lastTab = tab;
   $("#b-brief-dot").hidden = !u.hasData || (tab === "brief" || briefSeenToday(u));
@@ -18,6 +18,8 @@ function showTab(){
   if (tab === "money"){ renderMoney(); paintLists(u); paintContacts(u); }
   if (tab === "brief") renderBrief();
   if (tab === "settings") renderSettings();
+  if (tab === "team") renderTeam();
+  teamDot(u);
   if (tab === "register") renderRegister();
   paintSync(u);
   briefStrip(u); if (tab === "home" && wasBrief) briefTuck();
