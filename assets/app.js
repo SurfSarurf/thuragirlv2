@@ -295,7 +295,7 @@ function showTab(){
   $("#b-back").hidden = tab === "home";
   $("#b-money-btn").setAttribute("aria-pressed", String(tab === "money"));
   $("#b-brief-btn").setAttribute("aria-pressed", String(tab === "brief")); $("#b-team-btn").setAttribute("aria-pressed", String(tab === "team"));
-  $(".dockB").hidden = tab === "settings" || tab === "register" || tab === "team";
+  $(".dockB").hidden = tab === "settings" || tab === "register"; app.setAttribute("data-tab", tab || "home");
   $("#b-co-n").textContent = coName(u); $("#b-co-i").textContent = initials(coName(u));
   var wasBrief = lastTab === "brief"; lastTab = tab;
   $("#b-brief-dot").hidden = !u.hasData || (tab === "brief" || briefSeenToday(u));

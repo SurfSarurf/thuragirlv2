@@ -1130,3 +1130,5 @@
 .dockB{max-width:none}
 .dockB::before{left:50%;right:auto;width:100vw;transform:translateX(-50%)}
 html{overflow-x:clip}
+/* the chat bar matches the content it sits under: the Morning Brief is a narrower column */
+#app[data-tab="brief"] .dockB{max-width:680px}
