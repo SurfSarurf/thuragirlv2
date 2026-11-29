@@ -75,7 +75,6 @@
   .btn-ink{background:var(--ink);color:#fff}
   .btn-ink:hover{box-shadow:0 14px 30px -14px rgba(15,21,20,.6)}
   .btn-white{background:#fff;color:var(--ink);box-shadow:0 10px 30px -14px rgba(4,32,29,.45)}
-  .btn-teal{background:var(--teal);color:var(--teal-ink)}
   .btn-line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
   .btn .i{width:18px;height:18px}
 
@@ -275,7 +274,7 @@
   /* morning brief, modelled on the app */
   .mb{position:relative;width:min(380px,100%);margin:0 auto;border-radius:30px;background:linear-gradient(180deg,#D9F3EE,#F3F8F6 60%);padding:18px 18px 20px;color:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
   .js .mb .st{opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
-  .js .mb .st.on{opacity:1;transform:none}
+  .js .mb .st.on,.js .mb .mb-h.st{opacity:1;transform:none}
   .mb-h{display:flex;align-items:center;gap:12px}
   .mb-h .dt{width:46px;height:50px;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 19px/1 var(--body);flex:none;box-shadow:0 6px 14px -10px rgba(4,32,29,.5)}
   .mb-h .dt small{font:800 9.5px/1 var(--body);letter-spacing:.08em;color:var(--deep);margin-bottom:3px}
@@ -456,8 +455,8 @@
   .soc a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);transition:background .2s ease,transform .3s var(--ease)}
   .soc a:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
   .soc svg{width:19px;height:19px;fill:currentColor}
-  .fcol h4{font:800 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-  html[lang="th"] .fcol h4{letter-spacing:0;text-transform:none;font-size:14px}
+  .fcol h3{font:800 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  html[lang="th"] .fcol h3{letter-spacing:0;text-transform:none;font-size:14px}
   .fcol ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
   .fcol a{text-decoration:none;font-weight:600;font-size:15.5px;color:var(--ink2)}
   .fcol a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -596,7 +595,7 @@
           <article class="fc c1" data-ui="rec">
             <div class="num">01</div>
             <h3><span class="en">Every bank line, matched.</span><span class="th">กระทบยอด<span class="nw">ครบทุกรายการ</span></span></h3>
-            <p><span class="en">Upload a statement or sync your bank. She matches every line to your sales, bills and receipts.</span><span class="th">อัปโหลดสเตทเมนต์หรือเชื่อมบัญชีธนาคาร ทุกรายการจับคู่กับยอดขาย บิล และใบเสร็จให้ครบ</span></p>
+            <p><span class="en">Upload your bank statement. She matches every line to your sales, bills and receipts.</span><span class="th">อัปโหลดสเตทเมนต์ธนาคาร ทุกรายการจับคู่กับยอดขาย บิล และใบเสร็จให้ครบ</span></p>
             <div class="ui" aria-hidden="true"><div class="panel">
               <div class="row"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span>KBANK TRF 0329<span class="v">฿12,400</span></div>
               <div class="row"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span>SCB QR 88213<span class="v">฿3,150</span></div>
@@ -693,7 +692,7 @@
                 <div><span><i class="in" style="--h:52%"></i><i class="out" style="--h:99%"></i></span><small><span class="en">Wk 4</span><span class="th">สัปดาห์ 4</span></small></div>
               </div>
             </div>
-            <div class="says"><svg class="tg" viewBox="7 4 50 52"><use href="#tg" x="7" y="4"/></svg><span><span class="en">Costs peaked in week 4, when rent and payroll went out together. You're still ฿22,071 ahead this month.</span><span class="th">ค่าใช้จ่ายสูงสุดในสัปดาห์ที่ 4 เพราะค่าเช่าและเงินเดือนออกพร้อมกัน เดือนนี้เงินเข้ายังมากกว่าเงินออก ฿22,071 ค่ะ</span></span></div>
+            <div class="says"><svg class="tg" viewBox="7 4 50 52"><use href="#tg" x="7" y="4"/></svg><span><span class="en">Costs peaked in week 4. This month, cash in is still ฿22,071 ahead of cash out.</span><span class="th">ค่าใช้จ่ายสูงสุดในสัปดาห์ที่ 4 แต่เดือนนี้เงินเข้ายังมากกว่าเงินออก ฿22,071 ค่ะ</span></span></div>
             <p class="sample" style="margin-top:12px"><span class="en">Sample data</span><span class="th">ข้อมูลตัวอย่าง</span></p>
           </div>
         </div>
@@ -722,8 +721,8 @@
   <!-- 6 tools -->
   <section class="sec" id="tools" style="padding-bottom:clamp(40px,6vw,80px)">
     <div class="wrap head rv">
-      <h2><span class="en">Connect the tools <span class="nw">you already use.</span></span><span class="th"><span class="nw">เชื่อมกับโปรแกรม</span><span class="nw">ที่ใช้อยู่แล้ว</span></span></h2>
-      <p class="lead"><span class="en">ThuraGirl isn't another accounting program or POS. She works on top of the tools you run your business on.</span><span class="th"><span class="nw">ธุระเกิร์ล</span>ไม่ได้มาแทนโปรแกรมบัญชีหรือ POS ของคุณ แต่ทำงานต่อจาก<span class="nw">ระบบที่ใช้อยู่แล้ว</span></span></p>
+      <h2><span class="en">Works with the tools <span class="nw">you already use.</span></span><span class="th"><span class="nw">ใช้ร่วมกับโปรแกรม</span><span class="nw">ที่ใช้อยู่แล้ว</span></span></h2>
+      <p class="lead"><span class="en">ThuraGirl isn't another accounting program or POS. She syncs with FlowAccount and PEAK, and reads the statements and sales reports from the tools <span class="nw">you already use.</span></span><span class="th"><span class="nw">ธุระเกิร์ล</span>ไม่ได้มาแทนโปรแกรมบัญชีหรือ POS ของคุณ <span class="nw">เชื่อมกับ FlowAccount และ PEAK ได้โดยตรง</span> <span class="nw">และอ่านสเตทเมนต์</span><span class="nw">กับรายงานยอดขาย</span><span class="nw">จากระบบที่คุณใช้อยู่แล้ว</span></span></p>
     </div>
     <div class="marq" aria-hidden="true"><div class="mtrack" id="m1"></div></div>
     <div class="marq r" aria-hidden="true"><div class="mtrack" id="m2"></div></div>
@@ -748,7 +747,7 @@
         <article class="sc s2 rv d1" data-ui="newco">
           <span class="tagp"><svg class="i" aria-hidden="true"><use href="#i-new"/></svg><span class="en">New company</span><span class="th">บริษัทใหม่</span></span>
           <h3><span class="en">No company yet?</span><span class="th">ยังไม่มีบริษัท?</span></h3>
-          <p><span class="en">Register it inside ThuraGirl, as easily as signing up for a social account. Upload your documents and she handles DBD for you.</span><span class="th">จดบริษัทใน<span class="nw">ธุระเกิร์ล</span>ได้เลย ง่ายเหมือน<span class="nw">สมัครโซเชียล</span> แค่<span class="nw">อัปโหลด</span>เอกสาร เรื่องที่<span class="nw">กรมพัฒน์ฯ</span> <span class="nw">ธุระเกิร์ลจัดการให้</span></span></p>
+          <p><span class="en">Register it inside ThuraGirl for free, as easily as signing up for a social account. Upload your documents and she handles DBD for you.</span><span class="th">จดบริษัทใน<span class="nw">ธุระเกิร์ล</span>ได้ฟรี ง่ายเหมือน<span class="nw">สมัครโซเชียล</span> แค่<span class="nw">อัปโหลด</span>เอกสาร เรื่องที่<span class="nw">กรมพัฒน์ฯ</span> <span class="nw">ธุระเกิร์ลจัดการให้</span></span></p>
           <div class="ui steps" aria-hidden="true">
             <div class="stp"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span><span class="en">Company name</span><span class="th">ชื่อบริษัท</span><span class="st"><span class="en">Done</span><span class="th">เสร็จแล้ว</span></span></div>
             <div class="stp"><span class="tick"><svg class="i"><use href="#i-check"/></svg></span><span class="en">ID and documents</span><span class="th">บัตรประชาชนและเอกสาร</span><span class="st"><span class="en">Done</span><span class="th">เสร็จแล้ว</span></span></div>
@@ -766,9 +765,9 @@
       <p class="say" id="say"><span class="en">Nothing is filed without your yes. Licensed CPAs check every filing, and every number shows where it came from.</span><span class="th"><span class="nw">ไม่มีอะไรถูกยื่น</span> <span class="nw">ถ้าคุณยังไม่กดยืนยัน</span> <span class="nw">ผู้สอบบัญชีรับอนุญาต</span><span class="nw">ตรวจทุกการยื่น</span> <span class="nw">และทุกตัวเลข</span><span class="nw">ย้อนดูที่มาได้</span></span></p>
       <div class="tgrid">
         <div class="rv"><span class="tic"><svg class="i" aria-hidden="true"><use href="#i-tap"/></svg></span><b><span class="en">Your yes, every time</span><span class="th">คุณอนุมัติทุกครั้ง</span></b><p><span class="en">She prepares. You approve. Nothing goes out on its own.</span><span class="th">ธุระเกิร์ลเตรียม คุณอนุมัติ <span class="nw">ไม่มีอะไรถูกส่งออกไปเอง</span></span></p></div>
-        <div class="rv d1"><span class="tic"><svg class="i" aria-hidden="true"><use href="#i-seal"/></svg></span><b><span class="en">Licensed CPA partners</span><span class="th">ผู้สอบบัญชีรับอนุญาต</span></b><p><span class="en">They close your books every month and at year end.</span><span class="th">ปิดบัญชีให้ทุกเดือนและสิ้นปี</span></p></div>
+        <div class="rv d1"><span class="tic"><svg class="i" aria-hidden="true"><use href="#i-seal"/></svg></span><b><span class="en">Licensed CPA partners</span><span class="th">ผู้สอบบัญชีรับอนุญาต</span></b><p><span class="en">They check every filing and audit your year-end accounts.</span><span class="th">ตรวจทุกการยื่น และสอบบัญชีสิ้นปีให้</span></p></div>
         <div class="rv d2"><span class="tic"><svg class="i" aria-hidden="true"><use href="#i-trace"/></svg></span><b><span class="en">Every number traceable</span><span class="th">ทุกตัวเลขตรวจสอบได้</span></b><p><span class="en">Tap any figure to see the documents behind it.</span><span class="th">แตะที่ตัวเลขไหนก็เห็นเอกสารที่มา</span></p></div>
-        <div class="rv d3"><span class="tic"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><b><span class="en">Your data stays yours</span><span class="th">ข้อมูลเป็นของคุณ</span></b><p><span class="en">Protected under Thailand's PDPA, never sold or shared.</span><span class="th">คุ้มครองตามกฎหมาย PDPA ไม่ขายหรือแบ่งปันให้ใคร</span></p></div>
+        <div class="rv d3"><span class="tic"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><b><span class="en">Your data stays yours</span><span class="th">ข้อมูลเป็นของคุณ</span></b><p><span class="en">Protected under Thailand's PDPA, and never sold.</span><span class="th">คุ้มครองตามกฎหมาย PDPA <span class="nw">และไม่ขายให้ใคร</span></span></p></div>
       </div>
     </div>
   </section>
@@ -838,18 +837,18 @@
           <a href="https://www.instagram.com/thuragirl" rel="noopener" target="_blank" aria-label="ThuraGirl on Instagram"><svg aria-hidden="true"><use href="#s-instagram"/></svg></a>
         </div>
       </div>
-      <div class="fcol"><h4><span class="en">Product</span><span class="th">ผลิตภัณฑ์</span></h4><ul>
+      <div class="fcol"><h3><span class="en">Product</span><span class="th">ผลิตภัณฑ์</span></h3><ul>
         <li><a href="#features"><span class="en">Features</span><span class="th">ฟีเจอร์</span></a></li>
         <li><a href="#how"><span class="en">How it works</span><span class="th">วิธีเริ่มใช้</span></a></li>
         <li><a href="#pricing"><span class="en">Pricing</span><span class="th">ราคา</span></a></li>
         <li><a href="#early" data-early><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span></a></li>
       </ul></div>
-      <div class="fcol"><h4><span class="en">Company</span><span class="th">บริษัท</span></h4><ul>
+      <div class="fcol"><h3><span class="en">Company</span><span class="th">บริษัท</span></h3><ul>
         <li><a href="about/"><span class="en">About</span><span class="th">เกี่ยวกับเรา</span></a></li>
         <li><a href="press/"><span class="en">Press kit</span><span class="th">ข้อมูลสื่อมวลชน</span></a></li>
         <li><a href="mailto:hello@thuragirl.com"><span class="en">Contact</span><span class="th">ติดต่อเรา</span></a></li>
       </ul></div>
-      <div class="fcol"><h4><span class="en">Resources</span><span class="th">แหล่งข้อมูล</span></h4><ul>
+      <div class="fcol"><h3><span class="en">Resources</span><span class="th">แหล่งข้อมูล</span></h3><ul>
         <li><a href="support/"><span class="en">Help centre</span><span class="th">ศูนย์ช่วยเหลือ</span></a></li>
         <li><a href="support/#faq"><span class="en">FAQs</span><span class="th">คำถามที่พบบ่อย</span></a></li>
         <li><a href="../web/privacy/"><span class="en">Privacy</span><span class="th">ความเป็นส่วนตัว</span></a></li>
@@ -929,7 +928,7 @@
   } else $$(".rv").forEach(function(el){ el.classList.add("in"); });
 
   /* ---------- scroll-linked motion ---------- */
-  var hero = $("[data-sc=hero]"), pcs = $$(".pc"), deck = $("#features"), rail = $("#rail"), cards = $$(".fc", rail);
+  var hero = $("[data-sc=hero]"), deck = $("#features"), rail = $("#rail"), cards = $$(".fc", rail);
   var wide = window.matchMedia ? matchMedia("(min-width:901px) and (min-height:700px)") : { matches: false };
   var travel = 0;
   function measureDeck(){
@@ -949,7 +948,6 @@
     var vh = window.innerHeight;
     nav.classList.toggle("scrolled", window.scrollY > 8);
     if (hero && !RM.matches) { var hr = hero.getBoundingClientRect(); hero.style.setProperty("--p", clamp(-hr.top / Math.max(1, hr.height)).toFixed(3)); }
-    if (!RM.matches) pcs.forEach(function(c, i){ var r = c.parentNode.getBoundingClientRect(); var q = clamp((vh - r.top) / (vh * .55) - i * .16); c.style.setProperty("--q", q.toFixed(3)); });
     if (deck && deck.classList.contains("pin")) {
       var pinEl = deck.firstElementChild, r = pinEl.getBoundingClientRect(), span = pinEl.offsetHeight - vh;
       var p = span > 0 ? clamp(-r.top / span) : 1;
@@ -1051,11 +1049,11 @@
     en: [["Invoice Sukhumvit Catering ฿45,000", "Done. VAT, the due date and a PromptPay QR are on it. Shall I send it on LINE?"],
          ["Who still owes me money?", "Two customers, ฿152,700 in total. The oldest is 45 days late. Want me to send a friendly reminder?"],
          ["Pay the electricity bill", "Your MEA bill is ฿12,200. It's ready to pay from K-Bank, just tap approve."],
-         ["How did we do this month?", "Profit so far is ฿106,553, up 22.6%. Ingredient costs fell, and sales held steady."]],
+         ["How are we doing this month?", "Profit so far is ฿106,553, or 10.6% of revenue. Sales are up 5.5%, but costs grew faster."]],
     th: [["ออกใบแจ้งหนี้ให้สุขุมวิท เคเทอริ่ง 45,000 บาท", "เรียบร้อยค่ะ ใส่ VAT วันครบกำหนด และ QR พร้อมเพย์ให้แล้ว ส่งทาง LINE ให้เลยไหมคะ"],
          ["ใครยังค้างจ่ายบ้าง", "มีลูกค้า 2 ราย รวม 152,700 บาทค่ะ รายที่นานสุดเลยกำหนดมา 45 วันแล้ว ให้ส่งข้อความเตือนแบบสุภาพไหมคะ"],
          ["จ่ายค่าไฟ", "ค่าไฟ กฟน. 12,200 บาทค่ะ พร้อมจ่ายจากบัญชีกสิกรแล้ว กดอนุมัติได้เลยนะคะ"],
-         ["เดือนนี้กำไรเท่าไหร่", "ตอนนี้กำไร 106,553 บาทค่ะ เพิ่มขึ้น 22.6% เพราะต้นทุนวัตถุดิบลดลง ยอดขายยังคงที่ค่ะ"]]
+         ["เดือนนี้เป็นยังไงบ้าง", "ตอนนี้กำไร 106,553 บาทค่ะ คิดเป็น 10.6% ของรายได้ ยอดขายเพิ่มขึ้น 5.5% แต่ค่าใช้จ่ายเพิ่มเร็วกว่าค่ะ"]]
   };
   var convo = $("#convo"), barT = $("#bar-t"), barS = $("#bar-s"), ctok = 0, cvis = false;
   var TG = '<svg class="tg" viewBox="7 4 50 52" aria-hidden="true"><use href="#tg" x="7" y="4"/></svg>';

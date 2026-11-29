@@ -7,6 +7,18 @@
 <title>About · ThuraGirl</title>
 <meta name="description" content="ThuraGirl is built in Bangkok to take paperwork off the desks of Thai SME owners.">
 <link rel="canonical" href="https://thuragirl.com/about/">
+<meta property="og:site_name" content="ThuraGirl">
+<meta property="og:title" content="About · ThuraGirl">
+<meta property="og:description" content="ThuraGirl is built in Bangkok to take paperwork off the desks of Thai SME owners.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thuragirl.com/about/">
+<meta property="og:image" content="https://thuragirl.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ThuraGirl: the AI assistant for Thai SMEs">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBFBF9">
 <link rel="icon" href="../../web/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../../web/favicon-32.png" sizes="32x32" type="image/png">
@@ -57,7 +69,6 @@
   .btn-ink{background:var(--ink);color:#fff}
   .btn-ink:hover{box-shadow:0 14px 30px -14px rgba(15,21,20,.6)}
   .btn-white{background:#fff;color:var(--ink);box-shadow:0 10px 30px -14px rgba(4,32,29,.45)}
-  .btn-teal{background:var(--teal);color:var(--teal-ink)}
   .btn-line{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
   .btn .i{width:18px;height:18px}
 
@@ -257,7 +268,7 @@
   /* morning brief, modelled on the app */
   .mb{position:relative;width:min(380px,100%);margin:0 auto;border-radius:30px;background:linear-gradient(180deg,#D9F3EE,#F3F8F6 60%);padding:18px 18px 20px;color:var(--ink);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
   .js .mb .st{opacity:0;transform:translateY(12px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
-  .js .mb .st.on{opacity:1;transform:none}
+  .js .mb .st.on,.js .mb .mb-h.st{opacity:1;transform:none}
   .mb-h{display:flex;align-items:center;gap:12px}
   .mb-h .dt{width:46px;height:50px;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 19px/1 var(--body);flex:none;box-shadow:0 6px 14px -10px rgba(4,32,29,.5)}
   .mb-h .dt small{font:800 9.5px/1 var(--body);letter-spacing:.08em;color:var(--deep);margin-bottom:3px}
@@ -438,8 +449,8 @@
   .soc a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--ink);transition:background .2s ease,transform .3s var(--ease)}
   .soc a:hover{background:var(--ink);color:#fff;transform:translateY(-2px)}
   .soc svg{width:19px;height:19px;fill:currentColor}
-  .fcol h4{font:800 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
-  html[lang="th"] .fcol h4{letter-spacing:0;text-transform:none;font-size:14px}
+  .fcol h3{font:800 13px/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+  html[lang="th"] .fcol h3{letter-spacing:0;text-transform:none;font-size:14px}
   .fcol ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
   .fcol a{text-decoration:none;font-weight:600;font-size:15.5px;color:var(--ink2)}
   .fcol a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
@@ -616,18 +627,18 @@
           <a href="https://www.instagram.com/thuragirl" rel="noopener" target="_blank" aria-label="ThuraGirl on Instagram"><svg aria-hidden="true"><use href="#s-instagram"/></svg></a>
         </div>
       </div>
-      <div class="fcol"><h4><span class="en">Product</span><span class="th">ผลิตภัณฑ์</span></h4><ul>
+      <div class="fcol"><h3><span class="en">Product</span><span class="th">ผลิตภัณฑ์</span></h3><ul>
         <li><a href="../#features"><span class="en">Features</span><span class="th">ฟีเจอร์</span></a></li>
         <li><a href="../#how"><span class="en">How it works</span><span class="th">วิธีเริ่มใช้</span></a></li>
         <li><a href="../#pricing"><span class="en">Pricing</span><span class="th">ราคา</span></a></li>
         <li><a href="../#early"><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span></a></li>
       </ul></div>
-      <div class="fcol"><h4><span class="en">Company</span><span class="th">บริษัท</span></h4><ul>
+      <div class="fcol"><h3><span class="en">Company</span><span class="th">บริษัท</span></h3><ul>
         <li><a href="../about/"><span class="en">About</span><span class="th">เกี่ยวกับเรา</span></a></li>
         <li><a href="../press/"><span class="en">Press kit</span><span class="th">ข้อมูลสื่อมวลชน</span></a></li>
         <li><a href="mailto:hello@thuragirl.com"><span class="en">Contact</span><span class="th">ติดต่อเรา</span></a></li>
       </ul></div>
-      <div class="fcol"><h4><span class="en">Resources</span><span class="th">แหล่งข้อมูล</span></h4><ul>
+      <div class="fcol"><h3><span class="en">Resources</span><span class="th">แหล่งข้อมูล</span></h3><ul>
         <li><a href="../support/"><span class="en">Help centre</span><span class="th">ศูนย์ช่วยเหลือ</span></a></li>
         <li><a href="../support/#faq"><span class="en">FAQs</span><span class="th">คำถามที่พบบ่อย</span></a></li>
         <li><a href="../../web/privacy/"><span class="en">Privacy</span><span class="th">ความเป็นส่วนตัว</span></a></li>
@@ -639,7 +650,7 @@
 <script>
 (function(){
   var root = document.documentElement; root.classList.add("js");
-  var $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var $ = function(s, c){ return (c || document).querySelector(s); }, $$ = function(s, c){ return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var T = ["About · ThuraGirl", "เกี่ยวกับเรา · ธุระเกิร์ล"];
   function setLang(l){ root.lang = l; $("#l-en").setAttribute("aria-pressed", String(l === "en")); $("#l-th").setAttribute("aria-pressed", String(l === "th"));
     document.title = T[l === "th" ? 1 : 0]; try { localStorage.setItem("tg.web.lang", l); } catch (e) {}
