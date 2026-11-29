@@ -44,6 +44,9 @@ Sitemap: {DOMAIN}/sitemap.xml
 SITEMAP = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>{DOMAIN}/</loc></url>
+  <url><loc>{DOMAIN}/support/</loc></url>
+  <url><loc>{DOMAIN}/about/</loc></url>
+  <url><loc>{DOMAIN}/press/</loc></url>
   <url><loc>{DOMAIN}/privacy/</loc></url>
 </urlset>
 """
