@@ -1132,3 +1132,24 @@
 html{overflow-x:clip}
 /* the chat bar matches the content it sits under: the Morning Brief is a narrower column */
 #app[data-tab="brief"] .dockB{max-width:680px}
+/* Morning Brief on desktop: a wider reading column with larger cards; phone unchanged */
+@media screen and (min-width:1024px){
+  .mb{max-width:780px;gap:36px}
+  #app[data-tab="brief"] .dockB{max-width:780px}
+  .mb-hl{font-size:38px}
+  .mb-hi{font-size:27px}
+  .mb-stat{padding:15px 16px 14px}
+  .mb-stat b{font-size:20px}
+  .mb-stat span,.mb-stat small{font-size:12.5px}
+  .mb-sh h2{font-size:27px}
+  .mb-task{padding:24px;gap:12px}
+  .mb-tx h3{font-size:19px}
+  .mb-p,.mb-calm{font-size:16px}
+  .mb-amt{font-size:23px}
+  .mb-ic{width:48px;height:48px}
+  .mb-rail{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;overflow:visible}
+  .mb-ins{min-height:0}
+  .mb-ins{padding:22px}
+  .mb-fig{font-size:46px}
+  .mb-ins p{font-size:15px}
+}
