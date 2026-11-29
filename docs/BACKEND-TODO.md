@@ -52,6 +52,7 @@ General rules for the real build:
 - `GET /companies/:id/analytics/sales-by-channel?from=&to=` returns `[{ channel, amount, count }]`. In production, take channels from connected POS and marketplace data (Shopee, Lazada, Grab, LINE MAN payouts with fees split out), not only from bank text.
 - `GET /companies/:id/analytics/breakdown?category=&from=&to=&by=payee|month` for the P&L drill-down. Use the counterparty or vendor from the ledger, with owner renames.
 - `POST /companies/:id/chat` should return structured chart specs (`{ type: "bar"|"donut", series, labels, summary }`) that the front end draws, so the AI can answer any custom breakdown.
+- "Ask about this" on a profit and loss line opens the chat with a topic (`{ line, direction, period }`). `POST /companies/:id/chat` should accept that topic so the opener and the follow-up answers are about that line; today `askAbout` / `topicReply` in `src/app895.js` answer three kinds of follow-up from the same payments (by month, what is inside, totals) and anything else falls back to the general answers.
 - `GET/POST/DELETE /companies/:id/pinned-charts` to store pins per user.
 
 ## 5. DBD lookup (existing companies)

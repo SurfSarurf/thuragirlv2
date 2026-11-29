@@ -116,7 +116,7 @@ function securityCard(u, root){
   var pk = u.passkeys || [];
   tx.appendChild(el("span", "", !pkOk() ? "This browser can't make passkeys. Try Safari or Chrome on your phone or computer." : pk.length ? "On " + pk.map(function(p){ return p.on; }).join(", ") + ". Sign in with Face ID, Touch ID or your screen lock." : "Sign in with Face ID or Touch ID instead of a password."));
   row.appendChild(tx);
-  if (pkOk()) row.appendChild(btn("pill soft act", pk.length ? "Add another" : "Add passkey", function(){ pkCreate(u, function(){ renderSettings(); }); }));
+  if (pkOk()) row.classList.add("stk"); if (pkOk()) row.appendChild(btn("pill soft act", pk.length ? "Add another" : "Add passkey", function(){ pkCreate(u, function(){ renderSettings(); }); }));
   var rows = el("div", "ob-rows"); rows.appendChild(row);
   pk.forEach(function(p, i){
     var r = el("div", "ob-row sub"), t2 = el("div", "tx"); t2.appendChild(el("b", "", p.on)); t2.appendChild(el("span", "", "Added " + ago(p.at, true) + (p.used ? " · last used " + ago(p.used, true) : ""))); r.appendChild(t2);

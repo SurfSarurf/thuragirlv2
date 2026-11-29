@@ -865,7 +865,7 @@ $("#b-review").addEventListener("click", openSheet);
 $("#b-shx").addEventListener("click", closeSheet);
 $("#b-agree").addEventListener("change", function(){ $("#b-approve").disabled = !this.checked; });
 $("#b-approve").addEventListener("click", approvePack);
-$("#b-shask").addEventListener("click", function(){ var B = books(me()); closeSheet(); var i = $("#b-in"); i.value = "How was " + (B && B.pack ? B.pack.name : "last month") + "?"; $("#b-send").disabled = false; try { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} });
+$("#b-shask").addEventListener("click", function(){ var B = books(me()); closeSheet(); fillAsk("How was " + (B && B.pack ? B.pack.name : "last month") + "?"); });
 // money
 $$("#m-per button").forEach(function(b){ b.addEventListener("click", function(){ per = b.getAttribute("data-per"); $$("#m-per button").forEach(function(x){ var a = x === b; x.classList.toggle("on", a); x.setAttribute("aria-pressed", String(a)); }); renderMoney(); var B = books(me()); if (B) countUp($("#m-val"), Math.abs(B.fin[per].rev - B.fin[per].exp), 500); }); });
 // chat
@@ -1322,6 +1322,14 @@ function openGS(k, title, sub){
 function closeGS(){ var s = $("#gs"); if (s){ var was = !s.hidden; s.hidden = true; if (was && s.getAttribute("data-dirty")){ s.removeAttribute("data-dirty"); refresh(); } } }
 function btn(cls, label, fn, icon){ var b = el("button", cls); b.type = "button"; b.innerHTML = icon ? '<svg class="i"><use href="#' + icon + '"/></svg>' : ""; b.appendChild(document.createTextNode(label)); if (fn) b.addEventListener("click", fn); return b; }
 function foot(a, b){ var f = el("div", "shB-f" + (b ? "" : " one")); f.appendChild(a); if (b) f.appendChild(b); return f; }
+/* a question written for you: it goes into the chat box in full, ready to send or edit. The keyboard stays down and the page stays where it is,
+   so the whole question can be read first. Tapping the box opens the keyboard with the cursor at the end. */
+function fillAsk(q){
+  var i = $("#b-in"), y = window.scrollY; i.value = q; $("#b-send").disabled = !q.trim(); $("#b-sug").hidden = true;
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+  var c = $("#b-chat"); c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); setTimeout(function(){ c.classList.remove("nudge"); }, 1300);
+  try { i.setSelectionRange(q.length, q.length); } catch (e) {}
+}
 /* after an action: update the page in place. Same tab, same scroll position, no replayed entrance animation */
 function refresh(){
   BK_CACHE.key = ""; var y = window.scrollY; showTab();
@@ -1945,7 +1953,7 @@ function securityCard(u, root){
   var pk = u.passkeys || [];
   tx.appendChild(el("span", "", !pkOk() ? "This browser can't make passkeys. Try Safari or Chrome on your phone or computer." : pk.length ? "On " + pk.map(function(p){ return p.on; }).join(", ") + ". Sign in with Face ID, Touch ID or your screen lock." : "Sign in with Face ID or Touch ID instead of a password."));
   row.appendChild(tx);
-  if (pkOk()) row.appendChild(btn("pill soft act", pk.length ? "Add another" : "Add passkey", function(){ pkCreate(u, function(){ renderSettings(); }); }));
+  if (pkOk()) row.classList.add("stk"); if (pkOk()) row.appendChild(btn("pill soft act", pk.length ? "Add another" : "Add passkey", function(){ pkCreate(u, function(){ renderSettings(); }); }));
   var rows = el("div", "ob-rows"); rows.appendChild(row);
   pk.forEach(function(p, i){
     var r = el("div", "ob-row sub"), t2 = el("div", "tx"); t2.appendChild(el("b", "", p.on)); t2.appendChild(el("span", "", "Added " + ago(p.at, true) + (p.used ? " · last used " + ago(p.used, true) : ""))); r.appendChild(t2);
@@ -2532,7 +2540,7 @@ function tgSays(me2, reply, opts){
   var r = $("#b-reply"); clearTimeout(chat.timer);
   if (calm || !me2){ r.textContent = reply; popOpts(opts); }
   else { r.innerHTML = '<span class="dotsT" aria-label="ThuraGirl is typing"><i></i><i></i><i></i></span>'; popOpts([]); chat.timer = setTimeout(function(){ r.textContent = reply; popOpts(opts); }, 420); }
-  setTimeout(function(){ try { $("#b-in").focus({ preventScroll: true }); } catch (e) {} }, 0);
+  setTimeout(function(){ if (chat.nofocus){ chat.nofocus = false; return; } try { $("#b-in").focus({ preventScroll: true }); } catch (e) {} }, 0);
 }
 function amtOf(s){
   var m = String(s).replace(/,/g, "").replace(/฿|baht|บาท/gi, "").match(/(-?\d+(?:\.\d+)?)\s*(k|m|พัน|หมื่น|แสน|ล้าน)?/i); if (!m) return NaN;
@@ -2794,7 +2802,7 @@ function recordsCard(u, root){
   var tot = R.holders.reduce(function(a, h){ return a + h[1]; }, 0);
   var nd = { n: "" }, addD = el("div", "addrow"); addD.appendChild(fld("Add a director", "", { ph: "Full name", on: function(v){ nd.n = v; } })); addD.appendChild(btn("pill soft act", "Add", function(){ if (nd.n.trim().length < 2) return; R.directors.push(nd.n.trim()); R.ok = false; save(); renderSettings(); toast(L("Director added. A change of directors must also be filed with DBD within 14 days.", "เพิ่มกรรมการแล้ว\nการเปลี่ยนกรรมการต้องแจ้งกรมพัฒน์ฯ ภายใน 14 วันด้วยนะคะ")); }));
   list("Directors", R.directors, addD, null, function(i){ R.directors.splice(i, 1); R.ok = false; save(); renderSettings(); });
-  var nh = { n: "", s: "" }, addH = el("div", "addrow two"); addH.appendChild(fld("Add a shareholder", "", { ph: "Full name", on: function(v){ nh.n = v; } })); addH.appendChild(fld("Shares", "", { mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); nh.s = inp.value; } }));
+  var nh = { n: "", s: "" }, addH = el("div", "addrow two"); addH.appendChild(fld("Add a shareholder", "", { ph: "Full name", on: function(v){ nh.n = v; } })); addH.appendChild(fld("Shares", "", { ph: "0", mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); nh.s = inp.value; } }));
   addH.appendChild(btn("pill soft act", "Add", function(){ if (nh.n.trim().length < 2 || !(+nh.s > 0)) return; R.holders.push([nh.n.trim(), +nh.s]); R.ok = false; save(); renderSettings(); toast(L("Shareholder added. File an updated BOJ.5 with DBD to make it official.", "เพิ่มผู้ถือหุ้นแล้ว\nยื่น บอจ.5 ฉบับใหม่กับกรมพัฒน์ฯ เพื่อให้มีผลอย่างเป็นทางการนะคะ")); }));
   list("Shareholders", R.holders, addH, function(h){ return money(h[1]) + " shares" + (tot ? " · " + (h[1] / tot * 100).toFixed(1) + "%" : ""); }, function(i){ R.holders.splice(i, 1); R.ok = false; save(); renderSettings(); });
   if (edit){
@@ -3799,7 +3807,7 @@ function chCard(u){
     body.appendChild(lg); c.appendChild(body);
     var top = rows[0]; c.appendChild(el("p", "chnote", L(chName(top[0]) + " brings in the most, " + Math.round(top[1] / S.tot * 100) + "% of money received. Revenue in the profit and loss counts sales when made, before VAT.", chName(top[0]) + " ทำยอดได้มากที่สุด " + Math.round(top[1] / S.tot * 100) + "% ของเงินที่ได้รับ รายได้ในงบกำไรขาดทุนนับเมื่อขาย ก่อน VAT")));
   }
-  c.appendChild(btn("alt chask", L("Ask for a custom chart, like \"Compare GrabFood vs LINE MAN for 3 months\"", "ขอกราฟแบบอื่นได้ เช่น \"เทียบ GrabFood กับ LINE MAN 3 เดือน\""), function(){ var i = $("#b-in"); i.value = L("Compare GrabFood vs LINE MAN for 3 months", "เทียบ GrabFood กับ LINE MAN 3 เดือน"); $("#b-send").disabled = false; try { i.focus(); } catch (e) {} }));
+  c.appendChild(btn("alt chask", L("Ask for a custom chart, like \"Compare GrabFood vs LINE MAN for 3 months\"", "ขอกราฟแบบอื่นได้ เช่น \"เทียบ GrabFood กับ LINE MAN 3 เดือน\""), function(){ fillAsk(L("Compare GrabFood vs LINE MAN for 3 months", "เทียบ GrabFood กับ LINE MAN 3 เดือน")); }));
   var flow = $("#b-money .flowB"); if (flow && flow.parentNode) flow.parentNode.insertBefore(c, flow.nextSibling);
   pinCards(u);
 }
@@ -3889,8 +3897,8 @@ function plDrill(name, F, inc){
   var lg = el("div", "chleg");
   rows.forEach(function(r, i){ var row = el("div", "chrow"), sw = el("i", "chsw"); sw.style.background = CH_COL[Math.min(i, CH_COL.length - 1)]; row.appendChild(sw); row.appendChild(el("span", "chn", r[0] === "Other" ? L("Everything else", "อื่น ๆ") : r[0])); var v = el("span", "chv"); v.appendChild(el("b", "num", baht(Math.round(r[1])))); v.appendChild(el("small", "", (tot ? Math.round(r[1] / tot * 100) : 0) + "%")); row.appendChild(v); lg.appendChild(row); });
   w.appendChild(lg); b.appendChild(w);
-  if (rows.length) b.appendChild(el("p", "chnote", L(rows[0][0] + " is the biggest part, " + Math.round(rows[0][1] / tot * 100) + "% of this line.", rows[0][0] + " เป็นส่วนที่ใหญ่ที่สุด " + Math.round(rows[0][1] / tot * 100) + "% ของรายการนี้")));
-  b.appendChild(foot(btn("pill soft", L("Ask about this", "ถามเรื่องนี้"), function(){ closeGS(); var i = $("#b-in"); i.value = L("Break down " + cap(name).toLowerCase() + " by month", "แยก" + T_(cap(name)) + "ตามเดือน"); $("#b-send").disabled = false; try { i.focus(); } catch (e) {} }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
+  if (rows.length > 1) b.appendChild(el("p", "chnote", L(rows[0][0] + " is the biggest part, " + Math.round(rows[0][1] / tot * 100) + "% of this line.", rows[0][0] + " เป็นส่วนที่ใหญ่ที่สุด " + Math.round(rows[0][1] / tot * 100) + "% ของรายการนี้")));
+  b.appendChild(foot(btn("pill soft", L("Ask about this", "ถามเรื่องนี้"), function(){ closeGS(); askAbout({ name: name, inc: inc, F: F, tot: tot, n: n, rows: rows }); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
 }
 /* ── forgot password: ask for the email, send a link, set a new password ── */
 function openForgot(prefill, onDone){
@@ -4556,7 +4564,7 @@ function timeCard(u, root){
   });
   if (!list.length) rows.appendChild(el("p", "tnote", L("Nothing logged this month.", "เดือนนี้ยังไม่มีรายการ")));
   c.appendChild(rows);
-  var ch = el("div", "chips"); ch.appendChild(btn("pill soft act", "Log leave or time", function(){ openLog(); }, "i-plus")); ch.appendChild(btn("pill soft act", "Upload a time clock file", openClock));
+  var ch = el("div", "chips duo"); ch.appendChild(btn("pill soft act", "Log leave or time", function(){ openLog(); })); ch.appendChild(btn("pill soft act", "Upload time clock file", openClock));
   c.appendChild(ch); root.appendChild(c);
 }
 function paySetCard(u, root){
@@ -4887,7 +4895,7 @@ moreTasks = function(u, B, out){
 (function(){
   var X = {
     "Team and payroll": "ทีมและเงินเดือน", "Staff": "พนักงาน", "Add a person": "เพิ่มพนักงาน", "Add from Excel": "เพิ่มจาก Excel", "Log leave or time": "บันทึกวันลาหรือเวลา", "See this month's payroll": "ดูเงินเดือนเดือนนี้",
-    "Leave and time this month": "วันลาและเวลาทำงานเดือนนี้", "Upload a time clock file": "อัปโหลดไฟล์เครื่องสแกนเวลา", "Payroll settings": "ตั้งค่าเงินเดือน", "Pay day": "วันจ่ายเงินเดือน",
+    "Leave and time this month": "วันลาและเวลาทำงานเดือนนี้", "Upload a time clock file": "อัปโหลดไฟล์เครื่องสแกนเวลา", "Upload time clock file": "อัปโหลดไฟล์สแกนเวลา", "Payroll settings": "ตั้งค่าเงินเดือน", "Pay day": "วันจ่ายเงินเดือน",
     "Cut-off for leave and overtime": "วันตัดรอบวันลาและโอที", "Annual leave days a year": "วันลาพักร้อนต่อปี", "Paid public holidays a year": "วันหยุดตามประเพณีที่ได้ค่าจ้างต่อปี", "Bank for the payroll file": "ธนาคารสำหรับไฟล์โอนเงินเดือน",
     "Provident fund": "กองทุนสำรองเลี้ยงชีพ", "Staff rate": "อัตราของพนักงาน", "Company rate": "อัตราของบริษัท", "Yes": "ใช่", "No": "ไม่ใช่", "Remove": "ลบ", "Edit": "แก้ไข", "Saved": "บันทึกแล้ว",
     "Sick leave": "ลาป่วย", "Annual leave": "ลาพักร้อน", "Personal business leave": "ลากิจ", "Unpaid leave": "ลาไม่รับค่าจ้าง", "Absent without leave": "ขาดงาน", "Maternity leave": "ลาคลอด",
@@ -5067,6 +5075,87 @@ var tidyBusy = false;
 function tidy(){ tidyBusy = false; fadeAll(); restWatch(); }
 function tidyQueue(){ if (tidyBusy) return; tidyBusy = true; setTimeout(tidy, 120); }
 try { new MutationObserver(tidyQueue).observe(document.body, { childList: true, subtree: true }); window.addEventListener("resize", tidyQueue); tidyQueue(); } catch (e) {}
+
+/* chat box: grows with the question (up to five lines) so nothing typed, or typed for you, is ever cut off */
+var askBox = $("#b-in");
+function askFit(){
+  var i = askBox; if (!i || i.tagName !== "TEXTAREA") return;
+  i.style.height = "46px"; var h = Math.min(134, Math.max(46, i.scrollHeight)); i.style.height = h + "px";
+  i.style.overflowY = i.scrollHeight > 136 ? "auto" : "hidden";
+}
+(function(){
+  var i = askBox; if (!i || i.tagName !== "TEXTAREA") return;
+  try {
+    var d = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+    Object.defineProperty(i, "value", { configurable: true, get: function(){ return d.get.call(i); }, set: function(v){ d.set.call(i, v); askFit(); } });
+  } catch (e) {}
+  i.addEventListener("input", function(){ if (/\n/.test(i.value)) i.value = i.value.replace(/\s*\n+\s*/g, " "); askFit(); });
+  i.addEventListener("keydown", function(ev){
+    if (ev.key !== "Enter" || ev.isComposing || ev.keyCode === 229) return;
+    ev.preventDefault(); if (!i.value.trim()) return;
+    var f = $("#b-chat"); if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+  });
+  window.addEventListener("resize", askFit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(askFit);
+  askFit();
+})();
+
+/* "Ask about this": ThuraGirl opens the conversation about that line, then you type. She keeps the line in mind for the follow-up,
+   and answers from the same payments the breakdown showed, so the figures match. */
+function topicName(tp){ return lang() === "th" ? T_(cap(tp.name)) : cap(tp.name); }
+function topicEnd(){ if (!chat.topic) return; chat.topic = null; var i = $("#b-in"); if (i) i.placeholder = L("Ask ThuraGirl", "ถามธุระเกิร์ล"); }
+function topicRange(F){ var a = day(F.from), z = day(F.to), th = lang() === "th"; function m(d){ return th ? mth(MONTH[d.getMonth()]) : MONTH[d.getMonth()]; }
+  return a.getMonth() === z.getMonth() && a.getFullYear() === z.getFullYear() ? a.getDate() + "–" + z.getDate() + " " + m(z) : a.getDate() + " " + m(a) + " – " + z.getDate() + " " + m(z); }
+function askAbout(tp){
+  if (chat.flow) endFlow();
+  tp.at = Date.now(); chat.topic = tp;
+  var nm = topicName(tp), top = tp.rows[0], multi = tp.rows.length > 1, share = top && tp.tot ? Math.round(top[1] / tp.tot * 100) : 0, topN = top ? (top[0] === "Other" ? L("everything else", "รายการอื่น ๆ") : top[0]) : "";
+  var en = nm + ": " + baht(Math.round(tp.tot)) + (tp.inc ? " received in " : " paid in ") + tp.n + (tp.n === 1 ? " payment" : " payments") + ", " + topicRange(tp.F) + (tp.inc ? ", VAT included. " : ". ") + (!top ? "" : multi ? "The biggest part is " + topN + " at " + share + "%. " : "All of it is " + topN + ". ") + "What would you like to know?";
+  var th = nm + (tp.inc ? " รับเข้า " : " จ่ายไป ") + baht(Math.round(tp.tot)) + " รวม " + tp.n + " รายการ ช่วง " + topicRange(tp.F) + (tp.inc ? " (รวม VAT) " : " ") + (!top ? "" : multi ? "ส่วนที่ใหญ่ที่สุดคือ " + topN + " คิดเป็น " + share + "% ค่ะ " : "ทั้งหมดมาจาก " + topN + " ค่ะ ") + "อยากให้ธุระเกิร์ลดูเรื่องไหนต่อดีคะ";
+  var i = $("#b-in"); i.value = ""; $("#b-send").disabled = true; i.placeholder = L("Ask about " + nm.toLowerCase(), "ถามเรื่อง" + nm);
+  chat.nofocus = !document.documentElement.classList.contains("hov");
+  tgSays("", L(en, th), []);
+}
+function topicMonths(tp){
+  var u = me(), z = day(tp.F.to), out = [], k;
+  for (k = 2; k >= 0; k--){ var d = new Date(z.getFullYear(), z.getMonth() - k, 1); out.push({ y: d.getFullYear(), m: d.getMonth(), v: 0 }); }
+  (u.tx || []).forEach(function(x){ if ((x.a > 0) !== tp.inc) return; if ((x.c || cat(x.t, x.a)).toLowerCase() !== String(tp.name).toLowerCase()) return; var d = day(x.d); out.forEach(function(o){ if (o.y === d.getFullYear() && o.m === d.getMonth() && x.d <= tp.F.to) o.v += Math.abs(x.a); }); });
+  return out;
+}
+function topicReply(tp, q){
+  var t = q.toLowerCase(), th = lang() === "th", nm = topicName(tp);
+  if (/month|trend|over time|histor|compar|last|previous|before|why|up\b|down\b|drop|grow|increase|decrease|chang|เดือน|แนวโน้ม|เทียบ|ก่อน|ทำไม|เพิ่ม|ลด|เปลี่ยน/.test(t)){
+    var ms = topicMonths(tp), z = day(tp.F.to), part = z.getDate() < new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate();
+    var a = ms[1], b = ms[2], ch = a.v ? (b.v - a.v) / a.v * 100 : null;
+    function mn(o){ return th ? mth(MONTH[o.m]) : MONTH[o.m]; }
+    var list = ms.map(function(o, i){ return mn(o) + (i === 2 && part ? L(" so far", " (ถึงวันนี้)") : "") + " " + baht(Math.round(o.v)); }).join(th ? " · " : ", ");
+    return L(nm + " by month: " + list + "." + (ch == null ? "" : " " + mn(b) + " is " + (ch >= 0 ? "up " : "down ") + pctTxt(ch) + " on " + mn(a) + (part ? ", with " + (new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate() - z.getDate()) + " days still to come." : ".")),
+      nm + "รายเดือน: " + list + (ch == null ? " ค่ะ" : " " + mn(b) + (ch >= 0 ? "เพิ่มขึ้น " : "ลดลง ") + pctTxt(ch) + " จาก" + mn(a) + (part ? " และยังเหลืออีก " + (new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate() - z.getDate()) + " วันค่ะ" : "ค่ะ")));
+  }
+  if (/big|larg|top|most|who|which|where|what.*(in|inside)|made of|break|ใคร|ใหญ่|มากสุด|มากที่สุด|อะไรบ้าง|จากไหน|ที่ไหน|แยก/.test(t)){
+    var rs = tp.rows.slice(0, 3).map(function(r){ return (r[0] === "Other" ? L("everything else", "รายการอื่น ๆ") : r[0]) + " " + baht(Math.round(r[1])) + " (" + (tp.tot ? Math.round(r[1] / tp.tot * 100) : 0) + "%)"; });
+    return tp.rows.length > 1 ? L("In " + nm.toLowerCase() + ", " + topicRange(tp.F) + ": " + rs.join(", ") + ".", nm + " ช่วง " + topicRange(tp.F) + ": " + rs.join(" · ") + " ค่ะ")
+      : L("All " + baht(Math.round(tp.tot)) + " of " + nm.toLowerCase() + " is " + rs[0].replace(/ \(100%\)$/, "").replace(/ ฿[\d,]+$/, "") + ", across " + tp.n + (tp.n === 1 ? " payment." : " payments."), nm + "ทั้ง " + baht(Math.round(tp.tot)) + " มาจาก " + tp.rows[0][0] + " รวม " + tp.n + " รายการค่ะ");
+  }
+  if (/how much|total|sum|average|avg|per|เท่าไหร่|เท่าไร|รวม|เฉลี่ย/.test(t)){
+    var av = tp.n ? tp.tot / tp.n : 0;
+    return L(nm + " came to " + baht(Math.round(tp.tot)) + " over " + topicRange(tp.F) + ": " + tp.n + (tp.n === 1 ? " payment" : " payments") + ", about " + baht(Math.round(av)) + " each.", nm + "รวม " + baht(Math.round(tp.tot)) + " ช่วง " + topicRange(tp.F) + " ทั้งหมด " + tp.n + " รายการ เฉลี่ยรายการละ " + baht(Math.round(av)) + " ค่ะ");
+  }
+  return "";
+}
+(function(){
+  var _ask = ask;
+  ask = function(q){
+    var tp = chat.topic; q = (q || "").trim();
+    if (!tp || !q || chat.flow || Date.now() - tp.at > 6e5){ topicEnd(); return _ask(q); }
+    var a = topicReply(tp, q);
+    if (!a){ topicEnd(); return _ask(q); }
+    tp.at = Date.now(); var i = $("#b-in"); i.value = ""; $("#b-send").disabled = true;
+    chat.nofocus = !document.documentElement.classList.contains("hov");
+    tgSays(q, a, []);
+  };
+  var px = $("#b-popx"); if (px) px.addEventListener("click", topicEnd);
+  window.addEventListener("hashchange", topicEnd);
+})();
 
 /* ── start ── */
 buildSpark();

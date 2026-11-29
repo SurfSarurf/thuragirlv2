@@ -10,7 +10,7 @@ function tgSays(me2, reply, opts){
   var r = $("#b-reply"); clearTimeout(chat.timer);
   if (calm || !me2){ r.textContent = reply; popOpts(opts); }
   else { r.innerHTML = '<span class="dotsT" aria-label="ThuraGirl is typing"><i></i><i></i><i></i></span>'; popOpts([]); chat.timer = setTimeout(function(){ r.textContent = reply; popOpts(opts); }, 420); }
-  setTimeout(function(){ try { $("#b-in").focus({ preventScroll: true }); } catch (e) {} }, 0);
+  setTimeout(function(){ if (chat.nofocus){ chat.nofocus = false; return; } try { $("#b-in").focus({ preventScroll: true }); } catch (e) {} }, 0);
 }
 function amtOf(s){
   var m = String(s).replace(/,/g, "").replace(/฿|baht|บาท/gi, "").match(/(-?\d+(?:\.\d+)?)\s*(k|m|พัน|หมื่น|แสน|ล้าน)?/i); if (!m) return NaN;
@@ -272,7 +272,7 @@ function recordsCard(u, root){
   var tot = R.holders.reduce(function(a, h){ return a + h[1]; }, 0);
   var nd = { n: "" }, addD = el("div", "addrow"); addD.appendChild(fld("Add a director", "", { ph: "Full name", on: function(v){ nd.n = v; } })); addD.appendChild(btn("pill soft act", "Add", function(){ if (nd.n.trim().length < 2) return; R.directors.push(nd.n.trim()); R.ok = false; save(); renderSettings(); toast(L("Director added. A change of directors must also be filed with DBD within 14 days.", "เพิ่มกรรมการแล้ว\nการเปลี่ยนกรรมการต้องแจ้งกรมพัฒน์ฯ ภายใน 14 วันด้วยนะคะ")); }));
   list("Directors", R.directors, addD, null, function(i){ R.directors.splice(i, 1); R.ok = false; save(); renderSettings(); });
-  var nh = { n: "", s: "" }, addH = el("div", "addrow two"); addH.appendChild(fld("Add a shareholder", "", { ph: "Full name", on: function(v){ nh.n = v; } })); addH.appendChild(fld("Shares", "", { mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); nh.s = inp.value; } }));
+  var nh = { n: "", s: "" }, addH = el("div", "addrow two"); addH.appendChild(fld("Add a shareholder", "", { ph: "Full name", on: function(v){ nh.n = v; } })); addH.appendChild(fld("Shares", "", { ph: "0", mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); nh.s = inp.value; } }));
   addH.appendChild(btn("pill soft act", "Add", function(){ if (nh.n.trim().length < 2 || !(+nh.s > 0)) return; R.holders.push([nh.n.trim(), +nh.s]); R.ok = false; save(); renderSettings(); toast(L("Shareholder added. File an updated BOJ.5 with DBD to make it official.", "เพิ่มผู้ถือหุ้นแล้ว\nยื่น บอจ.5 ฉบับใหม่กับกรมพัฒน์ฯ เพื่อให้มีผลอย่างเป็นทางการนะคะ")); }));
   list("Shareholders", R.holders, addH, function(h){ return money(h[1]) + " shares" + (tot ? " · " + (h[1] / tot * 100).toFixed(1) + "%" : ""); }, function(i){ R.holders.splice(i, 1); R.ok = false; save(); renderSettings(); });
   if (edit){

@@ -62,7 +62,7 @@ function chCard(u){
     body.appendChild(lg); c.appendChild(body);
     var top = rows[0]; c.appendChild(el("p", "chnote", L(chName(top[0]) + " brings in the most, " + Math.round(top[1] / S.tot * 100) + "% of money received. Revenue in the profit and loss counts sales when made, before VAT.", chName(top[0]) + " ทำยอดได้มากที่สุด " + Math.round(top[1] / S.tot * 100) + "% ของเงินที่ได้รับ รายได้ในงบกำไรขาดทุนนับเมื่อขาย ก่อน VAT")));
   }
-  c.appendChild(btn("alt chask", L("Ask for a custom chart, like \"Compare GrabFood vs LINE MAN for 3 months\"", "ขอกราฟแบบอื่นได้ เช่น \"เทียบ GrabFood กับ LINE MAN 3 เดือน\""), function(){ var i = $("#b-in"); i.value = L("Compare GrabFood vs LINE MAN for 3 months", "เทียบ GrabFood กับ LINE MAN 3 เดือน"); $("#b-send").disabled = false; try { i.focus(); } catch (e) {} }));
+  c.appendChild(btn("alt chask", L("Ask for a custom chart, like \"Compare GrabFood vs LINE MAN for 3 months\"", "ขอกราฟแบบอื่นได้ เช่น \"เทียบ GrabFood กับ LINE MAN 3 เดือน\""), function(){ fillAsk(L("Compare GrabFood vs LINE MAN for 3 months", "เทียบ GrabFood กับ LINE MAN 3 เดือน")); }));
   var flow = $("#b-money .flowB"); if (flow && flow.parentNode) flow.parentNode.insertBefore(c, flow.nextSibling);
   pinCards(u);
 }
@@ -152,6 +152,6 @@ function plDrill(name, F, inc){
   var lg = el("div", "chleg");
   rows.forEach(function(r, i){ var row = el("div", "chrow"), sw = el("i", "chsw"); sw.style.background = CH_COL[Math.min(i, CH_COL.length - 1)]; row.appendChild(sw); row.appendChild(el("span", "chn", r[0] === "Other" ? L("Everything else", "อื่น ๆ") : r[0])); var v = el("span", "chv"); v.appendChild(el("b", "num", baht(Math.round(r[1])))); v.appendChild(el("small", "", (tot ? Math.round(r[1] / tot * 100) : 0) + "%")); row.appendChild(v); lg.appendChild(row); });
   w.appendChild(lg); b.appendChild(w);
-  if (rows.length) b.appendChild(el("p", "chnote", L(rows[0][0] + " is the biggest part, " + Math.round(rows[0][1] / tot * 100) + "% of this line.", rows[0][0] + " เป็นส่วนที่ใหญ่ที่สุด " + Math.round(rows[0][1] / tot * 100) + "% ของรายการนี้")));
-  b.appendChild(foot(btn("pill soft", L("Ask about this", "ถามเรื่องนี้"), function(){ closeGS(); var i = $("#b-in"); i.value = L("Break down " + cap(name).toLowerCase() + " by month", "แยก" + T_(cap(name)) + "ตามเดือน"); $("#b-send").disabled = false; try { i.focus(); } catch (e) {} }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
+  if (rows.length > 1) b.appendChild(el("p", "chnote", L(rows[0][0] + " is the biggest part, " + Math.round(rows[0][1] / tot * 100) + "% of this line.", rows[0][0] + " เป็นส่วนที่ใหญ่ที่สุด " + Math.round(rows[0][1] / tot * 100) + "% ของรายการนี้")));
+  b.appendChild(foot(btn("pill soft", L("Ask about this", "ถามเรื่องนี้"), function(){ closeGS(); askAbout({ name: name, inc: inc, F: F, tot: tot, n: n, rows: rows }); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
 }

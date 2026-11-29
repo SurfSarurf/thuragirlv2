@@ -165,7 +165,7 @@ function timeCard(u, root){
   });
   if (!list.length) rows.appendChild(el("p", "tnote", L("Nothing logged this month.", "เดือนนี้ยังไม่มีรายการ")));
   c.appendChild(rows);
-  var ch = el("div", "chips"); ch.appendChild(btn("pill soft act", "Log leave or time", function(){ openLog(); }, "i-plus")); ch.appendChild(btn("pill soft act", "Upload a time clock file", openClock));
+  var ch = el("div", "chips duo"); ch.appendChild(btn("pill soft act", "Log leave or time", function(){ openLog(); })); ch.appendChild(btn("pill soft act", "Upload time clock file", openClock));
   c.appendChild(ch); root.appendChild(c);
 }
 function paySetCard(u, root){
@@ -496,7 +496,7 @@ moreTasks = function(u, B, out){
 (function(){
   var X = {
     "Team and payroll": "ทีมและเงินเดือน", "Staff": "พนักงาน", "Add a person": "เพิ่มพนักงาน", "Add from Excel": "เพิ่มจาก Excel", "Log leave or time": "บันทึกวันลาหรือเวลา", "See this month's payroll": "ดูเงินเดือนเดือนนี้",
-    "Leave and time this month": "วันลาและเวลาทำงานเดือนนี้", "Upload a time clock file": "อัปโหลดไฟล์เครื่องสแกนเวลา", "Payroll settings": "ตั้งค่าเงินเดือน", "Pay day": "วันจ่ายเงินเดือน",
+    "Leave and time this month": "วันลาและเวลาทำงานเดือนนี้", "Upload a time clock file": "อัปโหลดไฟล์เครื่องสแกนเวลา", "Upload time clock file": "อัปโหลดไฟล์สแกนเวลา", "Payroll settings": "ตั้งค่าเงินเดือน", "Pay day": "วันจ่ายเงินเดือน",
     "Cut-off for leave and overtime": "วันตัดรอบวันลาและโอที", "Annual leave days a year": "วันลาพักร้อนต่อปี", "Paid public holidays a year": "วันหยุดตามประเพณีที่ได้ค่าจ้างต่อปี", "Bank for the payroll file": "ธนาคารสำหรับไฟล์โอนเงินเดือน",
     "Provident fund": "กองทุนสำรองเลี้ยงชีพ", "Staff rate": "อัตราของพนักงาน", "Company rate": "อัตราของบริษัท", "Yes": "ใช่", "No": "ไม่ใช่", "Remove": "ลบ", "Edit": "แก้ไข", "Saved": "บันทึกแล้ว",
     "Sick leave": "ลาป่วย", "Annual leave": "ลาพักร้อน", "Personal business leave": "ลากิจ", "Unpaid leave": "ลาไม่รับค่าจ้าง", "Absent without leave": "ขาดงาน", "Maternity leave": "ลาคลอด",

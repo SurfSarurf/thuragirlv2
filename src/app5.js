@@ -18,6 +18,14 @@ function openGS(k, title, sub){
 function closeGS(){ var s = $("#gs"); if (s){ var was = !s.hidden; s.hidden = true; if (was && s.getAttribute("data-dirty")){ s.removeAttribute("data-dirty"); refresh(); } } }
 function btn(cls, label, fn, icon){ var b = el("button", cls); b.type = "button"; b.innerHTML = icon ? '<svg class="i"><use href="#' + icon + '"/></svg>' : ""; b.appendChild(document.createTextNode(label)); if (fn) b.addEventListener("click", fn); return b; }
 function foot(a, b){ var f = el("div", "shB-f" + (b ? "" : " one")); f.appendChild(a); if (b) f.appendChild(b); return f; }
+/* a question written for you: it goes into the chat box in full, ready to send or edit. The keyboard stays down and the page stays where it is,
+   so the whole question can be read first. Tapping the box opens the keyboard with the cursor at the end. */
+function fillAsk(q){
+  var i = $("#b-in"), y = window.scrollY; i.value = q; $("#b-send").disabled = !q.trim(); $("#b-sug").hidden = true;
+  if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+  var c = $("#b-chat"); c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge"); setTimeout(function(){ c.classList.remove("nudge"); }, 1300);
+  try { i.setSelectionRange(q.length, q.length); } catch (e) {}
+}
 /* after an action: update the page in place. Same tab, same scroll position, no replayed entrance animation */
 function refresh(){
   BK_CACHE.key = ""; var y = window.scrollY; showTab();
