@@ -240,11 +240,11 @@
   .arrow.l .i{transform:scaleX(-1)}
   .rail{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:clamp(32px,4vw,48px) max(var(--gut),calc((100vw - var(--wrap))/2 + var(--gut))) 24px;scroll-padding:0 max(var(--gut),calc((100vw - var(--wrap))/2 + var(--gut)))}
   .rail::-webkit-scrollbar{display:none}
-  .fc{flex:none;width:min(400px,82vw);height:clamp(500px,62vh,580px);border-radius:32px;scroll-snap-align:start;padding:32px 30px 0;display:flex;flex-direction:column;overflow:hidden;position:relative;transform:translateX(calc((1 - var(--d)) * var(--sx,0px))) rotate(calc((1 - var(--d)) * var(--sr,0deg)));transition:box-shadow .4s var(--ease)}
+  .fc{flex:none;width:min(400px,82vw);min-height:clamp(500px,62vh,580px);border-radius:32px;scroll-snap-align:start;padding:32px 30px 0;display:flex;flex-direction:column;overflow:hidden;position:relative;transform:translateX(calc((1 - var(--d)) * var(--sx,0px))) rotate(calc((1 - var(--d)) * var(--sr,0deg)));transition:box-shadow .4s var(--ease)}
   .fc h3{font-size:clamp(28px,2.6vw,34px);line-height:1.06;letter-spacing:-.03em}
   html[lang="th"] .fc h3{font-size:clamp(24px,2.2vw,28px);line-height:1.3}
   .fc p{margin-top:14px;font-size:16px;opacity:.82;max-width:32ch}
-  .fc .ui{margin-top:auto;padding-bottom:30px}
+  .fc .ui{margin-top:auto;padding-top:28px;padding-bottom:30px}
   .fc.c1{background:var(--teal);color:var(--teal-ink)}
   .fc.c2{background:var(--ink);color:#EEF3F2}
   .fc.c3{background:var(--lilac);color:var(--ink)}
@@ -257,7 +257,7 @@
     .deck-sec.pin .deck-stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;padding:72px 0 16px;overflow:hidden}
     .deck-sec.pin .rail{overflow:visible;scroll-snap-type:none;transform:translateX(var(--x));padding-top:clamp(24px,4vh,44px)}
     .deck-sec.pin .deck-ctrl{display:none}
-    .deck-sec.pin .fc{height:clamp(440px,calc(100vh - 360px),560px)}
+    .deck-sec.pin .fc{min-height:0;height:clamp(440px,calc(100vh - 360px),560px)}
     .deck-sec.pin .deck-head h2{font-size:clamp(38px,min(6vw,8.5vh),76px)}
     html[lang="th"] .deck-sec.pin .deck-head h2{font-size:clamp(32px,min(5vw,7vh),60px)}
     .deck-sec.pin .deck-head .lead{font-size:clamp(16px,min(1.5vw,2.4vh),20px)}
@@ -270,8 +270,8 @@
       .deck-sec.pin .fc .num{margin-bottom:12px}
       .deck-sec.pin .fc h3{font-size:clamp(24px,2.2vw,30px)}
       html[lang="th"] .deck-sec.pin .fc h3{font-size:clamp(22px,2vw,26px)}
-      .deck-sec.pin .fc p{margin-top:10px;font-size:15px}
-      .deck-sec.pin .fc .ui{padding-bottom:22px}
+      .deck-sec.pin .fc p{margin-top:10px;font-size:15px;max-width:none}
+      .deck-sec.pin .fc .ui{padding-top:18px;padding-bottom:22px;zoom:.88}
     }
   }
   /* mini UI shared */
@@ -354,6 +354,15 @@
   .mi .i{width:16px;height:16px;stroke-width:2.2}
   .mbx .says{transition:opacity .5s var(--ease),transform .6s var(--ease);color:var(--ink)}
   .mbx .sample{color:var(--mute)}
+  @media (max-width:520px){
+    .fin{padding:18px;border-radius:26px}
+    .mb-h .tt b{font-size:15px;white-space:nowrap}
+    .mb-b{font-size:21px}
+    html[lang="th"] .mb-b{font-size:19px}
+    .mb-l{padding:2px 12px}
+    .mb-l>div{gap:10px;font-size:13.5px;padding:11px 0}
+    .mi{width:28px;height:28px}
+  }
   /* finance, a tidied version of the app */
   .fin{background:#fff;border-radius:30px;padding:22px;box-shadow:0 30px 60px -36px rgba(4,32,29,.5);width:min(440px,100%);margin:0 auto}
   .segx{display:flex;width:max-content;margin:0 auto;background:var(--soft);border-radius:999px;padding:4px}
@@ -507,6 +516,17 @@
     .pr.hd>:nth-child(3){border-radius:20px 20px 0 0}
     .pr:last-child>:nth-child(3){border-radius:0 0 20px 20px}
     .pcta{display:flex;max-width:420px;margin:18px auto 0}
+    .pr.lastlim>:nth-child(3){border-radius:0 0 20px 20px}
+    .pr.grp{display:block}
+    .pr.grp>i{display:none}
+    .pr.grp>.lb{display:block;padding:22px 10px 6px;border-top:0}
+    .pr.inc{display:flex;gap:10px;align-items:flex-start;padding:11px 10px}
+    .pr.inc>*{padding:0;background:none!important;border:0!important}
+    .pr.inc>.lb{font-size:14.5px}
+    .pr.inc>.ck{order:-1;flex:none}
+    .pr.inc>.ck .i{width:20px;height:20px}
+    .pr.inc>:nth-child(3){display:none}
+    .pr.inc+.pr.inc{border-top:1px solid rgba(15,21,20,.08)}
   }
 
   /* ---------- banner ---------- */
