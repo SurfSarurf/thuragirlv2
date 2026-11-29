@@ -71,7 +71,9 @@ HEAD = '''<!doctype html>
 import hashlib
 VER = hashlib.sha1("".join(read(n) for n in sorted(os.listdir(HERE)) if re.match(r"app(\d+\.js|\.css)$", n)).encode()).hexdigest()[:8]
 def page(name, title):
-    return ((HEAD % (title, "../", fonts)) + '''<link rel="stylesheet" href="../assets/app.css?v=__VER__">
+    return ((HEAD % (title, "../", fonts)) + '''<link rel="preload" as="font" type="font/woff2" crossorigin href="../assets/fonts/bricolage.woff2">
+<script>try{var d=JSON.parse(localStorage.getItem("tg.v2")||"{}"),u=d.users&&d.session&&d.users[d.session];if(((u&&u.lang)||d.lang)==="th"){document.documentElement.lang="th";["anuphan","mitr-500-thai"].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href="../assets/fonts/"+f+".woff2";document.head.appendChild(l);});}}catch(e){}</script>
+<link rel="stylesheet" href="../assets/app.css?v=__VER__">
 </head>
 <body data-page="%s">
 %s
@@ -88,7 +90,9 @@ def page(name, title):
 </body>
 </html>
 ''' % (name, sprite, app, review, setup, kyc, upload)).replace("__VER__", VER)
-write("assets/app.css", css + "\n" + read("app.css") + "\n  .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}\n")
+# hover looks apply only where there is a real pointer (html.hov is set in app895.js), so taps on a phone never leave a row lit
+def hov(c): return c.replace(":hover", ":hover:where(html.hov *)")
+write("assets/app.css", hov(css + "\n" + read("app.css")) + "\n  .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}\n")
 write("assets/app.js", "".join(read(n) for n in sorted(os.listdir(HERE)) if re.match(r"app\d+\.js$", n)))
 os.makedirs(os.path.join(ROOT, "assets", "vendor"), exist_ok=True)
 for n in os.listdir(os.path.join(HERE, "vendor")): shutil.copy(os.path.join(HERE, "vendor", n), os.path.join(ROOT, "assets", "vendor", n))

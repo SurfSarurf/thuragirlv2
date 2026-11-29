@@ -191,7 +191,7 @@
   .bk::before{content:"";width:7px;height:7px;border-radius:50%;background:#22C55E;flex:none}
   .bk .acc{font-weight:600;color:var(--m-mute);letter-spacing:.02em}
   .bk .eye{width:30px;height:30px;border:0;background:none;border-radius:50%;color:var(--m-mute);display:grid;place-items:center;cursor:pointer;margin:0 -5px}
-  .bk .eye:hover{background:var(--m-soft);color:var(--m-ink)}
+  .bk .eye:hover:where(html.hov *){background:var(--m-soft);color:var(--m-ink)}
   .bk .eye .i{width:16px;height:16px}
   .bk .syn{font-weight:600;color:var(--m-mute);padding-left:9px;border-left:1px solid var(--m-line)}
   .bk .syn.stale{color:var(--m-warn)}
@@ -212,13 +212,13 @@
   .bkrow .meta{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;font-size:12.5px;font-weight:600;color:var(--m-mute);padding-left:15px}
   .bkrow .acc{letter-spacing:.02em}
   .bkrow .eye{width:28px;height:28px;border:0;background:none;border-radius:50%;color:var(--m-mute);display:grid;place-items:center;cursor:pointer}
-  .bkrow .eye:hover{background:var(--m-soft);color:var(--m-ink)}
+  .bkrow .eye:hover:where(html.hov *){background:var(--m-soft);color:var(--m-ink)}
   .bkrow .eye .i{width:16px;height:16px}
   .bkrow .syn::before{content:"·";margin-right:6px;color:var(--m-mute)}
   .bkrow .pill{grid-column:2;grid-row:1 / span 2;min-width:88px;padding:10px 14px;font-size:13px}
   .circ{margin-top:6px}
   .circ i{transition:transform .18s ease,background .18s ease}
-  .circ button:hover i{transform:translateY(-2px)}
+  .circ button:hover:where(html.hov *) i{transform:translateY(-2px)}
   .mock[data-dir="b"] .co .i{width:14px;height:14px;color:var(--m-mute);margin-left:-2px}
   .mock[data-dir="b"] .mini{padding:18px 18px 16px}
   .mock[data-dir="b"] .mini .n{font-weight:600;font-size:clamp(17px,2.8cqi,26px)}
@@ -228,15 +228,15 @@
   .needB{padding:20px;gap:2px;border-radius:28px}
   .needB h2{font-size:17px;padding:2px 6px 12px}
   .mock[data-dir="b"] .row{padding:12px 6px;border-radius:18px;transition:background .15s}
-  .mock[data-dir="b"] .row:hover{background:color-mix(in srgb,var(--m-soft) 55%,transparent)}
+  .mock[data-dir="b"] .row:hover:where(html.hov *){background:color-mix(in srgb,var(--m-soft) 55%,transparent)}
   .rt .m .ma{display:none}
   .amt{font-weight:600;font-size:14.5px;letter-spacing:-.01em;margin-right:8px;white-space:nowrap}
   .tk{overflow:hidden;transition:height .36s ease,opacity .24s ease,padding .36s ease,margin .36s ease}
   .tk.gone{opacity:0;padding-block:0!important;margin-block:0!important}
   .tk[hidden]{display:none!important}
   .pill.act{transition:background .15s,color .15s}
-  .mock[data-dir="b"] .pill.soft.act:hover{background:var(--m-ink);color:var(--m-bg)}
-  .mock[data-dir="b"] .pill.ok,.mock[data-dir="b"] .pill.ok:hover{background:var(--m-t1);color:var(--m-hint);cursor:default;gap:5px}
+  .mock[data-dir="b"] .pill.soft.act:hover:where(html.hov *){background:var(--m-ink);color:var(--m-bg)}
+  .mock[data-dir="b"] .pill.ok,.mock[data-dir="b"] .pill.ok:hover:where(html.hov *){background:var(--m-t1);color:var(--m-hint);cursor:default;gap:5px}
   .pill.ok .i{width:16px;height:16px;stroke-width:1.9}
   .revB{padding:16px;margin-bottom:6px}
   .revB .rt .t{font-size:15.5px}
@@ -250,7 +250,7 @@
   .chatB{display:flex;align-items:center;gap:4px;background:var(--m-surface);border:1px solid var(--m-line);border-radius:999px;padding:7px;box-shadow:0 10px 30px rgba(15,21,20,.12);transition:border-color .15s}
   .chatB:focus-within{border-color:color-mix(in srgb,var(--m-ink) 30%,var(--m-line))}
   .cb-btn{width:42px;height:42px;border-radius:50%;border:0;background:none;color:var(--m-mute);display:grid;place-items:center;cursor:pointer;flex:none}
-  .cb-btn:hover{background:var(--m-soft);color:var(--m-ink)}
+  .cb-btn:hover:where(html.hov *){background:var(--m-soft);color:var(--m-ink)}
   .cb-btn .i{width:20px;height:20px}
   .cb-in{flex:1;border:0;background:none;color:var(--m-ink);font:600 15px var(--font-display);padding:0 4px;height:42px}
   .cb-in:focus,.cb-in:focus-visible{outline:none}
@@ -260,7 +260,7 @@
   .sugB{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;animation:rise .22s both}
   .sugB[hidden],.popB[hidden]{display:none}
   .sugB button{border:1px solid var(--m-line);background:var(--m-surface);color:var(--m-ink);border-radius:999px;padding:9px 14px;font:700 13px var(--font-display);cursor:pointer;box-shadow:0 4px 14px rgba(15,21,20,.08)}
-  .sugB button:hover{border-color:var(--m-ink)}
+  .sugB button:hover:where(html.hov *){border-color:var(--m-ink)}
   .popB{position:relative;background:var(--m-surface);border:1px solid var(--m-line);border-radius:26px;padding:16px 16px 18px;display:grid;gap:12px;box-shadow:0 10px 30px rgba(15,21,20,.12);animation:rise .25s both}
   .popB .me{justify-self:end;background:var(--m-soft);border-radius:18px 18px 5px 18px;padding:9px 14px;font-size:14px;font-weight:600;max-width:78%;margin-right:36px}
   .popB .tgm{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55;font-weight:500}
@@ -302,7 +302,7 @@
   .ob-pw{position:relative}
   .ob-pw .su-in{padding-right:46px}
   .ob-pw .eye{position:absolute;right:0;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;border-radius:50%;color:var(--m-mute);display:grid;place-items:center;cursor:pointer}
-  .ob-pw .eye:hover{background:var(--m-surface);color:var(--m-ink)}
+  .ob-pw .eye:hover:where(html.hov *){background:var(--m-surface);color:var(--m-ink)}
   .ob-rule.off{color:var(--m-mute)}
   .ob-rule.err{color:var(--m-bad)}
   .mock[data-dir="b"] .ob-ok{background:var(--m-surface);font-weight:600;margin-top:4px}
@@ -319,7 +319,7 @@
   .ob-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
   .ob-type{border:0;background:var(--m-surface);color:var(--m-ink);border-radius:20px;padding:18px 8px 15px;display:grid;justify-items:center;align-content:start;gap:10px;font:700 13px var(--font-display);line-height:1.25;text-align:center;cursor:pointer;transition:box-shadow .15s}
   .ob-type .i{width:24px;height:24px}
-  .ob-type:hover{box-shadow:inset 0 0 0 1.5px var(--m-mute)}
+  .ob-type:hover:where(html.hov *){box-shadow:inset 0 0 0 1.5px var(--m-mute)}
   .ob-type[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--m-ink)}
   .ob-rows{display:grid;background:var(--m-surface);border-radius:22px;padding:4px 16px}
   .ob-row{display:flex;align-items:center;gap:12px;padding:14px 0}
@@ -334,7 +334,7 @@
   .ob-row .pill{min-width:92px;padding:10px 14px;font-size:13px}
   .ob-acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:4px}
   .ob-skip{border:0;background:none;color:var(--m-mute);font:700 14px var(--font-display);cursor:pointer;padding:12px 8px;border-radius:99px}
-  .ob-skip:hover{color:var(--m-ink)}
+  .ob-skip:hover:where(html.hov *){color:var(--m-ink)}
   .ob-got{display:flex;align-items:center;gap:10px;background:var(--m-t1);color:var(--m-hint);border-radius:18px;padding:15px 16px;font-size:14.5px;font-weight:700}
   .kyc{position:absolute;inset:0;z-index:7;display:flex;justify-content:center;align-items:flex-start;padding:20px 14px;background:color-mix(in srgb,var(--m-bg) 70%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade .2s both}
   .kyc[hidden]{display:none}
@@ -346,7 +346,7 @@
   .kyc-b h3{font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
   .kyc-b p{font-size:14px;line-height:1.55;color:var(--m-mute)}
   .kyc-opt{display:flex;align-items:center;gap:13px;border:0;background:var(--m-soft);border-radius:18px;padding:15px 16px;font:700 14.5px var(--font-display);color:var(--m-ink);cursor:pointer;text-align:left}
-  .kyc-opt:hover{box-shadow:inset 0 0 0 1.5px var(--m-ink)}
+  .kyc-opt:hover:where(html.hov *){box-shadow:inset 0 0 0 1.5px var(--m-ink)}
   .kyc-opt small{display:block;font-size:12.5px;font-weight:500;color:var(--m-mute);margin-top:2px}
   .kyc-opt .i{width:22px;height:22px}
   .kyc-view{position:relative;aspect-ratio:4/3;border-radius:18px;background:#0B0E0E;display:grid;place-items:center;overflow:hidden}
@@ -396,10 +396,10 @@
   .snapB{display:grid;gap:10px}
   .sech{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px;font-size:13px;font-weight:700;color:var(--m-mute)}
   .lnk{border:0;background:none;color:var(--m-ink);font:700 13px var(--font-display);display:inline-flex;align-items:center;gap:2px;cursor:pointer;padding:6px 4px 6px 8px;margin:-6px -4px -6px 0;border-radius:99px}
-  .lnk:hover{color:var(--m-hint)}
+  .lnk:hover:where(html.hov *){color:var(--m-hint)}
   .lnk .i{width:15px;height:15px}
   .mock[data-dir="b"] button.mini{border:0;font:inherit;text-align:left;cursor:pointer;display:block;width:100%;transition:transform .18s ease,box-shadow .18s ease}
-  .mock[data-dir="b"] button.mini:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,21,20,.08)}
+  .mock[data-dir="b"] button.mini:hover:where(html.hov *){transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,21,20,.08)}
   .mock[data-dir="b"] button.mini .lab,.mock[data-dir="b"] button.mini .n{display:block}
   .mock[data-dir="b"] button.mini .lab{font-size:13px;font-weight:700}
   .br-lk{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -408,7 +408,7 @@
   /* B · Morning brief */
   .navr{display:flex;align-items:center;gap:8px}
   .nbtn{position:relative;width:38px;height:38px;border-radius:50%;border:0;background:var(--m-surface);color:var(--m-ink);display:grid;place-items:center;cursor:pointer;flex:none;transition:background .15s,color .15s}
-  .nbtn:hover{background:var(--m-soft)}
+  .nbtn:hover:where(html.hov *){background:var(--m-soft)}
   .nbtn[aria-pressed="true"]{background:var(--m-ink);color:var(--m-bg)}
   .nb-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--m-accent);box-shadow:0 0 0 2px var(--m-surface)}
   .nb-dot[hidden]{display:none}
@@ -437,7 +437,7 @@
   .story.done h3,.story.done .no{opacity:.45}
   .story .pill{grid-column:2;justify-self:start;margin-top:10px;min-width:150px;padding:12px 18px}
   .mock[data-dir="b"] .br-main .row{padding:14px 0;border-radius:0;border-top:1px solid var(--m-line)}
-  .mock[data-dir="b"] .br-main .row:hover{background:none}
+  .mock[data-dir="b"] .br-main .row:hover:where(html.hov *){background:none}
   .br-main .row.done .rt{opacity:.45}
   .br-done,.br-nums{list-style:none;padding:0;display:grid}
   .br-done li{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--m-line);font-size:14px;line-height:1.45;font-weight:600}
@@ -457,7 +457,7 @@
   .mock[data-dir="b"][data-mode="day"]{--c-in:#0AA39B;--c-out:#C81E6E}
   .tabs button{border:0;background:none;font:700 13px var(--font-display);padding:7px 16px;border-radius:999px;color:var(--m-mute);cursor:pointer}
   .tabs button.on{background:var(--m-ink);color:var(--m-surface)}
-  .tabs button:not(.on):hover{color:var(--m-ink)}
+  .tabs button:not(.on):hover:where(html.hov *){color:var(--m-ink)}
   .per{margin-bottom:10px}
   .per button{padding:6px 14px;font-size:12.5px}
   .mH-sub{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
@@ -481,7 +481,7 @@
   .bcols,.bx{display:flex}
   .bcols{position:absolute;inset:0}
   .bcol{flex:1;border:0;background:none;padding:0;display:flex;justify-content:center;align-items:flex-end;height:100%;cursor:pointer;border-radius:10px 10px 0 0}
-  .bcol:hover,.bcol:focus-visible{background:color-mix(in srgb,var(--m-soft) 70%,transparent)}
+  .bcol:hover:where(html.hov *),.bcol:focus-visible{background:color-mix(in srgb,var(--m-soft) 70%,transparent)}
   .bpair{display:flex;align-items:flex-end;gap:2px;height:100%}
   .bpair i{width:18px;border-radius:4px 4px 0 0;transform-origin:bottom}
   .bpair .in{background:var(--c-in)} .bpair .out{background:var(--c-out)}
@@ -511,7 +511,7 @@
   .taxB li small{font-size:12.5px;color:var(--m-mute);font-weight:500}
   .taxB li span{font:600 14.5px var(--font-num);letter-spacing:-.01em}
   .askrow{border:0;background:none;color:var(--m-mute);font:700 13.5px var(--font-display);display:inline-flex;align-items:center;gap:4px;justify-self:center;cursor:pointer;padding:10px 14px;border-radius:99px}
-  .askrow:hover{color:var(--m-ink);background:var(--m-surface)}
+  .askrow:hover:where(html.hov *){color:var(--m-ink);background:var(--m-surface)}
   .askrow .i{width:15px;height:15px}
 
   /* B · signup polish */
@@ -525,8 +525,8 @@
   .mock[data-dir="b"] .su-choice b{grid-column:1;grid-row:1}
   .mock[data-dir="b"] .su-choice span{grid-column:1;grid-row:2}
   .mock[data-dir="b"] .su-chev{display:block;grid-column:2;grid-row:1 / span 2;color:var(--m-mute)}
-  .mock[data-dir="b"] .su-choice:hover{box-shadow:inset 0 0 0 1.5px var(--m-ink)}
-  .mock[data-dir="b"] .su-choice:hover .su-chev{color:var(--m-ink)}
+  .mock[data-dir="b"] .su-choice:hover:where(html.hov *){box-shadow:inset 0 0 0 1.5px var(--m-ink)}
+  .mock[data-dir="b"] .su-choice:hover:where(html.hov *) .su-chev{color:var(--m-ink)}
   .mock[data-dir="b"] .su-line{background:var(--m-surface);color:var(--m-ink);display:inline-flex;align-items:center;gap:9px;padding:14px 22px 14px 16px}
   .mock[data-dir="b"] .su-line::before{content:"";width:18px;height:18px;border-radius:6px;background:#06C755}
   @media (prefers-reduced-motion:reduce){ .pg.in > *,.pg.in .spark svg,.pg.in .sp-dot,.pg.in .bpair i,.sugB,.popB,.shB,.shB-card,.kyc,.kyc-card,.ob-found,.clearB,.dotsT i,.mock[data-dir="b"] .su-body{animation:none} .tk,.circ i,.bkbar .i,.mock[data-dir="b"] button.mini{transition:none} .bkpanel{animation:none} }
@@ -738,7 +738,7 @@
   .mock,.su{min-height:100vh;min-height:100dvh}
   .dB{padding-bottom:26px}
   .co{border:0;font-family:inherit;color:inherit;cursor:pointer}
-  .co:hover{box-shadow:inset 0 0 0 1.5px var(--m-line)}
+  .co:hover:where(html.hov *){box-shadow:inset 0 0 0 1.5px var(--m-line)}
   .mock a{color:inherit}
   .dB.nodata .dB-hero,.dB.nodata .snapB,.dB.nodata .needB .tk:not(#b-setuprow),.dB.nodata .needB .more,
   .dB.nodata #b-money > :not(.emptyP),.dB.nodata #b-brief > :not(.emptyP){display:none}
@@ -750,7 +750,7 @@
   .emptyB .pill,.emptyP .pill{padding:15px 24px;font-size:15px}
   .tnote{font-size:12.5px;line-height:1.5;color:var(--m-mute);margin-top:14px;max-width:52ch}
   .alt{border:0;background:none;color:var(--m-mute);font:700 14px var(--font-display);cursor:pointer;padding:12px 4px;justify-self:start;border-radius:99px}
-  .alt:hover{color:var(--m-ink)}
+  .alt:hover:where(html.hov *){color:var(--m-ink)}
   .alt u{color:var(--m-ink);text-underline-offset:3px}
   .ferrB{font-size:13px;font-weight:700;color:var(--m-bad)}
   .ferrB:empty{display:none}
@@ -821,7 +821,7 @@
   .subm .pill{padding:16px 26px;font-size:15px}
   .subm .pill[disabled]{opacity:.4;cursor:default}
   .drop{border:1.5px dashed var(--m-line);border-radius:18px;background:none;color:var(--m-ink);padding:22px 16px;display:grid;justify-items:center;gap:6px;font:700 14.5px var(--font-display);cursor:pointer;text-align:center;width:100%}
-  .drop:hover,.drop.over{border-color:var(--m-ink)}
+  .drop:hover:where(html.hov *),.drop.over{border-color:var(--m-ink)}
   .drop small{font-size:12.5px;font-weight:500;color:var(--m-mute)}
   .drop .i{width:24px;height:24px}
   .drop.has{border-style:solid;background:var(--m-soft)}
@@ -854,7 +854,7 @@
   .lpad{padding-left:6px;padding-right:6px}
   .listB .alt{justify-self:start;margin-top:4px}
   .rtb{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
-  .rtb:hover .t{text-decoration:underline;text-underline-offset:3px}
+  .rtb:hover:where(html.hov *) .t{text-decoration:underline;text-underline-offset:3px}
   .delta.down{background:var(--m-soft);color:var(--m-mute)}
   .delta.down .i{transform:scaleY(-1)}
   .br-calm{font-size:15px;line-height:1.55;color:var(--m-mute);padding:16px 0;border-top:1px solid var(--m-line)}
@@ -884,7 +884,7 @@
   .dp-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
   .dp-wd{font:700 11px var(--font-num);color:var(--m-mute);letter-spacing:.06em;padding:4px 0}
   .dp-d{border:0;background:none;color:var(--m-ink);font:600 14px var(--font-num);aspect-ratio:1;border-radius:50%;cursor:pointer}
-  .dp-d:hover:not([disabled]){background:var(--m-soft)}
+  .dp-d:hover:where(html.hov *):not([disabled]){background:var(--m-soft)}
   .dp-d.now{box-shadow:inset 0 0 0 1.5px var(--m-line)}
   .dp-d.on{background:var(--m-accent);color:var(--m-accent-ink)}
   .dp-d[disabled]{color:var(--m-line);cursor:default}
@@ -893,7 +893,7 @@
   .dp-f .lnk{border:0;background:none;color:var(--m-hint);font:700 13px var(--font-display);cursor:pointer;padding:6px 4px}
   /* passkey */
   .su-pk{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1.5px solid var(--m-line);background:none;color:var(--m-ink);border-radius:99px;padding:14px;font:700 14.5px var(--font-display);cursor:pointer;margin-top:4px}
-  .su-pk:hover{border-color:var(--m-ink)}
+  .su-pk:hover:where(html.hov *){border-color:var(--m-ink)}
   .ob-av.ic .i{width:19px;height:19px}
   .ob-row.sub{padding-left:50px}
   .pkoffer{background:var(--m-soft);border-radius:18px;padding:12px 14px!important;margin-bottom:6px}
@@ -911,7 +911,7 @@
   .apps-h span{font-size:12.5px;color:var(--m-mute);font-weight:600}
   .apps-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
   .app{display:flex;align-items:center;gap:10px;border:1.5px solid var(--m-line);background:var(--m-surface);color:var(--m-ink);border-radius:16px;padding:9px 10px;cursor:pointer;text-align:left;font:inherit}
-  .app:hover{border-color:var(--m-mute)}
+  .app:hover:where(html.hov *){border-color:var(--m-mute)}
   .app .ob-av{width:32px;height:32px;border-radius:10px;font-size:11px;background:var(--m-soft)}
   .app .tx{display:grid;min-width:0;flex:1}
   .app b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -944,7 +944,7 @@
   .br-fig b{font-family:var(--font-serif);font-weight:400;font-size:clamp(24px,3.6cqi,34px);letter-spacing:-.01em;line-height:1.1}
   .br-fig small{font-size:12.5px;font-weight:700;color:var(--m-mute)}
   .br-fig small.up{color:var(--m-hint)}
-  .br-fig:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+  .br-fig:hover:where(html.hov *) b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
   .br-spk{width:100%;max-width:220px;height:38px;stroke:var(--m-hint);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
   .br-spk circle{fill:var(--m-hint);stroke:none}
   .br-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--m-line)}
@@ -1024,7 +1024,7 @@
   /* company menu */
   .co-list{display:grid;gap:6px;margin:4px 0 10px}
   .co-row{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--m-line,rgba(0,0,0,.08));background:var(--m-surface);color:var(--m-ink);border-radius:16px;padding:10px 12px;text-align:left;font:inherit;cursor:pointer}
-  .co-row:hover{border-color:var(--m-mute)}
+  .co-row:hover:where(html.hov *){border-color:var(--m-mute)}
   .co-row.cur{border-color:var(--m-accent);cursor:default}
   .co-av{width:34px;height:34px;border-radius:50%;background:var(--m-ink);color:var(--m-bg);display:grid;place-items:center;font:800 12px var(--font-display);flex:none}
   .co-add .co-av{background:var(--m-soft);color:var(--m-ink)}
@@ -1080,7 +1080,7 @@
   .pb-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;margin-top:8px}
   .pb-act{border:0;background:none;color:var(--m-ink);display:grid;justify-items:center;gap:7px;font:700 12.5px var(--font-display);cursor:pointer;padding:4px 0}
   .pb-act i{width:52px;height:52px;border-radius:18px;background:var(--m-soft);display:grid;place-items:center;color:var(--m-hint);transition:transform .15s}
-  .pb-act:hover i{transform:translateY(-2px)}
+  .pb-act:hover:where(html.hov *) i{transform:translateY(-2px)}
   .pb-act .i{width:22px;height:22px}
   .pb-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   .pb-tile{border:0;background:var(--m-surface);color:var(--m-ink);border-radius:22px;padding:14px;text-align:left;display:grid;gap:4px;cursor:pointer;min-width:0;font-family:var(--font-display)}
@@ -1140,20 +1140,20 @@
   /* ── toggles stay visible in both modes ── */
   .ob-yn{box-shadow:inset 0 0 0 1.5px var(--m-line)}
   .ob-yn button[aria-pressed="false"]{color:var(--m-ink);opacity:.72}
-  .ob-yn button[aria-pressed="false"]:hover{opacity:1}
+  .ob-yn button[aria-pressed="false"]:hover:where(html.hov *){opacity:1}
   .stabs button{box-shadow:inset 0 0 0 1.5px var(--m-line)}
   .stabs button[aria-pressed="true"]{box-shadow:none}
   .chips button{box-shadow:inset 0 0 0 1.5px var(--m-line);color:var(--m-ink)}
   .chips button[aria-pressed="true"]{box-shadow:none}
   /* ── round 6: needs list, lists that fold, proof, toast, chat bar, P&L, calm brief ── */
   .mock[data-dir="b"] .needB .more{cursor:pointer;border-radius:12px;color:var(--m-ink);font:700 13.5px var(--font-display);padding:12px 8px 4px;width:max-content}
-  .needB .more:hover{color:var(--m-hint)}
+  .needB .more:hover:where(html.hov *){color:var(--m-hint)}
   .needB .more:focus-visible{outline:2px solid var(--m-accent);outline-offset:2px}
   .needB .more.open .i{transform:rotate(-90deg)}
   .fold{border:0;background:none;color:var(--m-ink);font:700 13.5px var(--font-display);display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:12px 6px 4px;justify-self:start}
   .fold .i{width:16px;height:16px;transition:transform .2s}
   .fold.open .i{transform:rotate(180deg)}
-  .fold:hover{color:var(--m-hint)}
+  .fold:hover:where(html.hov *){color:var(--m-hint)}
   .csearch{width:100%;height:42px;border-radius:12px;border:1.5px solid var(--m-line);background:var(--m-soft);color:var(--m-ink);font:600 15px var(--font-display);padding:0 14px;margin:6px 0 4px}
   .csearch:focus{outline:none;border-color:var(--m-accent)}
   .pill.copied{color:var(--m-hint);box-shadow:inset 0 0 0 1.5px var(--m-hint)}
@@ -1490,7 +1490,7 @@
   /* rows inside a card are split by a hairline, so each item reads on its own */
   .mock[data-dir="b"] .needB .tk:not([hidden]) ~ .tk:not([hidden]),.mock[data-dir="b"] .listB .row + .row,.mock[data-dir="b"] .ob-rows .ob-row + .ob-row{border-top:1px solid var(--m-line)}
   .mock[data-dir="b"] .needB .row,.mock[data-dir="b"] .listB .row{border-radius:0}
-  .mock[data-dir="b"] .listB .row:hover,.mock[data-dir="b"] .needB .row:hover{background:color-mix(in srgb,var(--m-soft) 70%,transparent)}
+  .mock[data-dir="b"] .listB .row:hover:where(html.hov *),.mock[data-dir="b"] .needB .row:hover:where(html.hov *){background:color-mix(in srgb,var(--m-soft) 70%,transparent)}
   .mb-rl + .mb-rl{border-top:1px solid var(--m-line)}
   .mb-rl{padding:11px 0}
   /* section headers: a short accent bar so each block starts clearly */
@@ -1583,7 +1583,7 @@
   .chq-l span{display:inline-flex;align-items:center;gap:6px} .chq-l b{color:var(--m-ink)}
   .pinB .chq{background:none;padding:0}
   .pl-r.tap{cursor:pointer;position:relative;padding-right:22px}
-  .pl-r.tap:hover{background:color-mix(in srgb,var(--m-soft) 70%,transparent)}
+  .pl-r.tap:hover:where(html.hov *){background:color-mix(in srgb,var(--m-soft) 70%,transparent)}
   .pl-go{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--m-mute);display:grid}
   .pl-go .i{width:14px;height:14px}
   /* forgot password and delete account */
@@ -1962,5 +1962,58 @@ html.night .chatB:focus-within{box-shadow:0 0 0 2px var(--m-accent),0 14px 40px 
 }
 /* pill toasts: size to the text, not to half the screen (left:50% capped shrink-to-fit, so Thai wrapped mid-phrase) */
 .toast:not(.card){width:max-content;max-width:calc(100vw - 32px)}
+
+/* ── Polish pass (2026-11-29): motion and touch refinements carried over from the website, tuned for an app used every day.
+   Short, quiet and optional: everything here is skipped under prefers-reduced-motion, and nothing depends on it to work. ── */
+/* tap feel: no grey flash, no double-tap zoom delay, a small press on anything tappable */
+.mock button,.mock a,.mock summary,.mock [role="button"],.mock label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pill,.nbtn,.circ,.co-row,.co-link,.su-choice,.kyc-opt,.ob-type,.cb-btn,.send,.mb-pd,.mb-pday,.dp-d,.askrow,.lnk,.more,.mb-more,.rt.rtb,.pl-r.tap,.tbrief,.bkbar,
+.mock[data-dir="b"] button.mini,.ob-yn button,.seg button,.chseg button,.tabs button,.stabs button,.chips button,.demo-bar a{transition:scale .16s cubic-bezier(.3,.7,.3,1),background .15s,color .15s,box-shadow .18s ease,opacity .15s,transform .18s ease}
+.pill:active,.nbtn:active,.circ:active,.su-choice:active,.kyc-opt:active,.ob-type:active,.cb-btn:active,.send:active,.mb-pd:active,.mb-pday:active,.dp-d:active,.askrow:active,
+.ob-yn button:active,.seg button:active,.chseg button:active,.tabs button:active,.stabs button:active,.chips button:active,.demo-bar a:active{scale:.96}
+.co-row:active,.co-link:active,.rt.rtb:active,.pl-r.tap:active,.tbrief:active,.bkbar:active,.mock[data-dir="b"] button.mini:active,.lnk:active,.more:active,.mb-more:active{scale:.985}
+.pill:disabled:active,.pill[disabled]:active{scale:1}
+/* headings and short lines break evenly; paragraphs avoid a lonely last word */
+.mock h1,.mock h2,.mock h3,#gs-t,.tst-t b,.rt .t{text-wrap:balance}
+.mock p,.tnote,.tst-t span,.rt .m{text-wrap:pretty}
+/* sheets, pop-ups and messages leave as softly as they arrive (browsers without this simply close at once) */
+/* entrance animations must not hold on after they finish, or they would block the exit */
+.shB,.kyc,.shB-card,.kyc-card,.popB,.sugB,.bkpanel{animation-fill-mode:backwards}
+.shB,.kyc{transition:opacity .2s ease,display .2s allow-discrete}
+.shB[hidden],.kyc[hidden]{opacity:0;pointer-events:none}
+.shB-card,.kyc-card{transition:transform .2s ease}
+.shB[hidden] .shB-card,.kyc[hidden] .kyc-card{transform:translateY(10px) scale(.985)}
+.popB,.sugB,.bkpanel{transition:opacity .16s ease,transform .16s ease,display .16s allow-discrete}
+.popB[hidden],.sugB[hidden],.bkpanel[hidden]{opacity:0;transform:translateY(6px);pointer-events:none}
+@keyframes tin{from{opacity:0;transform:translate(-50%,14px) scale(.96)}}
+.toast{animation:tin .32s cubic-bezier(.2,.8,.2,1) backwards;transition:opacity .22s ease,transform .22s ease,display .22s allow-discrete}
+.toast[hidden]{opacity:0;transform:translate(-50%,8px) scale(.98);pointer-events:none}
+/* the tick draws itself */
+.tk-draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:tkdraw .36s .16s cubic-bezier(.4,.7,.2,1) forwards}
+@keyframes tkdraw{to{stroke-dashoffset:0}}
+/* gliding highlight in switches (Month / Quarter / Year, Yes / No, English / ไทย) */
+.gl{isolation:isolate}
+.gl.gl-rel{position:relative}
+.gl::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--gw);height:var(--gh);transform:translate(var(--gx),var(--gy));border-radius:var(--grad,99px);background:var(--gbg);box-shadow:var(--gsh,none);pointer-events:none;transition:transform .34s cubic-bezier(.3,.85,.25,1),width .34s cubic-bezier(.3,.85,.25,1),background .2s}
+.gl.gl-snap::before{transition:none}
+.gl > button[aria-pressed="true"],.gl > button.on{background:transparent!important;box-shadow:none!important}
+/* language and day/night changes crossfade */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:ease}
+/* settings tabs: a soft edge where more tabs are off screen */
+.stabs[data-fade="r"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.stabs[data-fade="l"]{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 36px),transparent)}
+.stabs[data-fade="lr"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+/* looping motion rests when it is off screen or the tab is in the background */
+html.bg *,html.bg *::before,html.bg *::after,.tg.off .tg-eye{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+  .pill,.nbtn,.circ,.co-row,.co-link,.su-choice,.kyc-opt,.ob-type,.cb-btn,.send,.mb-pd,.mb-pday,.dp-d,.askrow,.lnk,.more,.mb-more,.rt.rtb,.pl-r.tap,.tbrief,.bkbar,.mock[data-dir="b"] button.mini,.ob-yn button,.seg button,.chseg button,.stabs button,.chips button,.demo-bar a,
+  .shB,.kyc,.shB-card,.kyc-card,.popB,.sugB,.bkpanel,.toast,.gl::before{transition:none!important}
+  .pill:active,.nbtn:active,.circ:active,.su-choice:active,.kyc-opt:active,.ob-type:active,.cb-btn:active,.send:active,.mb-pd:active,.mb-pday:active,.dp-d:active,.askrow:active,.ob-yn button:active,.seg button:active,.chseg button:active,.stabs button:active,.chips button:active,.demo-bar a:active,
+  .co-row:active,.co-link:active,.rt.rtb:active,.pl-r.tap:active,.tbrief:active,.bkbar:active,.mock[data-dir="b"] button.mini:active,.lnk:active,.more:active,.mb-more:active{scale:1}
+  .toast{animation:none}
+  .tk-draw path{animation:none;stroke-dashoffset:0}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){ .tabs button{transition:none!important} .tabs button:active{scale:1} }
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}

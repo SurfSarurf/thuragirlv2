@@ -1229,3 +1229,56 @@ html.night .chatB:focus-within{box-shadow:0 0 0 2px var(--m-accent),0 14px 40px 
 }
 /* pill toasts: size to the text, not to half the screen (left:50% capped shrink-to-fit, so Thai wrapped mid-phrase) */
 .toast:not(.card){width:max-content;max-width:calc(100vw - 32px)}
+
+/* ── Polish pass (2026-11-29): motion and touch refinements carried over from the website, tuned for an app used every day.
+   Short, quiet and optional: everything here is skipped under prefers-reduced-motion, and nothing depends on it to work. ── */
+/* tap feel: no grey flash, no double-tap zoom delay, a small press on anything tappable */
+.mock button,.mock a,.mock summary,.mock [role="button"],.mock label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pill,.nbtn,.circ,.co-row,.co-link,.su-choice,.kyc-opt,.ob-type,.cb-btn,.send,.mb-pd,.mb-pday,.dp-d,.askrow,.lnk,.more,.mb-more,.rt.rtb,.pl-r.tap,.tbrief,.bkbar,
+.mock[data-dir="b"] button.mini,.ob-yn button,.seg button,.chseg button,.tabs button,.stabs button,.chips button,.demo-bar a{transition:scale .16s cubic-bezier(.3,.7,.3,1),background .15s,color .15s,box-shadow .18s ease,opacity .15s,transform .18s ease}
+.pill:active,.nbtn:active,.circ:active,.su-choice:active,.kyc-opt:active,.ob-type:active,.cb-btn:active,.send:active,.mb-pd:active,.mb-pday:active,.dp-d:active,.askrow:active,
+.ob-yn button:active,.seg button:active,.chseg button:active,.tabs button:active,.stabs button:active,.chips button:active,.demo-bar a:active{scale:.96}
+.co-row:active,.co-link:active,.rt.rtb:active,.pl-r.tap:active,.tbrief:active,.bkbar:active,.mock[data-dir="b"] button.mini:active,.lnk:active,.more:active,.mb-more:active{scale:.985}
+.pill:disabled:active,.pill[disabled]:active{scale:1}
+/* headings and short lines break evenly; paragraphs avoid a lonely last word */
+.mock h1,.mock h2,.mock h3,#gs-t,.tst-t b,.rt .t{text-wrap:balance}
+.mock p,.tnote,.tst-t span,.rt .m{text-wrap:pretty}
+/* sheets, pop-ups and messages leave as softly as they arrive (browsers without this simply close at once) */
+/* entrance animations must not hold on after they finish, or they would block the exit */
+.shB,.kyc,.shB-card,.kyc-card,.popB,.sugB,.bkpanel{animation-fill-mode:backwards}
+.shB,.kyc{transition:opacity .2s ease,display .2s allow-discrete}
+.shB[hidden],.kyc[hidden]{opacity:0;pointer-events:none}
+.shB-card,.kyc-card{transition:transform .2s ease}
+.shB[hidden] .shB-card,.kyc[hidden] .kyc-card{transform:translateY(10px) scale(.985)}
+.popB,.sugB,.bkpanel{transition:opacity .16s ease,transform .16s ease,display .16s allow-discrete}
+.popB[hidden],.sugB[hidden],.bkpanel[hidden]{opacity:0;transform:translateY(6px);pointer-events:none}
+@keyframes tin{from{opacity:0;transform:translate(-50%,14px) scale(.96)}}
+.toast{animation:tin .32s cubic-bezier(.2,.8,.2,1) backwards;transition:opacity .22s ease,transform .22s ease,display .22s allow-discrete}
+.toast[hidden]{opacity:0;transform:translate(-50%,8px) scale(.98);pointer-events:none}
+/* the tick draws itself */
+.tk-draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:tkdraw .36s .16s cubic-bezier(.4,.7,.2,1) forwards}
+@keyframes tkdraw{to{stroke-dashoffset:0}}
+/* gliding highlight in switches (Month / Quarter / Year, Yes / No, English / ไทย) */
+.gl{isolation:isolate}
+.gl.gl-rel{position:relative}
+.gl::before{content:"";position:absolute;z-index:-1;left:0;top:0;width:var(--gw);height:var(--gh);transform:translate(var(--gx),var(--gy));border-radius:var(--grad,99px);background:var(--gbg);box-shadow:var(--gsh,none);pointer-events:none;transition:transform .34s cubic-bezier(.3,.85,.25,1),width .34s cubic-bezier(.3,.85,.25,1),background .2s}
+.gl.gl-snap::before{transition:none}
+.gl > button[aria-pressed="true"],.gl > button.on{background:transparent!important;box-shadow:none!important}
+/* language and day/night changes crossfade */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;animation-timing-function:ease}
+/* settings tabs: a soft edge where more tabs are off screen */
+.stabs[data-fade="r"]{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.stabs[data-fade="l"]{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 36px),transparent)}
+.stabs[data-fade="lr"]{-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+/* looping motion rests when it is off screen or the tab is in the background */
+html.bg *,html.bg *::before,html.bg *::after,.tg.off .tg-eye{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+  .pill,.nbtn,.circ,.co-row,.co-link,.su-choice,.kyc-opt,.ob-type,.cb-btn,.send,.mb-pd,.mb-pday,.dp-d,.askrow,.lnk,.more,.mb-more,.rt.rtb,.pl-r.tap,.tbrief,.bkbar,.mock[data-dir="b"] button.mini,.ob-yn button,.seg button,.chseg button,.stabs button,.chips button,.demo-bar a,
+  .shB,.kyc,.shB-card,.kyc-card,.popB,.sugB,.bkpanel,.toast,.gl::before{transition:none!important}
+  .pill:active,.nbtn:active,.circ:active,.su-choice:active,.kyc-opt:active,.ob-type:active,.cb-btn:active,.send:active,.mb-pd:active,.mb-pday:active,.dp-d:active,.askrow:active,.ob-yn button:active,.seg button:active,.chseg button:active,.stabs button:active,.chips button:active,.demo-bar a:active,
+  .co-row:active,.co-link:active,.rt.rtb:active,.pl-r.tap:active,.tbrief:active,.bkbar:active,.mock[data-dir="b"] button.mini:active,.lnk:active,.more:active,.mb-more:active{scale:1}
+  .toast{animation:none}
+  .tk-draw path{animation:none;stroke-dashoffset:0}
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+@media (prefers-reduced-motion:reduce){ .tabs button{transition:none!important} .tabs button:active{scale:1} }

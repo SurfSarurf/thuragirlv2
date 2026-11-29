@@ -38,7 +38,7 @@ function toast(msg){
   var t = $("#toast"); if (!t){ t = el("div", "toast"); t.id = "toast"; t.setAttribute("role", "status"); t.setAttribute("data-noi18n", ""); t.addEventListener("click", function(){ t.hidden = true; }); document.body.appendChild(t); }
   msg = String(msg || ""); var nl = msg.indexOf("\n"), cut = nl > 0 ? nl : msg.search(/[.!?] /), head = cut > 0 ? msg.slice(0, nl > 0 ? cut : cut + 1) : msg, rest = cut > 0 ? msg.slice(nl > 0 ? cut + 1 : cut + 2) : "";
   t.textContent = ""; t.className = "toast" + (rest || msg.length > 46 ? " card" : "");
-  t.innerHTML = '<i class="tst-i"><svg class="i"><use href="#i-check"/></svg></i>';
+  t.innerHTML = '<i class="tst-i"><svg class="i tk-draw" viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2L18.5 8" pathLength="1"/></svg></i>';
   var tx = el("div", "tst-t"); var hd = toastTr(head); if (hd === head) hd = toastTr(head.replace(/\.$/, "")); tx.appendChild(el("b", "", hd.replace(/\.$/, ""))); if (rest) tx.appendChild(el("span", "", toastTr(rest))); t.appendChild(tx);
   t.hidden = false; t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
   clearTimeout(toastT); toastT = setTimeout(function(){ t.hidden = true; }, rest ? 4200 : 2600);
