@@ -3594,8 +3594,8 @@ function plPrint(F){
   var M = F && F.isModel ? F : plModel(F), w = window.open("", "_blank");
   var rows = M.rows.map(function(r){ return '<tr class="' + r.k + " i" + r.i + '"><td>' + esc(r.t) + '</td><td class="r">' + (r.k === "h" ? "" : plAmt(r.a)) + "</td></tr>"; }).join("");
   var h = '<!doctype html><html lang="' + (M.th ? "th" : "en") + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(M.file) + "</title>" +
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+Thai:wght@400;600;700&display=swap">' +
-    "<style>@page{size:A4;margin:18mm 16mm}body{font:14px/1.5 Manrope,'Noto Sans Thai',system-ui,sans-serif;color:#0F1514;margin:0;background:#F4F5F5}" +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Anuphan:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap">' +
+    "<style>@page{size:A4;margin:18mm 16mm}body{font:14px/1.5 Manrope,Anuphan,'Noto Sans Thai',system-ui,sans-serif;color:#0F1514;margin:0;background:#F4F5F5}" +
     "main{max-width:760px;margin:20px auto;background:#fff;border-radius:16px;padding:44px 48px}.hd{text-align:center;margin-bottom:26px}.hd b{display:block;font-size:17px}.hd h1{font-size:22px;margin:6px 0 2px;letter-spacing:-.01em}" +
     ".mute{color:#5A6462;font-size:12.5px}table{width:100%;border-collapse:collapse}td{padding:6px 4px;vertical-align:bottom}td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;width:150px}" +
     "tr.h td{font-weight:800;padding-top:16px}tr.i2 td{color:#5A6462;font-size:13px;padding-top:2px;padding-bottom:2px}tr.i2 td:first-child{padding-left:18px}tr.s td{padding-top:10px}" +
@@ -3615,7 +3615,7 @@ function plPrint(F){
 /* an A4 PDF built in the browser: the statement drawn at print resolution, so Thai renders exactly */
 function plCanvas(M){
   var S = 2, Wd = 595.28 * S, Ht = 841.89 * S, cv = document.createElement("canvas"); cv.width = Math.round(Wd * 1.25); cv.height = Math.round(Ht * 1.25);
-  var x = cv.getContext("2d"), k = cv.width / 595.28, FONT = "Manrope, 'Noto Sans Thai', system-ui, sans-serif";
+  var x = cv.getContext("2d"), k = cv.width / 595.28, FONT = "Manrope, Anuphan, 'Noto Sans Thai', system-ui, sans-serif";
   x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = "#0F1514"; x.textBaseline = "alphabetic";
   function f(w, s){ x.font = w + " " + (s * k) + "px " + FONT; }
   function txt(t, X, Y, al){ x.textAlign = al || "left"; x.fillText(t, X * k, Y * k); }

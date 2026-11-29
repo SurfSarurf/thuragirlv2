@@ -2,9 +2,9 @@
   /* Layout: a review board. Option picker on top, one browser frame as the stage, notes under it. */
   :root{
     --bg:#F2F5F4; --panel:#FFFFFF; --fg:#0C1614; --muted:#5B6966; --line:#D9E1DF; --chip:#E7EEEC; --accent:#0A9D95;
-    --font-display:"Manrope","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    --font-num:"DM Sans","Manrope","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
-    --font-serif:"Instrument Serif","Noto Sans Thai",Georgia,"Times New Roman",serif;
+    --font-display:"Manrope","Anuphan","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --font-num:"DM Sans","Manrope","Anuphan","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --font-serif:"Instrument Serif","Anuphan","Noto Sans Thai",Georgia,"Times New Roman",serif;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){ --bg:#0D1312; --panel:#151C1B; --fg:#E8F0EE; --muted:#93A3A0; --line:#27322F; --chip:#1E2826; --accent:#2DD4C9; color-scheme:dark }
@@ -1259,7 +1259,7 @@
   @keyframes steam{to{stroke-dashoffset:-36}}
   @media (prefers-reduced-motion:reduce){.cf-cup .st{animation:none}}
   .cf-date{font:700 13px var(--font-display);color:var(--m-hint);position:relative}
-  .cf-hi{font:400 44px/1.05 "Instrument Serif","Noto Sans Thai",serif;font-style:italic;letter-spacing:-.01em;margin:4px 110px 2px 0;position:relative}
+  .cf-hi{font:400 44px/1.05 "Instrument Serif","Anuphan","Noto Sans Thai",serif;font-style:italic;letter-spacing:-.01em;margin:4px 110px 2px 0;position:relative}
   .cf-intro{font-size:16px;line-height:1.55;color:var(--m-mute);max-width:420px;position:relative}
   .cf-card{border-radius:28px;padding:22px 22px 22px}
   .cf-h{display:flex;align-items:center;gap:12px;margin-bottom:2px}
@@ -1281,7 +1281,7 @@
   .cf-card > .cf-note + .cf-note{margin-top:0}
   .cf-end{flex-direction:column;gap:8px;padding:14px 12px 8px}
   .cf-et{display:grid;gap:2px}
-  .cf-sign{font:400 26px/1.2 "Instrument Serif","Noto Sans Thai",serif;font-style:italic;color:var(--m-ink)}
+  .cf-sign{font:400 26px/1.2 "Instrument Serif","Anuphan","Noto Sans Thai",serif;font-style:italic;color:var(--m-ink)}
   @media (max-width:600px){ .cf-hi{font-size:38px;margin-right:84px} .cf-cup{width:78px;height:72px} .cf-hello{padding:22px 18px 20px;border-radius:28px} }
   /* ── morning brief v3: a daily digest ── */
   .mb{display:grid;gap:30px;max-width:680px;width:100%;margin:0 auto;padding:6px 0 20px}
@@ -1297,7 +1297,7 @@
   .mb-name{font:800 15px var(--font-display)}
   .mb-meta{font:600 12.5px var(--font-display);color:rgba(244,245,245,.66)}
   .mb-logo{flex:none}
-  .mb-hi{font:400 24px/1.1 "Instrument Serif","Noto Sans Thai",serif;font-style:italic;color:#7EE7DC;margin-top:6px}
+  .mb-hi{font:400 24px/1.1 "Instrument Serif","Anuphan","Noto Sans Thai",serif;font-style:italic;color:#7EE7DC;margin-top:6px}
   .mb-hl{font:800 31px/1.18 var(--font-display);letter-spacing:-.03em;margin:0}
   .mb-hl em{font-style:normal;color:#5FE0D2}
   .mb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px;position:relative;z-index:1}
@@ -1349,7 +1349,7 @@
   .mb-rt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1.5px dashed var(--m-line);margin-top:8px;padding-top:14px;font:800 15px var(--font-display)}
   .mb-rt b{font:800 22px var(--font-num);color:var(--m-hint);letter-spacing:-.02em}
   .mb-end{display:grid;justify-items:center;gap:8px;text-align:center;padding:4px 16px}
-  .mb-sign{font:400 28px/1.2 "Instrument Serif","Noto Sans Thai",serif;font-style:italic}
+  .mb-sign{font:400 28px/1.2 "Instrument Serif","Anuphan","Noto Sans Thai",serif;font-style:italic}
   .mb-by{font-size:13.5px;color:var(--m-mute)}
   @media (max-width:600px){ .mb{gap:26px} .mb-hero{padding:18px 16px 16px;border-radius:28px} .mb-hl{font-size:27px} .mb-stat{padding:10px 10px 9px;border-radius:15px} .mb-stat b{font-size:15px} .mb-task{padding:16px} }
   /* brief v3: infographic touches */
@@ -1895,15 +1895,16 @@ html{scroll-padding-top:calc(var(--topban,0px) + 12px)}
 
 /* ── Fonts (Chet 2026-11-29): brand fonts for big headings only, Bricolage Grotesque in English and Mitr in Thai:
    page titles, card titles, sheet titles, and the Morning Brief headline and greeting.
-   Everything else keeps the lighter app fonts: Manrope and Noto Sans Thai for text, labels and buttons; DM Sans for numbers in lists and tables.
+   Everything else keeps the lighter app fonts: Manrope for English text, labels and buttons, Anuphan for Thai text; DM Sans for numbers in lists and tables.
    The logo wordmark keeps Manrope exactly as before. ── */
 @font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage.woff2) format("woff2");font-weight:500 800;font-display:swap}
+@font-face{font-family:"Anuphan";src:url(fonts/anuphan.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
 @font-face{font-family:"Mitr";src:url(fonts/mitr-500-thai.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
 :root,.mock,#app{
-  --font-display:"Manrope","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-num:"DM Sans","Manrope","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-serif:"Bricolage Grotesque","Mitr","Noto Sans Thai",system-ui,sans-serif;
-  --font-head:"Bricolage Grotesque","Mitr","Noto Sans Thai",system-ui,sans-serif;
+  --font-display:"Manrope","Anuphan","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-num:"DM Sans","Manrope","Anuphan","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:"Bricolage Grotesque","Mitr","Anuphan","Noto Sans Thai",system-ui,sans-serif;
+  --font-head:"Bricolage Grotesque","Mitr","Anuphan","Noto Sans Thai",system-ui,sans-serif;
 }
 .mock{font-synthesis-weight:none}
 .mock h1,.mock h2,#gs-t,.mb-hl,.br-head h1{font-family:var(--font-head)!important}
