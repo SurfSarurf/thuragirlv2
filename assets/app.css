@@ -1960,5 +1960,7 @@ html.night .chatB:focus-within{box-shadow:0 0 0 2px var(--m-accent),0 14px 40px 
   .lnk,.more,.mb-more{min-height:40px;display:inline-flex;align-items:center}
   .mb-why{min-width:40px;min-height:40px}
 }
+/* pill toasts: size to the text, not to half the screen (left:50% capped shrink-to-fit, so Thai wrapped mid-phrase) */
+.toast:not(.card){width:max-content;max-width:calc(100vw - 32px)}
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
