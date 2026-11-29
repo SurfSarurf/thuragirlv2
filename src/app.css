@@ -1089,3 +1089,16 @@
   #b-team-btn{position:relative}
   /* top bar with four buttons: on the smallest phones the mascot stands in for the wordmark */
   @container stage (max-width:374px){ .logo span{display:none} .navl{min-width:0} }
+/* Finance small print, folded */
+.fnote{margin:12px 0 0}
+.fnote summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:600 12.5px var(--font-display);color:var(--m-mute);padding:4px 0}
+.fnote summary::-webkit-details-marker{display:none}
+.fnote summary::before{content:"i";display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.3px currentColor;font:700 10px/1 var(--font-display)}
+.fnote[open] summary{color:var(--m-ink)}
+.fnote .tnote,.fnote .cashnote{margin:6px 0 0}
+@media print{.fnote summary{display:none}}
+/* Your companies menu: Language and Theme switches share one width and left edge, with room between the rows and from their labels */
+.co-prefs,#gs.comenu .co-prefs{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;row-gap:12px;align-items:center}
+.co-prefs .frow{display:contents}
+.co-prefs .ob-yn{display:flex;flex-wrap:nowrap;width:100%;max-width:264px;justify-self:end}
+.co-prefs .ob-yn button{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px;text-align:center}

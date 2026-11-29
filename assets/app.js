@@ -4108,8 +4108,21 @@ renderMoney = function(){
     var cn = $(".cashnote", fl); if (!cn){ cn = NIx(el("p", "cashnote")); fl.appendChild(cn); }
     cn.textContent = L("What went through your bank. This is cash, not profit: it includes VAT, money collected on older invoices and stock not used yet.", "เงินที่ผ่านบัญชีธนาคารของคุณ นี่คือเงินสด ไม่ใช่กำไร เพราะรวม VAT เงินที่เก็บได้จากใบแจ้งหนี้เก่า และสต็อกที่ยังไม่ได้ใช้");
   }
-  bsCard(u, B); taxCard(u, B);
+  bsCard(u, B); taxCard(u, B); foldNotes();
 };
+/* Finance stays visual: the "how this is counted" small print folds behind one quiet line per card */
+function foldNotes(){
+  var m = $("#b-money"); if (!m) return;
+  function fold(card, notes){
+    notes = notes.filter(Boolean); if (!card || !notes.length) return;
+    var d = $(".fnote", card);
+    if (!d){ d = el("details", "fnote"); var s = el("summary", "", L("How this is counted", "ตัวเลขนี้นับอย่างไร")); NIx(s); d.appendChild(s); notes[0].parentNode.insertBefore(d, notes[0]); }
+    notes.forEach(function(p){ if (p.parentNode !== d) d.appendChild(p); });
+  }
+  var fl = $(".flowB", m); if (fl) fold(fl, [$(".cashnote", fl)]);
+  var pl = $(".plB", m); if (pl) fold(pl, $$(".tnote", pl).filter(function(p){ return !p.closest(".fnote") || true; }));
+  $$(".tnote", m).forEach(function(p){ if (p.closest(".fnote") || p.closest(".plB") || p.closest(".flowB")) return; var c = p.closest(".card") || p.parentNode; if (/Equipment and loans|อุปกรณ์และเงินกู้/.test(p.textContent)) fold(c, [p]); });
+}
 /* profit and loss on an accrual basis */
 plCard = function(F){
   var root = $("#m-plc"); if (!root) return; root.textContent = ""; NIx(root.parentNode);
@@ -4357,6 +4370,8 @@ paintPack = function(u){
   if (!has) n.appendChild(btn("pill soft", L("Count stock", "นับสต็อก"), function(){ closeSheet(); stockSheet({ end: p.to, month: p.name }); }));
   var l = $("#b-sheet .shB-l"); if (l && l.parentNode) l.parentNode.insertBefore(n, l.nextSibling);
 };
+
+window.addEventListener("beforeprint", function(){ $$(".fnote").forEach(function(d){ d.open = true; }); });
 
 /* ── HR and payroll: staff records, leave and time, pay run, bank file, HR tasks.
    Design: project files hr-payroll/ThuraGirl-HR-Payroll-Design.pdf (Chet, 29 Nov 2026).
