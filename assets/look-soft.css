@@ -1,0 +1,14 @@
+/* PREVIEW only (open the app with ?look=soft; ?look=off turns it off). Cards and the chat bar without outlines:
+   soft drop shadows separate them instead. Selected states (current company, fresh brief) keep their teal ring. */
+.mock[data-dir="b"] :is(.card,.setc,.mini,.bkpanel,.plan,.regc,.pb-card,.pb-tile,.pb-box,.pb-hero,.welB,.dcard,.tile,.su-choice,.ob-type,.co-row,.mb-task,.mb-ins,.mb-rcpt,.mb-stat,.ob-found){
+  box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -12px rgba(15,21,20,.20)}
+.mock[data-dir="b"] .co-row{border-color:transparent}
+.mock[data-dir="b"] .co-row.cur{border-color:var(--m-accent)}
+ul.mb-blurb{box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -12px rgba(15,21,20,.18)}
+.shB-card{border-color:transparent}
+.chatB{border-color:transparent!important;box-shadow:0 2px 6px rgba(15,21,20,.08),0 14px 40px -6px rgba(15,21,20,.24)}
+/* night: shadows hardly show on a dark page, so cards keep their lighter surface and get a hairline of light along the top edge */
+html.night .mock[data-dir="b"] :is(.card,.setc,.mini,.bkpanel,.plan,.regc,.pb-card,.pb-tile,.pb-box,.welB,.dcard,.tile,.su-choice,.ob-type,.co-row,.mb-task,.mb-ins,.mb-rcpt,.ob-found){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px -10px rgba(0,0,0,.75)}
+html.night ul.mb-blurb,html.night .tbrief:not(.fresh),html.night .mb-pd,html.night .mb-pday{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -10px rgba(0,0,0,.7)}
+html.night .chatB{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 40px rgba(0,0,0,.65)}

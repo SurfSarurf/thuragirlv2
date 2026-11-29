@@ -1,3 +1,5 @@
+/* Look previews: open the app with ?look=soft to see a proposed style before it becomes the default; ?look=off turns it off. Off for everyone else. */
+(function(){ try { var q = /[?&]look=([a-z]+)\b/.exec(location.search), v = q ? q[1] : sessionStorage.getItem("tg.look"); if (q) sessionStorage.setItem("tg.look", v); if (v === "soft" && !document.getElementById("tg-look")) { var l = document.createElement("link"); l.id = "tg-look"; l.rel = "stylesheet"; l.href = "../assets/look-soft.css"; document.head.appendChild(l); } } catch (e) {} })();
 (function(){
 "use strict";
 /* ThuraGirl test build. Everything is saved in this browser only. */
