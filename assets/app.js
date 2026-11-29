@@ -1,3 +1,5 @@
+/* Brand-font preview: open the app with ?fonts=brand to see it in the brand fonts. Off for everyone else; ?fonts=off turns it off again. */
+(function(){ try { var q = /[?&]fonts=(brand|off)\b/.exec(location.search), on = q ? q[1] === "brand" : sessionStorage.getItem("tg.fonts") === "brand"; if (q) sessionStorage.setItem("tg.fonts", q[1]); if (on && !document.getElementById("tg-brandfonts")) { var l = document.createElement("link"); l.id = "tg-brandfonts"; l.rel = "stylesheet"; l.href = "../assets/brand-fonts.css"; document.head.appendChild(l); } } catch (e) {} })();
 (function(){
 "use strict";
 /* ThuraGirl test build. Everything is saved in this browser only. */
@@ -3964,12 +3966,17 @@ function startDemo(){
 }
 function demoBar(u){
   var bar = $("#demo-bar"); if (bar) bar.remove();
-  if (!u || !u.demo) return;
+  if (!u || !u.demo){ topBan(); return; }
   bar = el("div", "demo-bar"); bar.id = "demo-bar"; bar.setAttribute("data-noi18n", "");
   bar.appendChild(el("span", "", L("Demo with a sample restaurant", "เดโมด้วยข้อมูลร้านอาหารตัวอย่าง")));
   var a = el("a", "", L("Create my account", "สร้างบัญชีของฉัน")); a.href = "../signup/"; a.addEventListener("click", function(){ db.session = ""; save(); });
   bar.appendChild(a); document.body.insertBefore(bar, document.body.firstChild);
+  topBan(); if (window.ResizeObserver) new ResizeObserver(topBan).observe(bar);
 }
+/* a banner fixed at the top (the demo bar) pushes everything that sticks to the top down by its real height:
+   section tabs, sheet cards, menus and jumps to a section all use --topban */
+function topBan(){ var b = $("#demo-bar"), h = b && b.isConnected ? b.getBoundingClientRect().height : 0; document.documentElement.style.setProperty("--topban", Math.ceil(h) + "px"); }
+window.addEventListener("resize", function(){ topBan(); });
 /* ── the brief through the day: fresh each morning, tucks into Home once read, turns into "Today so far" and then a "Day wrap", and resets overnight ── */
 function briefHour(){ var m = location.search.match(/[?&]hour=(\d{1,2})/); return m ? +m[1] : new Date().getHours(); }
 function briefPhase(){ var h = briefHour(); return h < 12 ? "morning" : h < 17 ? "midday" : "evening"; }

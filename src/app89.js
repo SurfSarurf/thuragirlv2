@@ -82,9 +82,14 @@ function startDemo(){
 }
 function demoBar(u){
   var bar = $("#demo-bar"); if (bar) bar.remove();
-  if (!u || !u.demo) return;
+  if (!u || !u.demo){ topBan(); return; }
   bar = el("div", "demo-bar"); bar.id = "demo-bar"; bar.setAttribute("data-noi18n", "");
   bar.appendChild(el("span", "", L("Demo with a sample restaurant", "เดโมด้วยข้อมูลร้านอาหารตัวอย่าง")));
   var a = el("a", "", L("Create my account", "สร้างบัญชีของฉัน")); a.href = "../signup/"; a.addEventListener("click", function(){ db.session = ""; save(); });
   bar.appendChild(a); document.body.insertBefore(bar, document.body.firstChild);
+  topBan(); if (window.ResizeObserver) new ResizeObserver(topBan).observe(bar);
 }
+/* a banner fixed at the top (the demo bar) pushes everything that sticks to the top down by its real height:
+   section tabs, sheet cards, menus and jumps to a section all use --topban */
+function topBan(){ var b = $("#demo-bar"), h = b && b.isConnected ? b.getBoundingClientRect().height : 0; document.documentElement.style.setProperty("--topban", Math.ceil(h) + "px"); }
+window.addEventListener("resize", function(){ topBan(); });

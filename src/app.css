@@ -1153,3 +1153,10 @@ html{overflow-x:clip}
   .mb-fig{font-size:46px}
   .mb-ins p{font-size:15px}
 }
+/* Top banner (demo bar): it stays at the top, so anything that sticks to the top sits below it, and jumps to a section stop under it.
+   --topban is the banner's real height, set by topBan(); 0 when there is no banner. The banner also clears the phone's notch. */
+.demo-bar{padding-top:calc(7px + env(safe-area-inset-top,0px))}
+@media (max-width:460px){ .demo-bar{padding-top:calc(6px + env(safe-area-inset-top,0px))} }
+html{scroll-padding-top:calc(var(--topban,0px) + 12px)}
+.stabs{top:var(--topban,0px)}
+.shB-card,.kyc-card{top:calc(20px + var(--topban,0px))}
