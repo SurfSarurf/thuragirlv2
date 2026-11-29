@@ -436,8 +436,8 @@
   .marq.r .mtrack{animation-direction:reverse;animation-duration:46s}
   .marq:hover .mtrack{animation-play-state:paused}
   @keyframes marq{to{transform:translateX(calc(-50% - 7px))}}
-  .chipx{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:14px 22px 14px 16px;font:700 17px/1 var(--body);white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--line)}
-  .chipx i{width:10px;height:10px;border-radius:50%;flex:none}
+  .chipx{display:flex;align-items:center;gap:12px;background:#fff;border-radius:999px;padding:10px 22px 10px 10px;font:700 17px/1 var(--body);white-space:nowrap;box-shadow:inset 0 0 0 1.5px var(--line)}
+  .chipx img{width:34px;height:34px;border-radius:9px;flex:none;display:block;object-fit:cover;box-shadow:0 0 0 1px rgba(15,21,20,.08)}
   .k-acc{background:var(--teal)}.k-bank{background:#7C6CF0}.k-pos{background:#F2B33D}.k-sell{background:#0F1514}
   .legend{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin-top:28px;font:600 14px/1 var(--body);color:var(--mute)}
   .legend span{display:flex;align-items:center;gap:8px}
@@ -831,15 +831,14 @@
   </section>
 
   <!-- 6 tools -->
-  <section class="sec" id="tools">
+  <section class="sec" id="tools" data-base="partners/">
     <div class="wrap head rv">
       <h2><span class="en">Works with the tools <span class="nw">you already use.</span></span><span class="th"><span class="nw">ใช้ร่วมกับโปรแกรม</span><span class="nw">ที่ใช้อยู่แล้ว</span></span></h2>
-      <p class="lead"><span class="en">ThuraGirl isn't another accounting program or POS. She syncs with FlowAccount and PEAK, and reads the statements and sales reports from the tools <span class="nw">you already use.</span></span><span class="th"><span class="nw">ธุระเกิร์ล</span>ไม่ได้มาแทนโปรแกรมบัญชีหรือ POS ของคุณ <span class="nw">เชื่อมกับ FlowAccount และ PEAK ได้โดยตรง</span> <span class="nw">และอ่านสเตทเมนต์</span><span class="nw">กับรายงานยอดขาย</span><span class="nw">จากระบบที่คุณใช้อยู่แล้ว</span></span></p>
+      <p class="lead"><span class="en">ThuraGirl isn't another accounting program or POS. She syncs with FlowAccount and PEAK, and reads the statements and sales reports from the tools <span class="nw">you already use.</span></span><span class="th"><span class="nw">ธุระเกิร์ล</span>ไม่ได้มาแทนโปรแกรมบัญชีหรือ <span class="nw">POS ของคุณ</span> <span class="nw">เชื่อมกับ FlowAccount และ PEAK ได้โดยตรง</span> <span class="nw">และอ่านสเตทเมนต์</span><span class="nw">กับรายงานยอดขาย</span><span class="nw">จากระบบที่คุณใช้อยู่แล้ว</span></span></p>
     </div>
     <div class="marq" aria-hidden="true"><div class="mtrack" id="m1"></div></div>
     <div class="marq r" aria-hidden="true"><div class="mtrack" id="m2"></div></div>
-    <p class="sr" id="tools-list">FlowAccount, PEAK, K-Bank, SCB, Bangkok Bank, Krungsri, Krungthai, ttb, Loyverse, Ocha, FoodStory, Wongnai POS, GrabFood, LINE MAN, Shopee, Lazada, TikTok Shop, LINE</p>
-    <div class="legend wrap"><span><i class="k-acc"></i><span class="en">Accounting</span><span class="th">โปรแกรมบัญชี</span></span><span><i class="k-bank"></i><span class="en">Banks</span><span class="th">ธนาคาร</span></span><span><i class="k-pos"></i>POS</span><span><i class="k-sell"></i><span class="en">Where you sell</span><span class="th">ช่องทางขาย</span></span></div>
+    <p class="sr" id="tools-list">FlowAccount, PEAK, K-Bank, SCB, Bangkok Bank, Krungsri, Krungthai, ttb, Loyverse, Ocha, Wongnai POS, GrabFood, LINE MAN, Shopee, Lazada, TikTok Shop, LINE</p>
   </section>
 
   <!-- 7 up and running -->
@@ -1210,9 +1209,10 @@
   if (convo && "IntersectionObserver" in window && !RM.matches) new IntersectionObserver(function(es){ es.forEach(function(e){ var was = cvis; cvis = e.isIntersecting; if (cvis && !was) { convo.innerHTML = ""; chatRun(); } else if (!cvis) { ctok++; } }); }, { threshold: .25 }).observe(convo);
 
   /* ---------- tool marquee ---------- */
-  var T1 = [["FlowAccount", "acc"], ["K-Bank", "bank"], ["Loyverse", "pos"], ["GrabFood", "sell"], ["SCB", "bank"], ["PEAK", "acc"], ["Shopee", "sell"], ["Ocha", "pos"], ["Bangkok Bank", "bank"], ["LINE MAN", "sell"]];
-  var T2 = [["Krungsri", "bank"], ["FoodStory", "pos"], ["Lazada", "sell"], ["Krungthai", "bank"], ["Wongnai POS", "pos"], ["TikTok Shop", "sell"], ["ttb", "bank"], ["LINE", "sell"], ["FlowAccount", "acc"], ["PEAK", "acc"]];
-  function fill(id, list){ var el = $(id); if (!el) return; var h = ""; for (var r = 0; r < 2; r++) list.forEach(function(t){ h += '<span class="chipx"><i class="k-' + t[1] + '"></i>' + t[0] + "</span>"; }); el.innerHTML = h; }
+  var T1 = [["FlowAccount", "flowaccount"], ["K-Bank", "kbank"], ["Loyverse", "loyverse"], ["GrabFood", "grab"], ["SCB", "scb"], ["PEAK", "peak"], ["Shopee", "shopee"], ["Ocha", "ocha"], ["Bangkok Bank", "bbl"], ["LINE MAN", "lineman"]];
+  var T2 = [["Krungsri", "krungsri"], ["Lazada", "lazada"], ["Krungthai", "ktb"], ["Wongnai POS", "wongnai"], ["TikTok Shop", "tiktok"], ["ttb", "ttb"], ["LINE", "line"], ["FlowAccount", "flowaccount"], ["PEAK", "peak"]];
+  var PB = ($("#tools") && $("#tools").getAttribute("data-base")) || "partners/";
+  function fill(id, list){ var el = $(id); if (!el) return; var h = ""; for (var r = 0; r < 2; r++) list.forEach(function(t){ h += '<span class="chipx"><img src="' + PB + t[1] + '.png" alt="" width="32" height="32" loading="lazy" decoding="async">' + t[0] + "</span>"; }); el.innerHTML = h; }
   fill("#m1", T1); fill("#m2", T2);
 
   /* ---------- early access ---------- */
