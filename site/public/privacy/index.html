@@ -10,22 +10,27 @@
 <meta name="theme-color" content="#0B0E0E" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="stylesheet" href="../fonts/fonts.css">
 <script>
   (function(){ try { var t = localStorage.getItem("tg.web.theme"); if (t === "day" || t === "night") document.documentElement.setAttribute("data-theme", t);
     var l = localStorage.getItem("tg.web.lang") || (/^th\b/i.test(navigator.language || "") ? "th" : "en"); if (l === "th") document.documentElement.lang = "th"; } catch (e) {} })();
 </script>
 <style>
+  @font-face{font-family:"Bricolage Grotesque";src:url(../fonts/bricolage.woff2) format("woff2");font-weight:500 800;font-display:swap}
+  @font-face{font-family:"Anuphan";src:url(../fonts/anuphan.woff2) format("woff2");font-weight:400 700;font-display:swap}
+  @font-face{font-family:"Mitr";src:url(../fonts/mitr-500-thai.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
   :root{--bg:#F4F5F5;--surface:#FFFFFF;--soft:#EFF1F1;--ink:#0F1514;--mute:#5F6967;--line:#E4E7E6;--hint:#067A73;--pink:#EC4899;color-scheme:light}
   :root[data-theme="night"]{--bg:#0B0E0E;--surface:#151919;--soft:#1F2424;--ink:#F1F4F3;--mute:#94A09D;--line:#272D2C;--hint:#2DD4C8;--pink:#F472B6;color-scheme:dark}
   @media (prefers-color-scheme:dark){:root:not([data-theme="day"]){--bg:#0B0E0E;--surface:#151919;--soft:#1F2424;--ink:#F1F4F3;--mute:#94A09D;--line:#272D2C;--hint:#2DD4C8;--pink:#F472B6;color-scheme:dark}}
   *{box-sizing:border-box;margin:0}
-  body{background:var(--bg);color:var(--ink);font-family:"Manrope","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  body{background:var(--bg);color:var(--ink);font-family:"Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased}
   html[lang="th"] body{line-height:1.8}
   .wrap{width:min(100% - 32px,720px);margin-inline:auto}
   header{display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px}
-  .logo{font-weight:800;font-size:21px;letter-spacing:-.04em;text-decoration:none;color:inherit}
-  .logo i{font-style:normal;color:var(--pink)}
+  .logo{display:flex;align-items:center}.logo img{height:28px;width:auto;display:block}
+  .ln{display:none!important}:root[data-theme="night"] .ld{display:none!important}:root[data-theme="night"] .ln{display:block!important}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="day"]) .ld{display:none!important}:root:not([data-theme="day"]) .ln{display:block!important}}
+  h1,h2{font-family:"Bricolage Grotesque","Mitr","Anuphan",sans-serif}
+  html[lang="th"] h1,html[lang="th"] h2{font-weight:500;letter-spacing:0}
   .seg{display:flex;background:var(--soft);border-radius:999px;padding:3px}
   .seg button{border:0;background:none;height:32px;min-width:40px;padding:0 10px;border-radius:999px;font:700 13px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
   .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -46,7 +51,7 @@
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="../">thuragirl<i>.</i></a>
+    <a class="logo" href="../" aria-label="ThuraGirl"><img class="ld" src="../img/logo-day.webp" width="140" height="28" alt="ThuraGirl"><img class="ln" src="../img/logo-night.webp" width="140" height="28" alt="ThuraGirl"></a>
     <div class="seg" role="group" aria-label="Language">
       <button type="button" id="l-en">EN</button><button type="button" id="l-th" lang="th">ไทย</button>
     </div>
@@ -82,7 +87,7 @@
     </div>
 
     <div data-l="th" lang="th">
-      <h1>สิทธิ์ใช้ก่อน: ความเป็นส่วนตัวของคุณ</h1>
+      <h1>สิทธิ์ใช้ก่อน: <span style="white-space:nowrap">ความเป็นส่วนตัว</span>ของคุณ</h1>
       <p class="up">ปรับปรุงเมื่อ 28 พฤศจิกายน 2569</p>
 
       <h2>เราคือใคร</h2>
