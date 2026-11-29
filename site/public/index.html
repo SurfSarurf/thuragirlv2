@@ -563,7 +563,7 @@
   function setLang(l){
     root.lang = l;
     $("#l-en").setAttribute("aria-pressed", String(l === "en")); $("#l-th").setAttribute("aria-pressed", String(l === "th"));
-    document.title = l === "th" ? "ThuraGirl · ธุระของคุณ คือธุระของเธอ" : "ThuraGirl · Your business is her business";
+    document.title = l === "th" ? "ธุระเกิร์ล · ธุระของคุณ คือธุระของเธอ" : "ThuraGirl · Your business is her business";
     $("#early-x").setAttribute("aria-label", l === "th" ? "ปิด" : "Close");
     $("#theme").setAttribute("aria-label", l === "th" ? "สลับโหมดกลางวันหรือกลางคืน" : "Switch day or night");
     store("tg.web.lang", l); shots();
