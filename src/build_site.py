@@ -51,40 +51,8 @@ SITEMAP = f"""<?xml version="1.0" encoding="UTF-8"?>
 </urlset>
 """
 
-NOT_FOUND = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Page not found · ThuraGirl</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>
-  @font-face{font-family:"Bricolage Grotesque";src:url(/fonts/bricolage.woff2) format("woff2");font-weight:500 800;font-display:swap}
-  @font-face{font-family:"Anuphan";src:url(/fonts/anuphan.woff2) format("woff2");font-weight:400 700;font-display:swap}
-  :root{--bg:#F4F5F5;--ink:#0F1514;--mute:#5F6967;--accent:#0FBFB6;--pink:#EC4899}
-  @media (prefers-color-scheme:dark){:root{--bg:#0B0E0E;--ink:#F1F4F3;--mute:#94A09D;--accent:#2DD4C8;--pink:#F472B6}}
-  *{box-sizing:border-box;margin:0}
-  body{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px 16px;background:var(--bg);color:var(--ink);font-family:"Anuphan",system-ui,sans-serif}
-  h1{font-family:"Bricolage Grotesque","Anuphan",sans-serif}
-  .logo img{height:30px;width:auto}
-  .ln{display:none}@media (prefers-color-scheme:dark){.ld{display:none}.ln{display:inline}}
-  .logo{font-weight:800;font-size:22px;letter-spacing:-.04em} .logo i{font-style:normal;color:var(--pink)}
-  h1{font-size:clamp(34px,7vw,52px);font-weight:800;letter-spacing:-.045em;margin-top:28px;line-height:1.1}
-  p{color:var(--mute);margin-top:12px;font-size:17px;line-height:1.7}
-  a.btn{display:inline-flex;align-items:center;height:52px;padding:0 26px;border-radius:999px;background:var(--accent);color:#04201D;font-weight:700;text-decoration:none;margin-top:28px}
-</style>
-</head>
-<body>
-<main>
-  <div class="logo"><img class="ld" src="/img/logo-day.webp" width="150" height="30" alt="ThuraGirl"><img class="ln" src="/img/logo-night.webp" width="150" height="30" alt="ThuraGirl"></div>
-  <h1>This page isn't here.</h1>
-  <p>ไม่พบหน้าที่คุณหา</p>
-  <a class="btn" href="/">Go to thuragirl.com</a>
-</main>
-</body>
-</html>
-"""
+# The not-found page uses the same design as the rest of the site; its source is src/404.html.
+NOT_FOUND = (ROOT / "src" / "404.html").read_text()
 
 
 def main():
