@@ -39,38 +39,39 @@
   @font-face{font-family:"Mitr";src:url(../web/fonts/mitr-500-thai.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
 
   :root{
-    --bg:#FAFAF7;--surface:#FFFFFF;--mist:#E3F6F4;--mist-line:#CDEBE7;--mist2:#C9EFEB;--ink:#0F1514;--ink2:#3E4A47;--mute:#5E6967;
-    --teal:#0FBFB6;--teal-ink:#04201D;--deep:#067A73;--pink:#EC4899;--line:#E1E5E3;--amber:#B7791F;--red:#C0392B;
+    --bg:#FAFAF7;--surface:#FFFFFF;--mist:#E3F6F4;--mist-line:#CDEBE7;--ink:#0F1514;--ink2:#3E4A47;--mute:#5E6967;
+    --teal:#0FBFB6;--teal-ink:#04201D;--deep:#067A73;--pink:#EC4899;--line:#E1E5E3;
     --field:#0F1514;--field-ink:#EEF3F2;--field-mute:#A9B8B5;--field-line:rgba(255,255,255,.12);--field-card:rgba(255,255,255,.05);
     --bezel:#0F1514;--shadow:0 1px 2px rgba(15,21,20,.05),0 28px 60px -28px rgba(15,21,20,.32);--card-shadow:0 1px 2px rgba(15,21,20,.04),0 12px 32px -18px rgba(15,21,20,.18);
-    --float:0 2px 4px rgba(15,21,20,.04),0 22px 44px -18px rgba(15,21,20,.28);
     --disp:"Bricolage Grotesque","Mitr","Anuphan",system-ui,sans-serif;
     --body:"Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif;
     --wrap:1160px;--gut:clamp(16px,4vw,32px);--r:22px;
     color-scheme:light;
   }
   @media (prefers-color-scheme:dark){ :root:not([data-theme="day"]){
-    --bg:#0B0E0E;--surface:#151919;--mist:#0F1E1D;--mist-line:#1E3331;--mist2:#143533;--ink:#F1F4F3;--ink2:#C3CCCA;--mute:#9AA6A3;
-    --teal:#2DD4C8;--teal-ink:#03201D;--deep:#5EE2D8;--pink:#F472B6;--line:#253030;--amber:#E0A84A;--red:#F87171;
+    --bg:#0B0E0E;--surface:#151919;--mist:#0F1E1D;--mist-line:#1E3331;--ink:#F1F4F3;--ink2:#C3CCCA;--mute:#9AA6A3;
+    --teal:#2DD4C8;--teal-ink:#03201D;--deep:#5EE2D8;--pink:#F472B6;--line:#253030;
     --field:#151919;--field-ink:#F1F4F3;--field-mute:#9AA6A3;--field-line:#253030;--field-card:rgba(255,255,255,.03);
-    --bezel:#2A3332;--shadow:0 28px 60px -28px rgba(0,0,0,.7);--card-shadow:0 12px 32px -18px rgba(0,0,0,.6);--float:0 22px 44px -18px rgba(0,0,0,.75);color-scheme:dark}}
+    --bezel:#2A3332;--shadow:0 28px 60px -28px rgba(0,0,0,.7);--card-shadow:0 12px 32px -18px rgba(0,0,0,.6);color-scheme:dark}}
   :root[data-theme="night"]{
-    --bg:#0B0E0E;--surface:#151919;--mist:#0F1E1D;--mist-line:#1E3331;--mist2:#143533;--ink:#F1F4F3;--ink2:#C3CCCA;--mute:#9AA6A3;
-    --teal:#2DD4C8;--teal-ink:#03201D;--deep:#5EE2D8;--pink:#F472B6;--line:#253030;--amber:#E0A84A;--red:#F87171;
+    --bg:#0B0E0E;--surface:#151919;--mist:#0F1E1D;--mist-line:#1E3331;--ink:#F1F4F3;--ink2:#C3CCCA;--mute:#9AA6A3;
+    --teal:#2DD4C8;--teal-ink:#03201D;--deep:#5EE2D8;--pink:#F472B6;--line:#253030;
     --field:#151919;--field-ink:#F1F4F3;--field-mute:#9AA6A3;--field-line:#253030;--field-card:rgba(255,255,255,.03);
-    --bezel:#2A3332;--shadow:0 28px 60px -28px rgba(0,0,0,.7);--card-shadow:0 12px 32px -18px rgba(0,0,0,.6);--float:0 22px 44px -18px rgba(0,0,0,.75);color-scheme:dark}
+    --bezel:#2A3332;--shadow:0 28px 60px -28px rgba(0,0,0,.7);--card-shadow:0 12px 32px -18px rgba(0,0,0,.6);color-scheme:dark}
 
   *,*::before,*::after{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:clip}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:84px}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
   img{display:block;max-width:100%;height:auto}
   a{color:inherit}
   p{margin:0}
-  h1,h2,h3,h4{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.025em;line-height:1.06;text-wrap:balance}
+  h1,h2,h3{margin:0;font-family:var(--disp);font-weight:700;letter-spacing:-.025em;line-height:1.06;text-wrap:balance}
   html[lang="th"] h1,html[lang="th"] h2,html[lang="th"] h3{font-weight:500;letter-spacing:0;line-height:1.32}
+  html[lang="th"] h1 .lat,html[lang="th"] h2 .lat,html[lang="th"] h3 .lat{font-weight:700;letter-spacing:-.02em}
   html[lang="th"] .en,html:not([lang="th"]) .th{display:none!important}
   .nw{white-space:nowrap}
   @media (max-width:360px){.nw{white-space:normal}}
+  html{overflow-x:clip}
   .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;text-decoration:none}
@@ -79,14 +80,6 @@
   .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .tg{display:block;flex:none;overflow:visible;aspect-ratio:50/52;height:auto}
 
-  /* illustration palette: every drawing follows day and night */
-  .il{display:block;width:100%;height:auto;overflow:visible}
-  .il text{font-family:var(--body);font-weight:600}
-  .fs{fill:var(--surface)} .fb{fill:var(--bg)} .fm{fill:var(--mist)} .fm2{fill:var(--mist2)} .ft{fill:var(--teal)} .fd{fill:var(--deep)} .fp{fill:var(--pink)} .fi{fill:var(--ink)} .fl{fill:var(--line)} .fu{fill:var(--mute)} .fr{fill:var(--red)} .fa{fill:var(--amber)} .ftk{fill:var(--teal-ink)}
-  .sk{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
-  .si{stroke:var(--ink)} .sl{stroke:var(--line)} .st{stroke:var(--teal)} .sd{stroke:var(--deep)} .su{stroke:var(--mute)} .sr2{stroke:var(--red)} .sm{stroke:var(--mist-line)} .sp{stroke:var(--pink)}
-  .dash{stroke-dasharray:3 6}
-
   /* buttons */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font:600 16px/1 var(--body);text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
   .btn .i{width:18px;height:18px}
@@ -94,6 +87,8 @@
   .btn-ink:hover{transform:translateY(-1px);box-shadow:0 10px 24px -12px rgba(15,21,20,.5)}
   .btn-line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
   .btn-line:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+  .btn-teal{background:var(--teal);color:var(--teal-ink)}
+  .btn-teal:hover{transform:translateY(-1px)}
   .field .btn-ink{background:var(--field-ink);color:var(--field)}
 
   /* nav */
@@ -120,7 +115,7 @@
 
   /* sections */
   section{padding:clamp(72px,10vw,128px) 0}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 13px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin-bottom:16px}
+  .eyebrow{display:block;font:700 13px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin-bottom:16px}
   html[lang="th"] .eyebrow{letter-spacing:.02em;font-size:14px}
   h2{font-size:clamp(34px,5.2vw,58px)}
   html[lang="th"] h2{font-size:clamp(30px,4.4vw,50px)}
@@ -131,179 +126,98 @@
   .rv{opacity:1;transform:none}
   .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
   .js .rv.in{opacity:1;transform:none}
-  .js .rv.d1{transition-delay:.08s} .js .rv.d2{transition-delay:.16s} .js .rv.d3{transition-delay:.24s}
-  /* ThuraGirl blinks slowly now and then: the only motion she has */
-  .blink .lid{transform-box:fill-box;transform-origin:center;animation:blink 7s infinite}
-  @keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-  @media (prefers-reduced-motion:reduce){ .js .rv{opacity:1;transform:none;transition:none} html{scroll-behavior:auto} .btn{transition:none} .blink .lid{animation:none} }
+  @media (prefers-reduced-motion:reduce){ .js .rv{opacity:1;transform:none;transition:none} html{scroll-behavior:auto} .btn{transition:none} }
 
-  /* phone frame: the screen is shown whole, never cropped */
-  .phone{position:relative;width:100%;max-width:300px;border-radius:44px;padding:9px;background:var(--bezel);box-shadow:var(--shadow);flex:none}
-  .phone img{border-radius:36px;width:100%;height:auto;background:var(--surface)}
-
-  /* floating app cards (sample data from the demo company) */
-  .ui{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--float);padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.35;color:var(--ink);width:max-content;max-width:260px}
-  .ui .uic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--mist);color:var(--deep);flex:none}
-  .ui .uic .i{width:20px;height:20px}
-  .ui b{display:block;font-weight:600}
-  .ui small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
-  .ui .pill{margin-left:auto;flex:none;background:var(--teal);color:var(--teal-ink);font-weight:600;font-size:13px;border-radius:999px;padding:7px 12px}
-  .ui .pill.soft{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
+  /* phone frame */
+  .phone{position:relative;width:100%;max-width:330px;border-radius:44px;padding:9px;background:var(--bezel);box-shadow:var(--shadow)}
+  .phone img{border-radius:36px;width:100%;aspect-ratio:780/1688;object-fit:cover;object-position:top;background:var(--surface)}
 
   /* hero */
-  .hero{background:var(--mist);padding:clamp(40px,6vw,72px) 0 clamp(56px,7vw,96px);overflow:hidden;position:relative}
-  .hero-in{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,5vw,64px);align-items:center}
+  .hero{background:var(--mist);padding:clamp(40px,6vw,72px) 0 0;overflow:hidden}
+  .hero-in{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,5vw,64px);align-items:end}
+  .hero-copy{padding-bottom:clamp(56px,8vw,112px)}
   .hero h1{font-size:clamp(40px,6.2vw,78px);font-weight:800;letter-spacing:-.035em;line-height:1.0}
   html[lang="th"] .hero h1{font-size:clamp(38px,5.6vw,70px);font-weight:500;line-height:1.22}
   .hero .lead{margin-top:24px;font-size:clamp(18px,1.7vw,21px)}
   .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-  .stage{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;padding:24px 0}
-  .disc{position:absolute;left:50%;top:50%;width:min(115%,620px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-    background:radial-gradient(closest-side,color-mix(in srgb,var(--teal) 40%,transparent),color-mix(in srgb,var(--teal) 14%,transparent) 64%,transparent 100%)}
-  .ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid color-mix(in srgb,var(--deep) 22%,transparent);aspect-ratio:1}
-  .ring.r1{width:min(88%,470px)} .ring.r2{width:min(118%,640px);border-style:dashed;border-color:color-mix(in srgb,var(--deep) 16%,transparent)}
-  .lane{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:16px;flex:none}
-  .lane .ui{width:280px;max-width:100%}
-  .ui > span:nth-child(2){flex:1;min-width:0}
-  .hero-mascot{width:clamp(84px,8vw,112px);align-self:center;filter:drop-shadow(0 14px 18px rgba(15,21,20,.18));margin-bottom:6px}
-  .stage .phone{max-width:clamp(230px,19vw,270px);z-index:2}
+  .hero-art{position:relative;display:flex;justify-content:flex-end;align-items:flex-end;gap:clamp(16px,3vw,40px);padding-top:24px}
+  .hero-art .phone{max-width:340px;border-radius:44px 44px 0 0;padding-bottom:0;margin-bottom:0;box-shadow:0 -10px 60px -30px rgba(15,21,20,.35)}
+  .hero-art .phone img{border-radius:36px 36px 0 0;aspect-ratio:780/1300}
+  .hero-mascot{align-self:flex-start;margin-top:clamp(24px,5vw,64px);width:clamp(80px,8vw,112px);filter:drop-shadow(0 14px 18px rgba(15,21,20,.16))}
 
-  /* problem: a bento of drawn moments */
-  .pains{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto;gap:16px;margin-top:48px}
-  .pain{background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:var(--card-shadow);display:flex;flex-direction:column}
-  .pain .art{background:var(--mist);padding:clamp(18px,3vw,28px);display:grid;place-items:center;flex:1}
-  .pain .art .il{max-width:420px}
-  .pain p{font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:var(--ink);padding:22px 26px 26px;font-weight:500}
-  .pain.big{grid-row:1/3}
-  .pain.big .art{padding:clamp(24px,4vw,44px)}
-  .pain.small{flex-direction:row;align-items:stretch}
-  .pain.small .art{flex:0 0 42%}
-  .pain.small p{display:flex;align-items:center}
+  /* problem */
+  .pains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:48px}
+  .pain{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--card-shadow)}
+  .pain .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--mist);color:var(--deep);margin-bottom:20px}
+  .pain .ico .i{width:24px;height:24px}
+  .pain p{font-size:18px;line-height:1.5;color:var(--ink)}
 
   /* hand over (dark field) */
   .field{background:var(--field);color:var(--field-ink)}
   .field .eyebrow{color:#7DE3DA}
   .field .lead{color:var(--field-mute)}
-  .hand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.78fr);gap:clamp(32px,6vw,80px);align-items:center}
-  .flow{display:grid;grid-template-columns:minmax(0,1fr) 28px auto 28px minmax(0,1fr);align-items:center;gap:6px;margin-top:36px;padding:20px;border-radius:24px;background:linear-gradient(135deg,rgba(45,212,200,.10),rgba(45,212,200,.02));border:1px solid var(--field-line)}
-  .src{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-  .src span{font:600 12.5px/1 var(--body);padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--field-line);color:var(--field-ink);white-space:nowrap}
-  .arrow{height:2px;background:repeating-linear-gradient(90deg,#2DD4C8 0 6px,transparent 6px 11px);position:relative}
-  .arrow::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:7px solid #2DD4C8;border-right:0}
-  .hub{width:clamp(76px,8vw,96px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(45,212,200,.28),rgba(45,212,200,.08) 70%);box-shadow:0 0 0 1.5px rgba(45,212,200,.45),0 0 0 10px rgba(45,212,200,.07)}
-  .hub .tg{width:62%}
-  .done{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font:600 14px/1.3 var(--body);color:var(--field-ink)}
-  .done .ok{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#2DD4C8;color:#03201D}
-  .done .ok .i{width:24px;height:24px;stroke-width:2.4}
-  .steps{position:relative;display:grid;gap:26px;margin-top:36px;padding-left:4px}
-  .steps::before{content:"";position:absolute;left:25px;top:24px;bottom:24px;width:2px;background:linear-gradient(#2DD4C8,rgba(45,212,200,.15))}
-  .step{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:18px}
-  .step .n{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#2DD4C8;color:#03201D;font:700 18px/1 var(--disp);box-shadow:0 0 0 6px var(--field)}
-  .step h3{font-size:22px;letter-spacing:-.01em;line-height:1.25;padding-top:8px}
-  html[lang="th"] .step h3{font-size:21px}
-  .step p{color:var(--field-mute);margin-top:6px;font-size:16px;max-width:34em}
-  .hand .ctas{margin-top:32px}
-  .hand-art{position:relative;display:flex;justify-content:center;padding:28px 0}
-  .hand-art::before{content:"";position:absolute;inset:0;margin:auto;width:min(100%,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,200,.22),transparent)}
-  .hand-art .phone{max-width:310px;--bezel:#2A3332}
+  .hand{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(32px,6vw,80px);align-items:center}
+  .pillars{display:grid;gap:12px;margin-top:40px}
+  .pillar{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:22px;border-radius:var(--r);background:var(--field-card);border:1px solid var(--field-line)}
+  .pillar .n{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--teal);color:var(--teal-ink);font:700 18px/1 var(--disp)}
+  .pillar h3{font-size:21px;letter-spacing:-.01em;line-height:1.25}
+  html[lang="th"] .pillar h3{font-size:20px}
+  .pillar p{color:var(--field-mute);margin-top:6px;font-size:16px}
+  .hand .ctas{margin-top:28px}
+  .hand-art{display:flex;justify-content:center}
 
   /* five minutes */
   .rows{display:grid;gap:clamp(56px,8vw,96px);margin-top:clamp(48px,7vw,80px)}
-  .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,80px);align-items:center}
-  .row:nth-child(even){grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
-  .row:nth-child(even) .row-art{order:2}
-  .row-art{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,2.4vw,28px);border-radius:32px;padding:clamp(28px,4vw,48px) clamp(16px,3vw,36px);overflow:hidden;background:var(--mist)}
-  .row-art .phone{max-width:270px;position:relative;z-index:1}
-  .row-art .side{position:relative;z-index:1;align-self:center}
-  .row-art.sun{background:linear-gradient(180deg,var(--mist) 0%,color-mix(in srgb,var(--teal) 22%,var(--mist)) 100%)}
-  .row-art.sun::before{content:"";position:absolute;left:50%;bottom:-38%;width:150%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--teal) 34%,transparent),transparent 72%)}
-  .row-art.grid{background-color:var(--mist);background-image:linear-gradient(var(--mist-line) 1px,transparent 1px),linear-gradient(90deg,var(--mist-line) 1px,transparent 1px);background-size:28px 28px;background-position:-1px -1px}
-  .row-art.ink{background:var(--field)}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+  .row:nth-child(even) .row-art{order:-1}
+  .row-art{display:flex;justify-content:center;background:var(--mist);border-radius:32px;padding:clamp(28px,5vw,56px) clamp(16px,4vw,40px)}
+  .row-art .phone{max-width:300px}
   .row h3{font-size:clamp(28px,3.4vw,40px)}
   html[lang="th"] .row h3{font-size:clamp(26px,3vw,36px)}
   .row p{font-size:clamp(17px,1.5vw,19px);color:var(--ink2);margin-top:16px;max-width:30em}
-  .tag{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--body);color:var(--deep);margin-bottom:16px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--mist)}
-  .tag .i{width:18px;height:18px}
-  .card-s{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--float);padding:16px;width:190px}
-  .card-s h4{font:600 13px/1.3 var(--body);color:var(--mute);letter-spacing:0}
-  .card-s .big{font:700 22px/1.1 "Bricolage Grotesque",var(--body);letter-spacing:-.02em;margin-top:4px;color:var(--ink)}
-  .card-s .qr{margin-top:12px;border-radius:12px;background:#fff;padding:10px;border:1px solid var(--line)}
-  .card-s .qr .il{width:100%}
-  .card-s .pp{display:flex;align-items:center;gap:6px;margin-top:10px;font:600 12.5px/1 var(--body);color:var(--deep)}
-  .legend{display:grid;gap:7px;margin-top:12px;font-size:13px;color:var(--ink2)}
-  .legend div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center}
-  .legend i{width:10px;height:10px;border-radius:3px;display:block}
-  .legend b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
-  .row .card-s .sample{margin-top:10px;font-size:11.5px;color:var(--mute);max-width:none}
-  .donut{width:120px;margin:12px auto 0}
+  .row .tag{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--body);color:var(--deep);margin-bottom:14px}
+  .row .tag .i{width:18px;height:18px}
 
-  /* tools: a hub with ThuraGirl in the middle */
+  /* tools + company */
   .mist{background:var(--mist)}
-  .hubgrid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0;margin-top:clamp(40px,6vw,64px)}
-  .col{display:grid;gap:16px}
-  .grp{position:relative;background:var(--surface);border:1px solid var(--mist-line);border-radius:22px;padding:18px 18px 16px;box-shadow:var(--card-shadow)}
-  .grp h4{margin:0 0 12px;font:600 13px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-  html[lang="th"] .grp h4{letter-spacing:0;font-size:14px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chips span{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 0 6px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-weight:600;font-size:14.5px;color:var(--ink)}
-  .chips span::before{content:attr(data-m);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--mist);color:var(--deep);font:700 11px/1 var(--body)}
-  .col.l .grp::after,.col.r .grp::before{content:"";position:absolute;top:50%;width:clamp(24px,4vw,56px);height:2px;background:repeating-linear-gradient(90deg,var(--teal) 0 6px,transparent 6px 11px)}
-  .col.l .grp::after{left:100%} .col.r .grp::before{right:100%}
-  .col.l{padding-right:clamp(24px,4vw,56px)} .col.r{padding-left:clamp(24px,4vw,56px)}
-  .core{position:relative;width:clamp(150px,16vw,200px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:0 0 0 10px color-mix(in srgb,var(--teal) 14%,transparent),0 0 0 22px color-mix(in srgb,var(--teal) 7%,transparent),var(--float)}
-  .core .tg{width:52%}
-  .core b{position:absolute;bottom:-46px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 15px/1 var(--disp);color:var(--ink);background:var(--surface);border:1px solid var(--mist-line);padding:9px 14px;border-radius:999px}
-  .co{margin-top:clamp(80px,9vw,112px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,48px);align-items:center;background:var(--teal);color:var(--teal-ink);border-radius:32px;padding:clamp(26px,4vw,48px);overflow:hidden;position:relative}
-  .co h3{font-size:clamp(28px,3.2vw,40px)}
-  .co p{margin-top:12px;max-width:38em;font-size:clamp(16px,1.4vw,18px);color:color-mix(in srgb,var(--teal-ink) 86%,transparent)}
-  .co .btn{margin-top:22px;background:var(--teal-ink);color:#fff}
-  .co .art{width:clamp(180px,22vw,260px)}
-  .co .il .c1{fill:#fff} .co .il .c2{fill:rgba(255,255,255,.5)} .co .il .c3{fill:#04201D} .co .il .c4{fill:#0FBFB6;opacity:.5}
+  .tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:start}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chips span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--surface);border:1px solid var(--mist-line);font-weight:600;font-size:15px;color:var(--ink)}
+  .chip-group+.chip-group{margin-top:22px}
+  .chip-group h4{margin:0 0 10px;font:600 13px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+  html[lang="th"] .chip-group h4{letter-spacing:0;font-size:14px}
+  .co{margin-top:clamp(48px,7vw,80px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--surface);border:1px solid var(--mist-line);border-radius:28px;padding:clamp(24px,4vw,40px);box-shadow:var(--card-shadow)}
+  .co .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--mist);color:var(--deep)}
+  .co .ico .i{width:28px;height:28px}
+  .co h3{font-size:clamp(24px,2.6vw,30px)}
+  .co p{color:var(--ink2);margin-top:8px;max-width:40em}
 
-  /* trust: a bento with a picture for each promise */
-  .trust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;gap:16px;margin-top:48px}
-  .tcard{border-radius:28px;padding:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow);display:flex;flex-direction:column;gap:22px;overflow:hidden}
-  .tcard p{font-size:clamp(18px,1.6vw,20px);line-height:1.4;font-weight:600;font-family:var(--disp);letter-spacing:-.01em}
-  html[lang="th"] .tcard p{font-weight:500;letter-spacing:0}
-  .tcard .art{flex:1;display:grid;place-items:center;min-height:130px}
-  .tcard .art .il{max-width:300px}
-  .tcard.yes{grid-row:1/3;background:var(--field);color:var(--field-ink);border-color:var(--field)}
-  :root[data-theme="night"] .tcard.yes{border-color:var(--line)}
-  .tcard.yes p{font-size:clamp(24px,2.6vw,32px);line-height:1.2}
-  .tcard.cpa{background:var(--mist);border-color:var(--mist-line)}
-  .tcard.pdpa{grid-column:2/4;flex-direction:row;align-items:center;background:color-mix(in srgb,var(--teal) 14%,var(--surface));border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
-  .tcard.pdpa .art{flex:0 0 120px;min-height:0}
-  .yes .il .y1{fill:rgba(255,255,255,.06)} .yes .il .y2{fill:rgba(255,255,255,.14)} .yes .il .y3{stroke:rgba(255,255,255,.18)}
-  .yes .il text{fill:#EEF3F2}
-  .yes .il .yt{fill:#2DD4C8} .yes .il .ytk{fill:#03201D}
+  /* trust */
+  .trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:48px}
+  .tcard{border-radius:var(--r);padding:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow)}
+  .tcard .i{width:26px;height:26px;color:var(--deep);margin-bottom:18px}
+  .tcard p{font-size:17px;line-height:1.5;font-weight:500}
 
   /* price */
-  .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:900px;margin:48px auto 0}
-  .plan{border-radius:30px;padding:clamp(26px,3.4vw,38px);background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow);display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:860px;margin:48px auto 0}
+  .plan{border-radius:28px;padding:clamp(26px,3.4vw,36px);background:var(--surface);border:1px solid var(--line);box-shadow:var(--card-shadow);display:flex;flex-direction:column}
   .plan.pro{background:var(--field);color:var(--field-ink);border-color:var(--field)}
-  .plan.pro::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,200,.35),transparent)}
   :root[data-theme="night"] .plan.pro{border-color:var(--teal)}
   @media (prefers-color-scheme:dark){ :root:not([data-theme="day"]) .plan.pro{border-color:var(--teal)} }
-  .plan h3{font-size:24px;letter-spacing:-.01em}
+  .plan h3{font-size:22px;letter-spacing:-.01em}
   .plan .for{color:var(--mute);margin-top:4px;font-size:16px}
   .plan.pro .for{color:var(--field-mute)}
-  .price{display:flex;align-items:baseline;gap:8px;margin:22px 0 22px;font-family:"Bricolage Grotesque",var(--body)}
-  .price b{font-size:clamp(46px,5vw,60px);font-weight:700;letter-spacing:-.035em;line-height:1}
+  .price{display:flex;align-items:baseline;gap:8px;margin:24px 0 28px;font-family:"Bricolage Grotesque",var(--body)}
+  .price b{font-size:clamp(44px,5vw,56px);font-weight:700;letter-spacing:-.035em;line-height:1}
   .price span{font-family:var(--body);color:var(--mute);font-size:16px}
   .plan.pro .price span{color:var(--field-mute)}
-  .inc{list-style:none;margin:0 0 28px;padding:20px 0 0;border-top:1px solid var(--line);display:grid;gap:10px;font-size:16px}
-  .plan.pro .inc{border-color:var(--field-line)}
-  .inc li{display:flex;align-items:center;gap:10px}
-  .inc .i{width:20px;height:20px;padding:3px;border-radius:50%;background:var(--mist);color:var(--deep);stroke-width:2.4}
-  .plan.pro .inc .i{background:rgba(45,212,200,.18);color:#2DD4C8}
   .plan .btn{margin-top:auto;width:100%}
   .plan.pro .btn-ink{background:var(--teal);color:var(--teal-ink)}
   .pnote{text-align:center;color:var(--mute);margin-top:24px;font-size:15px}
 
   /* final */
-  .final .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,6vw,72px);align-items:center;max-width:1000px}
-  .final .halo{position:relative;width:clamp(150px,18vw,220px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(closest-side,rgba(45,212,200,.26),rgba(45,212,200,.06) 70%,transparent);box-shadow:0 0 0 1.5px rgba(45,212,200,.3),0 0 0 18px rgba(45,212,200,.05),0 0 0 19.5px rgba(45,212,200,.18)}
-  .final .halo .tg{width:62%}
+  .final .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,56px);align-items:center;max-width:960px}
+  .final .tg{width:clamp(96px,12vw,140px);height:auto}
   .final .lead{color:var(--field-mute)}
   .inline{display:flex;gap:10px;margin-top:28px;max-width:520px}
   .inline input{flex:1;min-width:0;height:52px;border-radius:999px;border:1px solid var(--field-line);background:rgba(255,255,255,.06);color:var(--field-ink);padding:0 20px;font:500 16px var(--body)}
@@ -347,34 +261,21 @@
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 
   /* responsive */
-  @media (max-width:1180px){
-    .hero-in{grid-template-columns:minmax(0,1fr)}
-    .hero-copy{max-width:760px}
-    .stage{max-width:640px;width:100%;margin:0 auto}
-  }
   @media (max-width:1060px){
     .trust{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .tcard.yes{grid-row:auto;grid-column:1/3}
-    .tcard.pdpa{grid-column:1/3}
-    .hubgrid{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0}
-    .core{order:-1;margin-bottom:84px}
-    .col{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
-    .col.l,.col.r{padding:0}
-    .col.r{margin-top:16px}
-    .col.l .grp::after,.col.r .grp::before{display:none}
-    .hubgrid::before{content:none}
   }
   @media (max-width:900px){
     .links{display:none}
-    .hero-in,.hand,.row,.row:nth-child(even){grid-template-columns:minmax(0,1fr)}
-    .hero-copy{text-align:left}
-    .stage{padding:28px 0 8px;max-width:600px;width:100%;margin:0 auto}
+    .hero-in,.hand,.tools,.row{grid-template-columns:minmax(0,1fr)}
+    .hero-copy{padding-bottom:8px}
+    .hero-art{max-width:460px;margin:0 auto;width:100%;justify-content:center}
+    .hero-mascot{display:none}
     .row:nth-child(even) .row-art{order:0}
     .row-art{order:-1}
+    .hand-art .phone{max-width:280px}
     .pains{grid-template-columns:minmax(0,1fr)}
-    .pain.big{grid-row:auto}
-    .pain.small .art .il{max-width:230px}
-    .pain.small .art{padding:20px}
+    .co{grid-template-columns:auto minmax(0,1fr)}
+    .co .btn{grid-column:1/-1;justify-self:start}
   }
   @media (max-width:640px){
     body{font-size:16px}
@@ -382,39 +283,107 @@
     .logo img{height:24px}
     .nav .btn-ink{display:none}
     .ctas .btn{flex:1 1 auto}
-    .lane .ui{display:none}
-    .stage .phone{max-width:230px}
-    .lane{align-self:flex-start;margin-top:12px}
-    .hero-mascot{width:64px}
-    .disc{width:130%}
-    .pain.small{flex-direction:column}
-    .pain.small .art{flex:none}
     .plans,.trust{grid-template-columns:minmax(0,1fr)}
-    .tcard.yes,.tcard.pdpa{grid-column:auto}
-    .tcard.pdpa{flex-direction:column;align-items:flex-start}
-    .tcard.pdpa .art{flex:none;width:110px}
-    .col{grid-template-columns:minmax(0,1fr)}
-    .row-art{flex-direction:column;align-items:center}
-    .row-art .side{align-self:center}
-    .row-art .phone{max-width:250px}
-    .co{grid-template-columns:minmax(0,1fr)}
-    .co .art{width:170px;justify-self:start;order:-1}
-    .flow{padding:14px;gap:4px;grid-template-columns:minmax(0,1fr) 16px auto 16px minmax(0,.9fr)}
-    .src span{font-size:11.5px;padding:6px 8px}
-    .hub{width:64px}
-    .done{font-size:12.5px}
     .final .wrap{grid-template-columns:minmax(0,1fr);text-align:left}
-    .final .halo{width:130px}
+    .final .tg{width:88px}
     .inline{flex-direction:column}
     .inline input{flex:none}
     .inline .btn{width:100%}
+    .co{grid-template-columns:minmax(0,1fr)}
     .ft{flex-direction:column;align-items:flex-start}
     dialog.early{padding:28px 22px}
   }
   @media (max-width:380px){
     .seg button{min-width:36px;padding:0 8px}
-    .src span{font-size:11px;padding:5px 7px}
   }
+
+  /* ===== Character accents (v3): ink outlines, flat drop, colour blocks ===== */
+  :root{--ln:#0F1514;--sun:#FFE7A3;--lilac:#E6E2FF;--mint:#C9F1EA;--paper:#FFFFFF;--drop:0 4px 0 var(--ln);--drop-l:0 6px 0 var(--ln);--st:2px}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="day"]){--ln:#4F8780;--sun:#33290C;--lilac:#201D38;--mint:#0E2E2A;--paper:#151919;--drop:0 4px 0 #000;--drop-l:0 6px 0 #000}}
+  :root[data-theme="night"]{--ln:#4F8780;--sun:#33290C;--lilac:#201D38;--mint:#0E2E2A;--paper:#151919;--drop:0 4px 0 #000;--drop-l:0 6px 0 #000}
+
+  .btn{border:var(--st) solid var(--ln);box-shadow:var(--drop);transition:transform .12s ease,box-shadow .12s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ln)}
+  .btn-ink:hover{box-shadow:var(--drop)}
+  .btn-line{background:var(--paper);box-shadow:var(--drop)}
+  .btn-line:hover{box-shadow:var(--drop)}
+  .nav .btn{box-shadow:0 3px 0 var(--ln)}
+  .field .btn,.final .inline .btn{border-color:#000;box-shadow:0 4px 0 #000}
+  .field .btn-ink{background:var(--teal);color:var(--teal-ink)}
+
+  .phone{border:var(--st) solid var(--ln);box-shadow:var(--drop-l)}
+  .phone img{aspect-ratio:auto;height:auto;object-fit:fill}
+  .field .phone{border-color:#2B3A38;box-shadow:0 6px 0 #000}
+  .phone.tall{max-width:248px!important}
+
+  /* highlighter */
+  .hl{position:relative;z-index:0;white-space:nowrap}
+  .hl::after{content:"";position:absolute;z-index:-1;left:-.04em;right:-.04em;bottom:.04em;height:.28em;background:var(--sun);border-radius:.08em;transform:rotate(-1deg)}
+  html[lang="th"] .hl::after{height:.2em;bottom:.02em}
+  :root[data-theme="night"] .hl::after{background:#8A6D12}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="day"]) .hl::after{background:#8A6D12} }
+
+  /* hero: sun arch, whole mascot, whole phone */
+  .hero{padding-bottom:clamp(48px,6vw,80px)}
+  .hero-in{align-items:center}
+  .hero-copy{padding-bottom:0}
+  .hero-art{justify-content:center;align-items:flex-end;padding-top:0;isolation:isolate;min-height:0}
+  .arch{position:absolute;z-index:-1;left:50%;bottom:-2px;transform:translateX(-50%);width:min(100%,440px);height:78%;background:var(--sun);border:var(--st) solid var(--ln);border-bottom:0;border-radius:220px 220px 0 0}
+  .arch::before{content:"";position:absolute;inset:22px 22px 0;border:2px dashed color-mix(in srgb,var(--ln) 30%,transparent);border-bottom:0;border-radius:200px 200px 0 0}
+  .hero-art .phone{max-width:280px;border-radius:44px;padding:9px;box-shadow:var(--drop-l);margin-bottom:28px}
+  .hero-art .phone img{border-radius:36px;aspect-ratio:auto}
+  .hero-mascot{position:absolute;left:max(0px,calc(50% - 250px));top:auto;bottom:clamp(170px,22vw,240px);margin:0;width:clamp(84px,8vw,108px);filter:none;align-self:auto;z-index:2}
+
+  /* problem: colour blocks */
+  .pain{border:var(--st) solid var(--ln);box-shadow:var(--drop);border-radius:24px}
+  .pain:nth-child(1){background:var(--mint)} .pain:nth-child(2){background:var(--sun)} .pain:nth-child(3){background:var(--lilac)}
+  .pain .ico,.co .ico,.tcard .ti{background:var(--paper);color:var(--ink);border:var(--st) solid var(--ln);box-shadow:0 3px 0 var(--ln)}
+  .pain p{font-weight:500}
+
+  /* hand it over */
+  .pillar .n{border:var(--st) solid #000;box-shadow:0 3px 0 #000}
+
+  /* five minutes: coloured stages */
+  .row-art{position:relative;overflow:hidden;border:var(--st) solid var(--ln);box-shadow:var(--drop-l);border-radius:28px;isolation:isolate}
+  .row-art::before{content:"";position:absolute;z-index:-1;left:50%;bottom:-30%;transform:translateX(-50%);width:84%;aspect-ratio:1;border-radius:50%;border:2px dashed color-mix(in srgb,var(--ln) 28%,transparent)}
+  .row:nth-child(1) .row-art{background:var(--sun)} .row:nth-child(2) .row-art{background:var(--mint)} .row:nth-child(3) .row-art{background:var(--lilac)}
+  .row .tag{background:var(--paper);border:var(--st) solid var(--ln);border-radius:999px;padding:6px 14px 6px 10px;color:var(--ink);box-shadow:0 3px 0 var(--ln)}
+  .row .tag .i{color:var(--deep)}
+
+  /* tools + company */
+  .chips span{border:var(--st) solid var(--ln);background:var(--paper);box-shadow:0 3px 0 var(--ln)}
+  .co{border:var(--st) solid var(--ln);box-shadow:var(--drop-l);background:var(--paper)}
+  .co .ico{background:var(--sun)}
+
+  /* trust */
+  .tcard{border:var(--st) solid var(--ln);box-shadow:var(--drop);background:var(--paper)}
+  .tcard .ti{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:18px}
+  .tcard .ti .i{margin:0;color:var(--ink);width:24px;height:24px}
+  .tcard:nth-child(1) .ti{background:var(--mint)} .tcard:nth-child(2) .ti{background:var(--sun)} .tcard:nth-child(3) .ti{background:var(--lilac)} .tcard:nth-child(4) .ti{background:var(--mint)}
+
+  /* pricing */
+  .plan{border:var(--st) solid var(--ln);box-shadow:var(--drop-l)}
+  .plan.pro{border-color:var(--ln)}
+
+  /* final */
+  .final .halo{width:clamp(130px,15vw,176px);aspect-ratio:1;border-radius:50%;background:var(--sun);border:var(--st) solid #000;box-shadow:0 6px 0 #000;display:grid;place-items:center}
+  :root[data-theme="night"] .final .halo{background:#33290C}
+  .final .halo .tg{width:62%}
+  .inline input{border-width:var(--st)}
+
+  @media (max-width:900px){
+    .hero-art{max-width:460px;margin:8px auto 0}
+    .hero-mascot{display:block;width:76px;left:4%;bottom:200px}
+    }
+  @media (max-width:640px){
+    .final .halo{width:120px}
+    .final .halo .tg{width:62%}
+    .hero-art .phone{max-width:250px}
+    .arch{width:100%}
+    .hero-mascot{width:64px;left:2px;bottom:180px}
+    }
+  @media (max-width:360px){ .hero-art .phone{max-width:220px} }
 </style>
 </head>
 <body>
@@ -471,22 +440,18 @@
   <section class="hero" id="top">
     <div class="wrap hero-in">
       <div class="hero-copy">
-        <h1><span class="en"><span class="nw">Your business</span> <span class="nw">is her business.</span></span><span class="th"><span class="nw">ธุระของคุณ</span> <span class="nw">คือธุระของเธอ</span></span></h1>
+        <h1><span class="en"><span class="nw">Your business</span> <span class="nw">is <span class="hl">her business.</span></span></span><span class="th"><span class="nw">ธุระของคุณ</span> <span class="nw">คือ<span class="hl">ธุระของเธอ</span></span></span></h1>
         <p class="lead"><span class="en">ThuraGirl is the AI assistant for Thai SMEs. She closes your books, does your taxes and payroll, and keeps the paperwork off your desk. You just say yes.</span><span class="th">ธุระเกิร์ล ผู้ช่วย AI สำหรับ SME ไทย ปิดบัญชี ยื่นภาษี ทำ<span class="nw">เงินเดือน</span> งานเอกสารจุกจิกจัดการให้ครบ คุณแค่<span class="nw">กดอนุมัติ</span></span></p>
         <div class="ctas">
           <a class="btn btn-ink" href="#early" data-early><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="btn btn-line" href="#how"><span class="en">How it works</span><span class="th">ดูวิธีทำงาน</span></a>
         </div>
       </div>
-      <div class="stage">
-        <span class="disc" aria-hidden="true"></span><span class="ring r1" aria-hidden="true"></span><span class="ring r2" aria-hidden="true"></span>
-        <div class="lane">
-          <svg class="tg hero-mascot" viewBox="7 4 50 52" role="img" aria-label="ThuraGirl"><use href="#tg"/></svg>
-          <div class="ui" aria-hidden="true"><span class="uic"><svg class="i"><use href="#i-people"/></svg></span><span><b><span class="en">November payroll is ready</span><span class="th">เงินเดือนเดือนพฤศจิกายน พร้อมแล้ว</span></b><small>฿255,515</small></span><span class="pill"><span class="en">Approve</span><span class="th">อนุมัติ</span></span></div>
-          <div class="ui" aria-hidden="true"><span class="uic"><svg class="i"><use href="#i-chart"/></svg></span><span><b><span class="en">Your October books are ready to sign off</span><span class="th">บัญชีเดือนตุลาคม พร้อมให้คุณรับรองแล้ว</span></b></span><span class="pill soft"><span class="en">Review</span><span class="th">ตรวจดู</span></span></div>
-        </div>
+      <div class="hero-art">
+        <span class="arch" aria-hidden="true"></span>
+        <svg class="tg hero-mascot" viewBox="7 4 50 52" role="img" aria-label="ThuraGirl"><use href="#tg"/></svg>
         <div class="phone"><img src="img/home-phone-day.webp" data-shot="home-phone" width="780" height="1688" alt="ThuraGirl home screen with cash on hand and this month's figures" fetchpriority="high"></div>
-      </div>
+              </div>
     </div>
   </section>
 
@@ -497,51 +462,9 @@
         <h2><span class="en">You started a business, <span class="nw">not a paperwork job.</span></span><span class="th"><span class="nw">ทำธุรกิจทั้งที</span> <span class="nw">ไม่ได้อยากจมกองเอกสาร</span></span></h2>
       </div>
       <div class="pains">
-        <div class="pain big rv">
-          <div class="art">
-            <svg class="il" viewBox="0 0 400 280" aria-hidden="true">
-              <g class="sk sd dash" stroke-width="1.8"><path d="M78 64 C 120 80, 150 100, 172 118"/><path d="M322 64 C 280 80, 250 100, 228 118"/><path d="M62 166 C 100 160, 130 156, 150 152"/><path d="M338 166 C 300 160, 270 156, 250 152"/><path d="M200 246 L 200 222"/></g>
-              <g transform="rotate(-9 200 150)"><rect class="fs sk sl" x="146" y="84" width="108" height="136" rx="12" stroke-width="1.5"/></g>
-              <g transform="rotate(6 200 150)"><rect class="fs sk sl" x="146" y="84" width="108" height="136" rx="12" stroke-width="1.5"/></g>
-              <rect class="fs sk si" x="146" y="82" width="108" height="138" rx="12" stroke-width="1.8"/>
-              <rect class="ft" x="146" y="82" width="108" height="24" rx="12"/><rect class="ft" x="146" y="94" width="108" height="12"/>
-              <rect class="fl" x="160" y="120" width="58" height="7" rx="3.5"/><rect class="fl" x="160" y="136" width="80" height="7" rx="3.5"/><rect class="fl" x="160" y="152" width="70" height="7" rx="3.5"/><rect class="fl" x="160" y="168" width="80" height="7" rx="3.5"/><rect class="fl" x="160" y="184" width="46" height="7" rx="3.5"/>
-              <rect class="fd" x="214" y="196" width="26" height="9" rx="4.5"/>
-              <g transform="translate(54 40)"><rect class="fs sk sl" x="0" y="0" width="48" height="48" rx="14" stroke-width="1.5"/><path class="sk sd" d="M12 20 L24 13 L36 20 M15 22v12 M21 22v12 M27 22v12 M33 22v12 M12 36h24"/></g>
-              <g transform="translate(298 40)"><rect class="fs sk sl" x="0" y="0" width="48" height="48" rx="14" stroke-width="1.5"/><path class="sk sd" d="M15 11h18v26l-3-2-3 2-3-2-3 2-3-2-3 2z M19 19h10 M19 25h7"/></g>
-              <g transform="translate(14 142)"><rect class="fs sk sl" x="0" y="0" width="48" height="48" rx="14" stroke-width="1.5"/><rect class="sk sd" x="14" y="10" width="20" height="28" rx="4"/><rect class="fm2" x="17" y="14" width="14" height="8" rx="2"/><path class="sk sd" d="M19 28h2m4 0h2m-8 5h2m4 0h2"/></g>
-              <g transform="translate(338 142)"><rect class="fs sk sl" x="0" y="0" width="48" height="48" rx="14" stroke-width="1.5"/><path class="ft" d="M13 19h22l-2 18H15z"/><path class="sk sd" d="M18 19v-3a6 6 0 0 1 12 0v3"/></g>
-              <g transform="translate(176 230)"><rect class="fs sk sl" x="0" y="0" width="48" height="48" rx="14" stroke-width="1.5"/><path class="ft" d="M12 22a12 9 0 1 1 6 7.8L12 33l2-5a8 8 0 0 1-2-6z"/><circle class="fs" cx="20" cy="22" r="1.6"/><circle class="fs" cx="25" cy="22" r="1.6"/><circle class="fs" cx="30" cy="22" r="1.6"/></g>
-            </svg>
-          </div>
-          <p><span class="en">Bank statements, receipts and sales spread across five apps.</span><span class="th"><span class="nw">สเตทเมนต์</span> ใบเสร็จ ยอดขาย กระจายอยู่หลายแอป</span></p>
-        </div>
-        <div class="pain small rv d1">
-          <div class="art">
-            <svg class="il" viewBox="0 0 220 160" aria-hidden="true">
-              <rect class="fs sk si" x="24" y="18" width="172" height="126" rx="16" stroke-width="1.8"/>
-              <path class="ft" d="M24 34a16 16 0 0 1 16-16h140a16 16 0 0 1 16 16v8H24z"/>
-              <path class="sk si" d="M62 12v14m96-14v14" stroke-width="3"/>
-              <g class="fl"><rect x="40" y="56" width="16" height="16" rx="5"/><rect x="62" y="56" width="16" height="16" rx="5"/><rect x="84" y="56" width="16" height="16" rx="5"/><rect x="128" y="56" width="16" height="16" rx="5"/><rect x="150" y="56" width="16" height="16" rx="5"/><rect x="172" y="56" width="10" height="16" rx="4"/>
-              <rect x="40" y="82" width="16" height="16" rx="5"/><rect x="62" y="82" width="16" height="16" rx="5"/><rect x="84" y="82" width="16" height="16" rx="5"/><rect x="106" y="82" width="16" height="16" rx="5"/><rect x="128" y="82" width="16" height="16" rx="5"/><rect x="150" y="82" width="16" height="16" rx="5"/>
-              <rect x="40" y="108" width="16" height="16" rx="5"/><rect x="62" y="108" width="16" height="16" rx="5"/><rect x="128" y="108" width="16" height="16" rx="5"/><rect x="150" y="108" width="16" height="16" rx="5"/></g>
-              <rect class="fd" x="106" y="56" width="16" height="16" rx="5"/><path class="sk" d="M110 64l3 3 5-6" stroke="#fff" stroke-width="2"/>
-              <rect class="fr" x="84" y="108" width="38" height="16" rx="5"/><path class="sk" d="M103 111v6" stroke="#fff" stroke-width="2.2"/><circle cx="103" cy="121" r="1.3" fill="#fff"/>
-            </svg>
-          </div>
-          <p><span class="en">Tax forms every month, and fines when one is late.</span><span class="th">ภาษีต้องยื่นทุกเดือน <span class="nw">ช้านิดเดียวก็โดนปรับ</span></span></p>
-        </div>
-        <div class="pain small rv d2">
-          <div class="art">
-            <svg class="il" viewBox="0 0 220 160" aria-hidden="true">
-              <circle class="fm2" cx="58" cy="58" r="26"/><circle class="fs sk si" cx="58" cy="50" r="10" stroke-width="1.8"/><path class="fs sk si" d="M38 82c3-11 11-16 20-16s17 5 20 16" stroke-width="1.8"/>
-              <path class="fs sk si" d="M96 74h92a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14h-58l-18 14v-14h-16a14 14 0 0 1-14-14V88a14 14 0 0 1 14-14z" stroke-width="1.8" transform="translate(-14 0)"/>
-              <circle class="fu" cx="114" cy="101" r="4"/><circle class="fu" cx="132" cy="101" r="4" opacity=".7"/><circle class="fu" cx="150" cy="101" r="4" opacity=".4"/>
-              <circle class="fs sk" cx="172" cy="46" r="20" stroke="var(--amber)" stroke-width="2.2" style="stroke:var(--amber)"/><path class="sk" d="M172 34v12l8 5" style="stroke:var(--amber)" stroke-width="2.2"/>
-            </svg>
-          </div>
-          <p><span class="en">An extra admin to hire, or an accounting firm that replies in days.</span><span class="th">จ้างแอดมินเพิ่มก็เปลือง <span class="nw">พึ่งสำนักงานบัญชีก็ตอบช้า</span></span></p>
-        </div>
+        <div class="pain rv"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg></div><p><span class="en">Bank statements, receipts and sales spread across five apps.</span><span class="th"><span class="nw">สเตทเมนต์</span> ใบเสร็จ ยอดขาย กระจายอยู่หลายแอป</span></p></div>
+        <div class="pain rv"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg></div><p><span class="en">Tax forms every month, and fines when one is late.</span><span class="th">ภาษีต้องยื่นทุกเดือน <span class="nw">ช้านิดเดียวก็โดนปรับ</span></span></p></div>
+        <div class="pain rv"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-person"/></svg></div><p><span class="en">An extra admin to hire, or an accounting firm that replies in days.</span><span class="th">จ้างแอดมินเพิ่มก็เปลือง <span class="nw">พึ่งสำนักงานบัญชีก็ตอบช้า</span></span></p></div>
       </div>
     </div>
   </section>
@@ -553,21 +476,14 @@
         <div class="rv">
           <h2><span class="en">Hand it all to ThuraGirl.</span><span class="th">ยกให้<span class="nw">ธุระเกิร์ล</span>จัดการ</span></h2>
         </div>
-        <div class="flow rv" aria-hidden="true">
-          <div class="src"><span>K-Bank</span><span>SCB</span><span>Loyverse</span><span>GrabFood</span><span>FlowAccount</span></div>
-          <span class="arrow"></span>
-          <span class="hub"><svg class="tg" viewBox="7 4 50 52"><use href="#tg"/></svg></span>
-          <span class="arrow"></span>
-          <div class="done"><span class="ok"><svg class="i"><use href="#i-check"/></svg></span><span class="en">Approved in a tap</span><span class="th">กดอนุมัติทีเดียวจบ</span></div>
-        </div>
-        <div class="steps">
-          <div class="step rv"><span class="n">1</span><div><h3><span class="en">Books closed</span><span class="th">ปิดบัญชีให้</span></h3><p><span class="en">Connect your bank, or upload a statement if your bank isn't connected yet. She matches every line with your sales and accounting software, as it happens.</span><span class="th">เชื่อมบัญชีธนาคาร หรือ<span class="nw">อัปโหลด</span><span class="nw">สเตทเมนต์</span>ถ้าธนาคารยังเชื่อมไม่ได้ ทุกรายการ<span class="nw">กระทบยอด</span>กับยอดขายและโปรแกรมบัญชีให้<span class="nw">อัตโนมัติ</span></span></p></div></div>
-          <div class="step rv d1"><span class="n">2</span><div><h3><span class="en">Tax and payroll done</span><span class="th">ภาษีและ<span class="nw">เงินเดือน</span>ครบ</span></h3><p><span class="en">VAT, withholding tax, social security and payroll every month. Our CPA partners close your books every month and at year end.</span><span class="th">VAT <span class="nw">ภาษีหัก ณ ที่จ่าย</span> <span class="nw">ประกันสังคม</span> <span class="nw">เงินเดือน</span> เตรียมให้ครบทุกเดือน ปิดงบรายเดือนและสิ้นปีโดย<span class="nw">ผู้สอบบัญชี</span> CPA <span class="nw">พาร์ทเนอร์</span>ของเรา</span></p></div></div>
-          <div class="step rv d2"><span class="n">3</span><div><h3><span class="en">Approved in a tap</span><span class="th">กดอนุมัติทีเดียวจบ</span></h3><p><span class="en">Nothing is filed until you say yes.</span><span class="th">ทุกอย่างจะยื่นก็ต่อเมื่อคุณกดยืนยันแล้วเท่านั้น</span></p></div></div>
+        <div class="pillars">
+          <div class="pillar rv"><span class="n">1</span><div><h3><span class="en">Books closed</span><span class="th">ปิดบัญชีให้</span></h3><p><span class="en">Connect your bank, or upload a statement if your bank isn't connected yet. She matches every line with your sales and accounting software, as it happens.</span><span class="th">เชื่อมบัญชีธนาคาร หรือ<span class="nw">อัปโหลด</span><span class="nw">สเตทเมนต์</span>ถ้าธนาคารยังเชื่อมไม่ได้ ทุกรายการ<span class="nw">กระทบยอด</span>กับยอดขายและโปรแกรมบัญชีให้<span class="nw">อัตโนมัติ</span></span></p></div></div>
+          <div class="pillar rv"><span class="n">2</span><div><h3><span class="en">Tax and payroll done</span><span class="th">ภาษีและ<span class="nw">เงินเดือน</span>ครบ</span></h3><p><span class="en">VAT, withholding tax, social security and payroll every month. Our CPA partners close your books every month and at year end.</span><span class="th">VAT <span class="nw">ภาษีหัก ณ ที่จ่าย</span> <span class="nw">ประกันสังคม</span> <span class="nw">เงินเดือน</span> เตรียมให้ครบทุกเดือน ปิดงบรายเดือนและสิ้นปีโดย<span class="nw">ผู้สอบบัญชี</span> CPA <span class="nw">พาร์ทเนอร์</span>ของเรา</span></p></div></div>
+          <div class="pillar rv"><span class="n">3</span><div><h3><span class="en">Approved in a tap</span><span class="th">กดอนุมัติทีเดียวจบ</span></h3><p><span class="en">Nothing is filed until you say yes.</span><span class="th">ทุกอย่างจะยื่นก็ต่อเมื่อคุณกดยืนยันแล้วเท่านั้น</span></p></div></div>
         </div>
         <div class="ctas rv"><a class="btn btn-ink" href="#early" data-early><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
-      <div class="hand-art rv"><div class="phone"><img src="img/pl-phone-day.webp" data-shot="pl-phone" width="780" height="2078" loading="lazy" alt="Profit and loss statement for the month"></div></div>
+      <div class="hand-art rv"><div class="phone tall"><img src="img/pl-phone-day.webp" data-shot="pl-phone" width="780" height="2078" loading="lazy" alt="Profit and loss statement for the month"></div></div>
     </div>
   </section>
 
@@ -579,38 +495,15 @@
       </div>
       <div class="rows">
         <div class="row">
-          <div class="row-art sun rv">
-            <div class="side"><svg class="tg" viewBox="7 4 50 52" role="img" aria-label="ThuraGirl" style="width:clamp(72px,8vw,100px)"><use href="#tg"/></svg></div>
-            <div class="phone"><img src="img/brief-phone-day.webp" data-shot="brief-phone" width="780" height="2154" loading="lazy" alt="The Morning Brief"></div>
-          </div>
+          <div class="row-art rv"><div class="phone tall"><img src="img/brief-phone-day.webp" data-shot="brief-phone" width="780" height="2154" loading="lazy" alt="The Morning Brief"></div></div>
           <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg><span class="en">Morning Brief</span><span class="th">สรุปยามเช้า</span></span><h3><span class="en">Sit back while she walks you through what matters.</span><span class="th">นั่งสบาย ๆ <span class="nw">ฟังสรุปเรื่องสำคัญ</span><span class="nw">ของวันนี้</span></span></h3></div>
         </div>
         <div class="row">
-          <div class="row-art grid rv">
-            <div class="phone"><img src="img/invoice-phone-day.webp" data-shot="invoice-phone" width="780" height="1372" loading="lazy" alt="Creating an invoice by chat"></div>
-            <div class="side card-s" aria-hidden="true">
-              <h4><span class="en">PromptPay QR</span><span class="th">QR พร้อมเพย์</span></h4>
-              <div class="big">฿48,150</div>
-              <div class="qr"><svg class="il" viewBox="0 0 21 21" aria-hidden="true" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM0 8h1v1h-1zM0 9h1v1h-1zM0 11h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM0 16h1v1h-1zM0 17h1v1h-1zM0 18h1v1h-1zM0 19h1v1h-1zM0 20h1v1h-1zM1 0h1v1h-1zM1 6h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 11h1v1h-1zM1 12h1v1h-1zM1 14h1v1h-1zM1 20h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 6h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM2 14h1v1h-1zM2 16h1v1h-1zM2 17h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM3 0h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 6h1v1h-1zM3 8h1v1h-1zM3 12h1v1h-1zM3 14h1v1h-1zM3 16h1v1h-1zM3 17h1v1h-1zM3 18h1v1h-1zM3 20h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 6h1v1h-1zM4 9h1v1h-1zM4 11h1v1h-1zM4 12h1v1h-1zM4 14h1v1h-1zM4 16h1v1h-1zM4 17h1v1h-1zM4 18h1v1h-1zM4 20h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM5 8h1v1h-1zM5 9h1v1h-1zM5 11h1v1h-1zM5 14h1v1h-1zM5 20h1v1h-1zM6 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 12h1v1h-1zM6 14h1v1h-1zM6 15h1v1h-1zM6 16h1v1h-1zM6 17h1v1h-1zM6 18h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM7 8h1v1h-1zM7 10h1v1h-1zM7 11h1v1h-1zM8 0h1v1h-1zM8 1h1v1h-1zM8 4h1v1h-1zM8 9h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 14h1v1h-1zM8 16h1v1h-1zM9 0h1v1h-1zM9 4h1v1h-1zM9 7h1v1h-1zM9 9h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 17h1v1h-1zM9 18h1v1h-1zM9 19h1v1h-1zM9 20h1v1h-1zM10 0h1v1h-1zM10 2h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 12h1v1h-1zM10 13h1v1h-1zM10 14h1v1h-1zM10 17h1v1h-1zM10 18h1v1h-1zM10 19h1v1h-1zM10 20h1v1h-1zM11 2h1v1h-1zM11 3h1v1h-1zM11 4h1v1h-1zM11 5h1v1h-1zM11 12h1v1h-1zM11 17h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM12 0h1v1h-1zM12 1h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM12 7h1v1h-1zM12 8h1v1h-1zM12 9h1v1h-1zM12 10h1v1h-1zM12 13h1v1h-1zM12 14h1v1h-1zM12 15h1v1h-1zM12 16h1v1h-1zM12 17h1v1h-1zM12 20h1v1h-1zM13 9h1v1h-1zM13 10h1v1h-1zM13 11h1v1h-1zM13 12h1v1h-1zM13 14h1v1h-1zM13 15h1v1h-1zM13 18h1v1h-1zM13 20h1v1h-1zM14 0h1v1h-1zM14 1h1v1h-1zM14 2h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM14 5h1v1h-1zM14 6h1v1h-1zM14 12h1v1h-1zM14 13h1v1h-1zM14 14h1v1h-1zM14 18h1v1h-1zM14 19h1v1h-1zM15 0h1v1h-1zM15 6h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 16h1v1h-1zM15 17h1v1h-1zM15 18h1v1h-1zM15 19h1v1h-1zM16 0h1v1h-1zM16 2h1v1h-1zM16 3h1v1h-1zM16 4h1v1h-1zM16 6h1v1h-1zM16 9h1v1h-1zM16 13h1v1h-1zM16 14h1v1h-1zM16 15h1v1h-1zM16 16h1v1h-1zM16 17h1v1h-1zM17 0h1v1h-1zM17 2h1v1h-1zM17 3h1v1h-1zM17 4h1v1h-1zM17 6h1v1h-1zM17 8h1v1h-1zM17 11h1v1h-1zM17 16h1v1h-1zM17 17h1v1h-1zM17 19h1v1h-1zM18 0h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 6h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 13h1v1h-1zM18 14h1v1h-1zM18 15h1v1h-1zM18 18h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM19 9h1v1h-1zM19 11h1v1h-1zM19 12h1v1h-1zM19 17h1v1h-1zM19 20h1v1h-1zM20 0h1v1h-1zM20 1h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 5h1v1h-1zM20 6h1v1h-1zM20 8h1v1h-1zM20 9h1v1h-1zM20 10h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 14h1v1h-1zM20 16h1v1h-1zM20 17h1v1h-1zM20 20h1v1h-1z" fill="#0F1514"/><rect x="8" y="8" width="5" height="5" rx="1" fill="#fff"/><rect x="8.8" y="8.8" width="3.4" height="3.4" rx=".8" fill="#0FBFB6"/></svg></div>
-              <div class="pp"><svg class="i" style="width:16px;height:16px"><use href="#i-check"/></svg><span class="en">Sukhumvit Catering</span><span class="th">สุขุมวิท เคเทอริ่ง</span></div>
-            </div>
-          </div>
+          <div class="row-art rv"><div class="phone"><img src="img/invoice-phone-day.webp" data-shot="invoice-phone" width="780" height="1372" loading="lazy" alt="Creating an invoice by chat"></div></div>
           <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="en">Just tell her</span><span class="th">แค่พิมพ์บอก</span></span><h3><span class="en">“Invoice Sukhumvit Catering.” “Pay the electricity bill.”</span><span class="th">“ออก<span class="nw">ใบแจ้งหนี้</span>ให้<span class="nw">สุขุมวิท เคเทอริ่ง</span>” <span class="nw">“จ่ายค่าไฟ”</span></span></h3><p><span class="en">She adds the VAT, the due date and the PromptPay QR.</span><span class="th">VAT วันครบกำหนด และ QR พร้อมเพย์มาครบ</span></p></div>
         </div>
         <div class="row">
-          <div class="row-art ink rv">
-            <div class="side card-s" aria-hidden="true">
-              <h4><span class="en">Sales by channel</span><span class="th">ยอดขายตามช่องทาง</span></h4>
-              <svg class="il donut" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="6.5" style="stroke:var(--teal)" stroke-dasharray="41.1 58.9" stroke-dashoffset="25"/><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="6.5" style="stroke:var(--deep)" stroke-dasharray="19.1 80.9" stroke-dashoffset="-17"/><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="6.5" style="stroke:color-mix(in srgb,var(--teal) 50%,var(--surface))" stroke-dasharray="18.1 81.9" stroke-dashoffset="-37"/><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="6.5" style="stroke:color-mix(in srgb,var(--teal) 25%,var(--surface))" stroke-dasharray="11.1 88.9" stroke-dashoffset="-56"/><circle cx="21" cy="21" r="15.9155" fill="none" stroke-width="6.5" style="stroke:var(--mute)" stroke-dasharray="6.1 93.9" stroke-dashoffset="-68"/></svg>
-              <div class="legend">
-                <div><i style="background:var(--teal)"></i><span><span class="en">In-store card</span><span class="th">บัตรที่ร้าน</span></span><b>42%</b></div>
-                <div><i style="background:var(--deep)"></i><span><span class="en">In-store QR</span><span class="th">QR ที่ร้าน</span></span><b>20%</b></div>
-                <div><i style="background:color-mix(in srgb,var(--teal) 50%,var(--surface))"></i><span>GrabFood</span><b>19%</b></div>
-              </div>
-              <p class="sample"><span class="en">Sample data</span><span class="th">ข้อมูลตัวอย่าง</span></p>
-            </div>
-            <div class="phone"><img src="img/finance-phone-day.webp" data-shot="finance-phone" width="780" height="1688" loading="lazy" alt="Finance screen with profit, cash and money in and out"></div>
-          </div>
+          <div class="row-art rv"><div class="phone"><img src="img/finance-phone-day.webp" data-shot="finance-phone" width="780" height="1688" loading="lazy" alt="Finance screen with profit, cash and money in and out"></div></div>
           <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span class="en">Money in plain words</span><span class="th">ดูเงินแบบ<span class="nw">เข้าใจง่าย</span></span></span><h3><span class="en">Profit, cash, who owes you and who you owe, on one screen.</span><span class="th">กำไร เงินสด <span class="nw">ใครค้างเงินคุณ</span> <span class="nw">คุณค้างใคร</span> <span class="nw">ดูจบในหน้าเดียว</span></span></h3></div>
         </div>
       </div>
@@ -620,37 +513,25 @@
   <!-- 5 tools + 6 company -->
   <section class="mist">
     <div class="wrap">
-      <div class="head c rv">
-        <h2><span class="en">Keep the tools you already use.</span><span class="th"><span class="nw">ใช้โปรแกรมเดิม</span><span class="nw">ต่อได้เลย</span></span></h2>
-        <p class="lead"><span class="en">ThuraGirl isn't another accounting program or POS. She works on top of the tools you run your business on.</span><span class="th"><span class="nw">ธุระเกิร์ล</span>ไม่ได้มาแทนโปรแกรมบัญชีหรือ POS ของคุณ แต่<span class="nw">ทำงาน</span>ต่อจาก<span class="nw">ระบบที่ใช้อยู่แล้ว</span></span></p>
-      </div>
-      <div class="hubgrid">
-        <div class="col l">
-          <div class="grp rv"><h4><span class="en">Accounting</span><span class="th">โปรแกรมบัญชี</span></h4><div class="chips"><span data-m="F">FlowAccount</span><span data-m="P">PEAK</span></div></div>
-          <div class="grp rv d1"><h4><span class="en">Banks</span><span class="th">ธนาคาร</span></h4><div class="chips"><span data-m="K">K-Bank</span><span data-m="S">SCB</span><span data-m="B">Bangkok Bank</span><span data-m="K">Krungsri</span><span data-m="K">Krungthai</span><span data-m="t">ttb</span></div></div>
+      <div class="tools">
+        <div class="rv">
+          <h2><span class="en">Keep the tools you already use.</span><span class="th"><span class="nw">ใช้โปรแกรมเดิม</span><span class="nw">ต่อได้เลย</span></span></h2>
+          <p class="lead"><span class="en">ThuraGirl isn't another accounting program or POS. She works on top of the tools you run your business on.</span><span class="th"><span class="nw">ธุระเกิร์ล</span>ไม่ได้มาแทนโปรแกรมบัญชีหรือ POS ของคุณ แต่<span class="nw">ทำงาน</span>ต่อจาก<span class="nw">ระบบที่ใช้อยู่แล้ว</span></span></p>
         </div>
-        <div class="core rv"><svg class="tg" viewBox="7 4 50 52" role="img" aria-label="ThuraGirl"><use href="#tg"/></svg><b><span class="en">ThuraGirl</span><span class="th">ธุระเกิร์ล</span></b></div>
-        <div class="col r">
-          <div class="grp rv"><h4>POS</h4><div class="chips"><span data-m="L">Loyverse</span><span data-m="O">Ocha</span><span data-m="F">FoodStory</span><span data-m="W">Wongnai POS</span></div></div>
-          <div class="grp rv d1"><h4><span class="en">Where you sell</span><span class="th">ช่องทางขาย</span></h4><div class="chips"><span data-m="G">GrabFood</span><span data-m="L">LINE MAN</span><span data-m="S">Shopee</span><span data-m="L">Lazada</span><span data-m="T">TikTok Shop</span><span data-m="L">LINE</span></div></div>
+        <div class="rv">
+          <div class="chip-group"><h4><span class="en">Accounting</span><span class="th">โปรแกรมบัญชี</span></h4><div class="chips"><span>FlowAccount</span><span>PEAK</span></div></div>
+          <div class="chip-group"><h4><span class="en">Banks</span><span class="th">ธนาคาร</span></h4><div class="chips"><span>K-Bank</span><span>SCB</span><span>Bangkok Bank</span><span>Krungsri</span><span>Krungthai</span><span>ttb</span></div></div>
+          <div class="chip-group"><h4>POS</h4><div class="chips"><span>Loyverse</span><span>Ocha</span><span>FoodStory</span><span>Wongnai POS</span></div></div>
+          <div class="chip-group"><h4><span class="en">Where you sell</span><span class="th">ช่องทางขาย</span></h4><div class="chips"><span>GrabFood</span><span>LINE MAN</span><span>Shopee</span><span>Lazada</span><span>TikTok Shop</span><span>LINE</span></div></div>
         </div>
       </div>
       <div class="co rv">
+        <div class="ico"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg></div>
         <div>
           <h3><span class="en">No company yet?</span><span class="th">ยังไม่มีบริษัท?</span></h3>
           <p><span class="en">Register through ThuraGirl as easily as signing up for social media. Upload your documents and she sorts the rest with DBD. Already have one? Enter your tax ID and she pulls your records.</span><span class="th">จดบริษัทผ่าน<span class="nw">ธุระเกิร์ล</span> ง่ายเหมือน<span class="nw">สมัครโซเชียล</span> แค่<span class="nw">อัปโหลด</span>เอกสาร ไม่ต้องวิ่งเรื่องที่<span class="nw">กรมพัฒน์ฯ</span>เอง ถ้ามีบริษัทอยู่แล้ว ใส่<span class="nw">เลขผู้เสียภาษี</span> ระบบดึงข้อมูลบริษัทมาให้เอง</span></p>
-          <a class="btn" href="#early" data-early><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="art" aria-hidden="true">
-          <svg class="il" viewBox="0 0 260 210">
-            <rect class="c2" x="18" y="36" width="120" height="160" rx="14"/>
-            <rect class="c1" x="30" y="24" width="120" height="172" rx="14"/>
-            <g class="c4"><rect x="50" y="50" width="22" height="22" rx="5"/><rect x="80" y="50" width="22" height="22" rx="5"/><rect x="110" y="50" width="22" height="22" rx="5"/><rect x="50" y="82" width="22" height="22" rx="5"/><rect x="80" y="82" width="22" height="22" rx="5"/><rect x="110" y="82" width="22" height="22" rx="5"/><rect x="50" y="114" width="22" height="22" rx="5"/><rect x="110" y="114" width="22" height="22" rx="5"/></g>
-            <rect class="c3" x="76" y="150" width="30" height="46" rx="6"/>
-            <g transform="rotate(7 196 120)"><rect class="c1" x="150" y="62" width="88" height="114" rx="12"/><g class="c4"><rect x="164" y="82" width="52" height="7" rx="3.5"/><rect x="164" y="98" width="60" height="7" rx="3.5"/><rect x="164" y="114" width="44" height="7" rx="3.5"/><rect x="164" y="130" width="56" height="7" rx="3.5"/></g></g>
-            <circle class="c3" cx="222" cy="168" r="24"/><path class="sk" d="M211 168l8 8 14-15" stroke="#fff" stroke-width="3.2"/>
-          </svg>
-        </div>
+        <a class="btn btn-ink" href="#early" data-early><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span></a>
       </div>
     </div>
   </section>
@@ -662,57 +543,10 @@
         <h2><span class="en">Built to be trusted <span class="nw">with your books.</span></span><span class="th"><span class="nw">ฝากเรื่องบัญชีไว้ได้</span> <span class="nw">อุ่นใจ</span></span></h2>
       </div>
       <div class="trust">
-        <div class="tcard yes rv">
-          <div class="art" aria-hidden="true">
-            <svg class="il" viewBox="0 0 300 220">
-              <rect class="y1" x="18" y="16" width="264" height="176" rx="20"/>
-              <rect class="y2" x="40" y="40" width="110" height="10" rx="5"/>
-              <rect class="y1" x="40" y="66" width="220" height="1"/>
-              <text x="40" y="96" font-size="15"><tspan class="en">VAT</tspan><tspan class="th">VAT</tspan></text><text x="260" y="96" font-size="15" text-anchor="end">฿40,866</text>
-              <rect class="y1" x="40" y="110" width="220" height="1"/>
-              <rect class="y2" x="40" y="126" width="90" height="8" rx="4"/>
-              <rect class="yt" x="150" y="140" width="110" height="38" rx="19"/>
-              <text class="ytk en" x="192" y="164" font-size="15" text-anchor="middle">Approve</text><text class="ytk th" x="192" y="164" font-size="15" text-anchor="middle">อนุมัติ</text>
-              <circle class="sk y3" cx="250" cy="178" r="20" stroke-width="1.6"/><circle class="sk y3" cx="250" cy="178" r="31" stroke-width="1.2" opacity=".6"/>
-              <path transform="translate(18 8)" d="M232 168c0-3 4-3 4 0v12l3-2c2-1 4 1 3 3l-5 8h-10l-3-9c-1-2 2-4 4-2l4 3z" fill="#EEF3F2" stroke="#0F1514" stroke-width="1.2" stroke-linejoin="round"/>
-            </svg>
-          </div>
-          <p><span class="en">Nothing is filed without your yes.</span><span class="th">ไม่ยื่นอะไรเลย ถ้าคุณยังไม่กดยืนยัน</span></p>
-        </div>
-        <div class="tcard cpa rv d1">
-          <div class="art" aria-hidden="true">
-            <svg class="il" viewBox="0 0 200 140" style="max-width:200px">
-              <circle class="fs sk sd" cx="100" cy="70" r="54" stroke-width="2.2"/>
-              <circle class="sk sd dash" cx="100" cy="70" r="44" stroke-width="1.6"/>
-              <text class="fd" x="100" y="80" font-size="28" text-anchor="middle" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800">CPA</text>
-              <circle class="ft" cx="146" cy="108" r="17"/><path class="sk" d="M138 108l6 6 10-11" stroke="#04201D" stroke-width="2.6"/>
-            </svg>
-          </div>
-          <p><span class="en">Licensed CPA partners close your books every month and at year end.</span><span class="th"><span class="nw">ผู้สอบบัญชี</span>รับอนุญาตปิดบัญชีให้<span class="nw">ทุกเดือนและสิ้นปี</span></span></p>
-        </div>
-        <div class="tcard trace rv d2">
-          <div class="art" aria-hidden="true">
-            <svg class="il" viewBox="0 0 260 140">
-              <rect class="fm sk sm" x="8" y="48" width="104" height="40" rx="20" stroke-width="1.5"/>
-              <text class="fi" x="60" y="74" font-size="16" text-anchor="middle">฿106,553</text>
-              <path class="sk sd dash" d="M112 68 C 140 68, 140 30, 160 30 M112 68 C 140 68, 140 68, 160 68 M112 68 C 140 68, 140 106, 160 106" stroke-width="1.8"/>
-              <g><rect class="fs sk sl" x="160" y="16" width="92" height="28" rx="9" stroke-width="1.5"/><rect class="fl" x="170" y="27" width="40" height="6" rx="3"/><rect class="fu" x="222" y="27" width="20" height="6" rx="3"/></g>
-              <g><rect class="fs sk st" x="160" y="54" width="92" height="28" rx="9" stroke-width="1.8"/><rect class="ft" x="170" y="65" width="48" height="6" rx="3"/><rect class="fd" x="226" y="65" width="16" height="6" rx="3"/></g>
-              <g><rect class="fs sk sl" x="160" y="92" width="92" height="28" rx="9" stroke-width="1.5"/><rect class="fl" x="170" y="103" width="34" height="6" rx="3"/><rect class="fu" x="222" y="103" width="20" height="6" rx="3"/></g>
-            </svg>
-          </div>
-          <p><span class="en">Every number shows where it came from.</span><span class="th">ทุกตัวเลขย้อนดูที่มาได้</span></p>
-        </div>
-        <div class="tcard pdpa rv">
-          <div class="art" aria-hidden="true">
-            <svg class="il" viewBox="0 0 120 120">
-              <path class="ft" d="M60 10l40 14v30c0 26-17 44-40 56C37 98 20 80 20 54V24z"/>
-              <path d="M60 18l32 11v25c0 21-13 36-32 46" fill="rgba(255,255,255,.22)"/>
-              <rect class="ftk" x="44" y="56" width="32" height="26" rx="6"/><path class="sk" d="M50 56v-6a10 10 0 0 1 20 0v6" stroke="#04201D" stroke-width="4"/><circle cx="60" cy="68" r="3.5" fill="#fff"/>
-            </svg>
-          </div>
-          <p><span class="en">Your data stays yours, protected under Thailand's PDPA.</span><span class="th">ข้อมูลเป็นของคุณ <span class="nw">ปลอดภัยตามกฎหมาย PDPA</span></span></p>
-        </div>
+        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-tap"/></svg></span><p><span class="en">Nothing is filed without your yes.</span><span class="th">ไม่ยื่นอะไรเลย ถ้าคุณยังไม่กดยืนยัน</span></p></div>
+        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg></span><p><span class="en">Licensed CPA partners close your books every month and at year end.</span><span class="th"><span class="nw">ผู้สอบบัญชี</span>รับอนุญาตปิดบัญชีให้<span class="nw">ทุกเดือนและสิ้นปี</span></span></p></div>
+        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-trace"/></svg></span><p><span class="en">Every number shows where it came from.</span><span class="th">ทุกตัวเลขย้อนดูที่มาได้</span></p></div>
+        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><p><span class="en">Your data stays yours, protected under Thailand's PDPA.</span><span class="th">ข้อมูลเป็นของคุณ <span class="nw">ปลอดภัยตามกฎหมาย PDPA</span></span></p></div>
       </div>
     </div>
   </section>
@@ -728,13 +562,11 @@
         <div class="plan rv">
           <h3>Standard</h3><p class="for"><span class="en">For owner-run businesses</span><span class="th">สำหรับธุรกิจที่เจ้าของดูแลเอง</span></p>
           <div class="price"><b>฿1,999</b><span><span class="en">/ month</span><span class="th">/ เดือน</span></span></div>
-          <ul class="inc"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Books closed</span><span class="th">ปิดบัญชีให้</span></span></li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Tax and payroll done</span><span class="th">ภาษีและเงินเดือนครบ</span></span></li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Morning Brief</span><span class="th">สรุปยามเช้า</span></span></li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Approved in a tap</span><span class="th">กดอนุมัติทีเดียวจบ</span></span></li></ul>
           <a class="btn btn-ink" href="#early" data-early="Standard"><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span></a>
         </div>
-        <div class="plan pro rv d1">
+        <div class="plan pro rv">
           <h3>Pro</h3><p class="for"><span class="en">For growing teams</span><span class="th">สำหรับธุรกิจที่กำลังโต</span></p>
           <div class="price"><b>฿3,999</b><span><span class="en">/ month</span><span class="th">/ เดือน</span></span></div>
-          <ul class="inc"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Books closed</span><span class="th">ปิดบัญชีให้</span></span></li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Tax and payroll done</span><span class="th">ภาษีและเงินเดือนครบ</span></span></li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Morning Brief</span><span class="th">สรุปยามเช้า</span></span></li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span><span class="en">Approved in a tap</span><span class="th">กดอนุมัติทีเดียวจบ</span></span></li></ul>
           <a class="btn btn-ink" href="#early" data-early="Pro"><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span></a>
         </div>
       </div>
