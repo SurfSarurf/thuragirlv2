@@ -2299,8 +2299,16 @@ var CQ = {};
 function catsBetween(u, a, b){ var o = {}; (u.tx || []).forEach(function(x){ if (x.d < a || x.d > b || x.a >= 0) return; var c = cat(x.t, x.a); o[c] = (o[c] || 0) - x.a; }); return o; }
 function sparkSvg(vals, w, h){
   var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi === lo){ hi++; lo--; }
-  var pts = vals.map(function(v, i){ return (i / (vals.length - 1) * w).toFixed(1) + "," + (h - 3 - (v - lo) / (hi - lo) * (h - 6)).toFixed(1); });
+  var pad = 3, pts = vals.map(function(v, i){ return (pad + i / (vals.length - 1) * (w - pad * 2)).toFixed(1) + "," + (h - pad - (v - lo) / (hi - lo) * (h - pad * 2)).toFixed(1); });
   return '<svg class="br-spk" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.join(" ") + '"/><circle cx="' + pts[pts.length - 1].split(",")[0] + '" cy="' + pts[pts.length - 1].split(",")[1] + '" r="2.6"/></svg>';
+}
+/* draw the sparkline at the size it is shown, so the line and the end dot are never stretched or squashed; redraw when its box changes */
+function fitSpark(svg, vals){
+  if (!svg || svg.tagName.toLowerCase() !== "svg") return;
+  function draw(){ var r = svg.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (w < 10 || h < 10 || (svg._w === w && svg._h === h)) return; svg._w = w; svg._h = h;
+    var tmp = document.createElement("div"); tmp.innerHTML = sparkSvg(vals, w, h); var n = tmp.firstChild; svg.setAttribute("viewBox", n.getAttribute("viewBox")); svg.innerHTML = n.innerHTML; }
+  requestAnimationFrame(draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(svg);
 }
 function noticed(u, B){
   var F = B.fin.mtd, out = [], A = day(B.asOf), pa = iso(new Date(A.getFullYear(), A.getMonth() - 1, 1)), pb = iso(new Date(A.getFullYear(), A.getMonth() - 1, Math.min(A.getDate(), new Date(A.getFullYear(), A.getMonth(), 0).getDate())));
@@ -2395,7 +2403,9 @@ function renderBrief(){
     var t = NI(el("div", "mb-stat")); t.appendChild(el("span", "", x[0])); t.appendChild(el("b", "num", x[1])); if (x[2]) t.appendChild(el("small", "num", x[2])); st.appendChild(t);
   });
   var tiles = $$(".mb-stat", st), mg = F.rev ? Math.max(0, Math.min(100, K / F.rev * 100)) : 0;
-  tiles[0].insertAdjacentHTML("beforeend", sparkSvg(B.series.map(function(z){ return z[1]; }), 120, 26).replace("br-spk", "br-spk mb-spk"));
+  var spv = B.series.map(function(z){ return z[1]; });
+  tiles[0].insertAdjacentHTML("beforeend", sparkSvg(spv, 120, 26).replace("br-spk", "br-spk mb-spk"));
+  fitSpark(tiles[0].lastElementChild, spv);
   var ring = el("i", "mb-ring"); ring.style.setProperty("--p", mg.toFixed(1)); ring.appendChild(el("em", "num", Math.round(mg) + "%")); tiles[3].appendChild(ring);
   hero.appendChild(st); wrap.appendChild(hero);
 
@@ -4912,13 +4922,24 @@ var ACTS = [
   ["leave", /\b(log|record|add|book|request|enter|mark)\b.*\b(leave|day off|days off|sick|absence|absent|overtime|ot)\b|^(sick|annual|personal) leave|(ลา\s*(งาน|ป่วย|กิจ|พักร้อน|คลอด)|ขอลา|วันลา|บันทึก\s*(การ)?ลา|ขาดงาน|บันทึก\s*(โอที|OT|ชั่วโมง|เวลา))/i],
   ["pay", /^(pay|i want to pay|i need to pay|make a payment|settle)\b|^(ช่วย)?(จ่าย|ชำระ|โอนจ่าย|โอนเงินจ่าย|เคลียร์)\s*(บิล|ค่า|เงิน|หนี้|ให้)|^(อยาก|ต้องการ|ขอ)\s*(จ่าย|ชำระ)/i]
 ];
+/* "pay the electricity bill": when exactly one open bill fits the words, open it straight away */
+var BILLWORDS = [[/electric|power|ไฟ/i, /electric|MEA|PEA|ไฟฟ้า/i], [/water|น้ำประปา|ค่าน้ำ/i, /water|MWA|PWA|ประปา/i], [/internet|wifi|เน็ต|อินเทอร์เน็ต/i, /internet|fibre|AIS|True|3BB|NT/i], [/rent|ค่าเช่า/i, /rent|property|tower|building|เช่า/i]];
+function namedBill(u, t){
+  var open = ((u && u.bills) || []).filter(function(v){ return !v.paid; }), lo = t.toLowerCase();
+  var fit = open.filter(function(v){
+    var to = String(v.to || ""), th = T_(to);
+    if (to.split(/[\s()]+/).some(function(w){ return w.length > 3 && lo.indexOf(w.toLowerCase()) >= 0; }) || (th && th !== to && t.indexOf(th) >= 0)) return true;
+    return BILLWORDS.some(function(p){ return p[0].test(t) && p[1].test(to); });
+  });
+  return fit.length === 1 ? fit[0] : null;
+}
 function chatAct(q){
   var t = String(q || "").trim(), u = me(); if (!t) return null;
   var hit = null; for (var i = 0; i < ACTS.length; i++) if (ACTS[i][1].test(t)){ hit = ACTS[i][0]; break; }
   if (!hit) return null;
   if (hit !== "invoice" && hit !== "leave" && ASKING.test(t)) return null;
   if (hit === "invoice"){ setTimeout(function(){ startInvoiceFlow(); }, 300); return L("Opening a new invoice for you.", "เปิดใบแจ้งหนี้ใบใหม่ให้แล้วค่ะ"); }
-  if (hit === "pay"){ if (/เงินเดือน|ค่าจ้าง|payroll|wages|salar/i.test(t)) hit = "payroll"; else { setTimeout(function(){ payPick(); }, 300); return L("Here are the bills I have. Pick one, or add a new one.", "นี่คือบิลที่มีอยู่ เลือกบิลที่จะจ่าย หรือเพิ่มบิลใหม่ได้เลยค่ะ"); } }
+  if (hit === "pay"){ if (/เงินเดือน|ค่าจ้าง|payroll|wages|salar/i.test(t)) hit = "payroll"; else { var one = namedBill(u, t); if (one){ setTimeout(function(){ openBill(one); }, 300); return L("Opening the " + one.to + " bill, " + baht(one.amount) + ".", "เปิดบิล " + T_(one.to) + " " + baht(one.amount) + " ให้แล้วค่ะ"); } setTimeout(function(){ payPick(); }, 300); return L("Here are the bills I have. Pick one, or add a new one.", "นี่คือบิลที่มีอยู่ เลือกบิลที่จะจ่าย หรือเพิ่มบิลใหม่ได้เลยค่ะ"); } }
   var team = (u && u.team) || [];
   if (!team.length) return L("Add your team first on the Team page, then I can do payroll and leave for you.", "เพิ่มพนักงานในหน้าทีมก่อนนะคะ แล้วธุระเกิร์ลจะดูแลเงินเดือนและวันลาให้");
   if (hit === "payroll"){ setTimeout(function(){ hrOpenRun(); }, 300); return L("Opening this month's payroll.", "เปิดรอบเงินเดือนของเดือนนี้ให้แล้วค่ะ"); }

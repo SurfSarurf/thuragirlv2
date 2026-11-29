@@ -7,13 +7,24 @@ var ACTS = [
   ["leave", /\b(log|record|add|book|request|enter|mark)\b.*\b(leave|day off|days off|sick|absence|absent|overtime|ot)\b|^(sick|annual|personal) leave|(ลา\s*(งาน|ป่วย|กิจ|พักร้อน|คลอด)|ขอลา|วันลา|บันทึก\s*(การ)?ลา|ขาดงาน|บันทึก\s*(โอที|OT|ชั่วโมง|เวลา))/i],
   ["pay", /^(pay|i want to pay|i need to pay|make a payment|settle)\b|^(ช่วย)?(จ่าย|ชำระ|โอนจ่าย|โอนเงินจ่าย|เคลียร์)\s*(บิล|ค่า|เงิน|หนี้|ให้)|^(อยาก|ต้องการ|ขอ)\s*(จ่าย|ชำระ)/i]
 ];
+/* "pay the electricity bill": when exactly one open bill fits the words, open it straight away */
+var BILLWORDS = [[/electric|power|ไฟ/i, /electric|MEA|PEA|ไฟฟ้า/i], [/water|น้ำประปา|ค่าน้ำ/i, /water|MWA|PWA|ประปา/i], [/internet|wifi|เน็ต|อินเทอร์เน็ต/i, /internet|fibre|AIS|True|3BB|NT/i], [/rent|ค่าเช่า/i, /rent|property|tower|building|เช่า/i]];
+function namedBill(u, t){
+  var open = ((u && u.bills) || []).filter(function(v){ return !v.paid; }), lo = t.toLowerCase();
+  var fit = open.filter(function(v){
+    var to = String(v.to || ""), th = T_(to);
+    if (to.split(/[\s()]+/).some(function(w){ return w.length > 3 && lo.indexOf(w.toLowerCase()) >= 0; }) || (th && th !== to && t.indexOf(th) >= 0)) return true;
+    return BILLWORDS.some(function(p){ return p[0].test(t) && p[1].test(to); });
+  });
+  return fit.length === 1 ? fit[0] : null;
+}
 function chatAct(q){
   var t = String(q || "").trim(), u = me(); if (!t) return null;
   var hit = null; for (var i = 0; i < ACTS.length; i++) if (ACTS[i][1].test(t)){ hit = ACTS[i][0]; break; }
   if (!hit) return null;
   if (hit !== "invoice" && hit !== "leave" && ASKING.test(t)) return null;
   if (hit === "invoice"){ setTimeout(function(){ startInvoiceFlow(); }, 300); return L("Opening a new invoice for you.", "เปิดใบแจ้งหนี้ใบใหม่ให้แล้วค่ะ"); }
-  if (hit === "pay"){ if (/เงินเดือน|ค่าจ้าง|payroll|wages|salar/i.test(t)) hit = "payroll"; else { setTimeout(function(){ payPick(); }, 300); return L("Here are the bills I have. Pick one, or add a new one.", "นี่คือบิลที่มีอยู่ เลือกบิลที่จะจ่าย หรือเพิ่มบิลใหม่ได้เลยค่ะ"); } }
+  if (hit === "pay"){ if (/เงินเดือน|ค่าจ้าง|payroll|wages|salar/i.test(t)) hit = "payroll"; else { var one = namedBill(u, t); if (one){ setTimeout(function(){ openBill(one); }, 300); return L("Opening the " + one.to + " bill, " + baht(one.amount) + ".", "เปิดบิล " + T_(one.to) + " " + baht(one.amount) + " ให้แล้วค่ะ"); } setTimeout(function(){ payPick(); }, 300); return L("Here are the bills I have. Pick one, or add a new one.", "นี่คือบิลที่มีอยู่ เลือกบิลที่จะจ่าย หรือเพิ่มบิลใหม่ได้เลยค่ะ"); } }
   var team = (u && u.team) || [];
   if (!team.length) return L("Add your team first on the Team page, then I can do payroll and leave for you.", "เพิ่มพนักงานในหน้าทีมก่อนนะคะ แล้วธุระเกิร์ลจะดูแลเงินเดือนและวันลาให้");
   if (hit === "payroll"){ setTimeout(function(){ hrOpenRun(); }, 300); return L("Opening this month's payroll.", "เปิดรอบเงินเดือนของเดือนนี้ให้แล้วค่ะ"); }

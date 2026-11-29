@@ -2,8 +2,16 @@
 function catsBetween(u, a, b){ var o = {}; (u.tx || []).forEach(function(x){ if (x.d < a || x.d > b || x.a >= 0) return; var c = cat(x.t, x.a); o[c] = (o[c] || 0) - x.a; }); return o; }
 function sparkSvg(vals, w, h){
   var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals); if (hi === lo){ hi++; lo--; }
-  var pts = vals.map(function(v, i){ return (i / (vals.length - 1) * w).toFixed(1) + "," + (h - 3 - (v - lo) / (hi - lo) * (h - 6)).toFixed(1); });
+  var pad = 3, pts = vals.map(function(v, i){ return (pad + i / (vals.length - 1) * (w - pad * 2)).toFixed(1) + "," + (h - pad - (v - lo) / (hi - lo) * (h - pad * 2)).toFixed(1); });
   return '<svg class="br-spk" viewBox="0 0 ' + w + " " + h + '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.join(" ") + '"/><circle cx="' + pts[pts.length - 1].split(",")[0] + '" cy="' + pts[pts.length - 1].split(",")[1] + '" r="2.6"/></svg>';
+}
+/* draw the sparkline at the size it is shown, so the line and the end dot are never stretched or squashed; redraw when its box changes */
+function fitSpark(svg, vals){
+  if (!svg || svg.tagName.toLowerCase() !== "svg") return;
+  function draw(){ var r = svg.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height); if (w < 10 || h < 10 || (svg._w === w && svg._h === h)) return; svg._w = w; svg._h = h;
+    var tmp = document.createElement("div"); tmp.innerHTML = sparkSvg(vals, w, h); var n = tmp.firstChild; svg.setAttribute("viewBox", n.getAttribute("viewBox")); svg.innerHTML = n.innerHTML; }
+  requestAnimationFrame(draw);
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(svg);
 }
 function noticed(u, B){
   var F = B.fin.mtd, out = [], A = day(B.asOf), pa = iso(new Date(A.getFullYear(), A.getMonth() - 1, 1)), pb = iso(new Date(A.getFullYear(), A.getMonth() - 1, Math.min(A.getDate(), new Date(A.getFullYear(), A.getMonth(), 0).getDate())));
@@ -98,7 +106,9 @@ function renderBrief(){
     var t = NI(el("div", "mb-stat")); t.appendChild(el("span", "", x[0])); t.appendChild(el("b", "num", x[1])); if (x[2]) t.appendChild(el("small", "num", x[2])); st.appendChild(t);
   });
   var tiles = $$(".mb-stat", st), mg = F.rev ? Math.max(0, Math.min(100, K / F.rev * 100)) : 0;
-  tiles[0].insertAdjacentHTML("beforeend", sparkSvg(B.series.map(function(z){ return z[1]; }), 120, 26).replace("br-spk", "br-spk mb-spk"));
+  var spv = B.series.map(function(z){ return z[1]; });
+  tiles[0].insertAdjacentHTML("beforeend", sparkSvg(spv, 120, 26).replace("br-spk", "br-spk mb-spk"));
+  fitSpark(tiles[0].lastElementChild, spv);
   var ring = el("i", "mb-ring"); ring.style.setProperty("--p", mg.toFixed(1)); ring.appendChild(el("em", "num", Math.round(mg) + "%")); tiles[3].appendChild(ring);
   hero.appendChild(st); wrap.appendChild(hero);
 

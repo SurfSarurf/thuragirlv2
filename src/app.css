@@ -1160,22 +1160,22 @@ html{scroll-padding-top:calc(var(--topban,0px) + 12px)}
 .stabs{top:var(--topban,0px)}
 .shB-card,.kyc-card{top:calc(20px + var(--topban,0px))}
 
-/* ── Brand fonts (approved by Chet 2026-11-29). Bricolage Grotesque: English headlines and numbers. Mitr: Thai headlines. Anuphan: body text, English and Thai.
+/* ── Fonts (Chet 2026-11-29): brand fonts for big headings only, Bricolage Grotesque in English and Mitr in Thai:
+   page titles, card titles, sheet titles, and the Morning Brief headline and greeting.
+   Everything else keeps the lighter app fonts: Manrope and Noto Sans Thai for text, labels and buttons; DM Sans for numbers in lists and tables.
    The logo wordmark keeps Manrope exactly as before. ── */
 @font-face{font-family:"Bricolage Grotesque";src:url(fonts/bricolage.woff2) format("woff2");font-weight:500 800;font-display:swap}
-@font-face{font-family:"Anuphan";src:url(fonts/anuphan.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Mitr";src:url(fonts/mitr-500-thai.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
 :root,.mock,#app{
-  --font-display:"Anuphan",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-num:"Bricolage Grotesque","Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-serif:"Bricolage Grotesque","Mitr","Anuphan",system-ui,sans-serif;
-  --font-head:"Bricolage Grotesque","Mitr","Anuphan",system-ui,sans-serif;
+  --font-display:"Manrope","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-num:"DM Sans","Manrope","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:"Bricolage Grotesque","Mitr","Noto Sans Thai",system-ui,sans-serif;
+  --font-head:"Bricolage Grotesque","Mitr","Noto Sans Thai",system-ui,sans-serif;
 }
-html,body{font-family:"Anuphan",system-ui,-apple-system,"Segoe UI",sans-serif}
 .mock{font-synthesis-weight:none}
-.mock h1,.mock h2,.mock h3,.mb-hl,.pb-bal,.br-head h1{font-family:var(--font-head)!important}
-.mock h1,.mock h2,.mock h3,.mb-hl{letter-spacing:-.015em}
-html[lang="th"] .mock h1,html[lang="th"] .mock h2,html[lang="th"] .mock h3,html[lang="th"] .mb-hl{font-weight:500!important;letter-spacing:0;line-height:1.32}
+.mock h1,.mock h2,#gs-t,.mb-hl,.br-head h1{font-family:var(--font-head)!important}
+.mock h1,.mock h2,#gs-t,.mb-hl{letter-spacing:-.015em}
+html[lang="th"] .mock h1,html[lang="th"] .mock h2,html[lang="th"] #gs-t,html[lang="th"] .mb-hl{font-weight:500!important;letter-spacing:0;line-height:1.32}
 /* the italic serif greeting and sign-off become brand type: no serif in the brand */
 .mb-hi,.mb-sign,.cf-hi,.cf-sign{font-family:var(--font-head)!important;font-style:normal!important;font-weight:600;letter-spacing:-.01em}
 .mb-hi{font-size:22px}
@@ -1202,3 +1202,27 @@ html.night .mock[data-dir="b"] :is(.card,.setc,.mini,.bkpanel,.plan,.regc,.pb-ca
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px -10px rgba(0,0,0,.75)}
 html.night ul.mb-blurb,html.night .tbrief:not(.fresh),html.night .mb-pd,html.night .mb-pday{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -10px rgba(0,0,0,.7)}
 html.night .chatB{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 40px rgba(0,0,0,.65)}
+/* ── Audit fixes 2026-11-29 ── */
+/* action buttons that sit in a .chips row are buttons, not chips: no outline (the teal one had a grey ring) */
+.chips .pill{box-shadow:none}
+/* chat answer pop-up matches the chat bar: no outline, soft shadow */
+.popB{border-color:transparent;box-shadow:0 2px 6px rgba(15,21,20,.08),0 14px 40px -6px rgba(15,21,20,.24)}
+html.night .popB{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 40px rgba(0,0,0,.6)}
+/* a new Morning Brief keeps its teal ring at night too (night rule had replaced it with a grey one) */
+html.night .tbrief.fresh{box-shadow:inset 0 0 0 1.5px var(--m-accent)}
+/* past-brief day tiles and the day card get the same soft shadow as every other card */
+.mb-pd,.mb-pday{box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -12px rgba(15,21,20,.20)}
+.mb-pd[aria-pressed="true"]{box-shadow:none}
+html.night .mock[data-dir="b"] .mb-stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+/* the chat bar shows where typing goes: teal ring while it has focus (its outline was removed) */
+.chatB:focus-within{box-shadow:0 0 0 2px var(--m-accent),0 14px 40px -6px rgba(15,21,20,.24)}
+html.night .chatB:focus-within{box-shadow:0 0 0 2px var(--m-accent),0 14px 40px rgba(0,0,0,.65)}
+/* fingers: on touch screens every tappable control is at least 40px tall (top-bar buttons 40x40) */
+@media (pointer:coarse){
+  .nbtn,#b-co.co{min-width:40px;min-height:40px}
+  .pill{min-height:40px}
+  .seg button,.chseg button{min-height:36px}
+  .demo-bar a{padding-top:8px;padding-bottom:8px}
+  .lnk,.more,.mb-more{min-height:40px;display:inline-flex;align-items:center}
+  .mb-why{min-width:40px;min-height:40px}
+}

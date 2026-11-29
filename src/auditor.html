@@ -39,7 +39,7 @@
 
   .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
   .stat{background:var(--surface);border:0;border-radius:20px;padding:14px 16px;text-align:left;cursor:pointer;display:grid;gap:4px}
-  .stat[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .stat[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
   .stat span{font-size:12.5px;font-weight:700;color:var(--mute)}
   .stat b{font:600 26px var(--num);letter-spacing:-.03em}
 
@@ -70,7 +70,7 @@
   .q{display:grid;gap:2px}
   .co{width:100%;border:0;background:none;text-align:left;border-radius:18px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;cursor:pointer}
   .co:hover{background:var(--soft)}
-  .co[aria-current="true"]{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--ink)}
+  .co[aria-current="true"]{background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
   .co .nm{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
   .co .ty{font-size:12.5px;color:var(--mute);margin-top:2px}
   .co .due{font-size:12.5px;font-weight:700;color:var(--mute);text-align:right;white-space:nowrap}
@@ -218,6 +218,20 @@
   .lng{position:fixed;left:14px;bottom:14px;z-index:70;display:inline-flex;background:var(--surface);border-radius:99px;padding:3px;box-shadow:0 0 0 1px var(--line),0 6px 18px -8px rgba(0,0,0,.2)}
   .lng button{border:0;background:none;color:var(--mute);font:700 12px var(--font);height:28px;padding:0 11px;border-radius:99px;cursor:pointer}
   .lng button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  /* ── Matches the main app (Chet 2026-11-29): brand fonts for big headings only (Bricolage Grotesque in English, Mitr in Thai),
+     Manrope / Noto Sans Thai / DM Sans everywhere else; cards without outlines, separated by soft shadows. ── */
+  @font-face{font-family:"Bricolage Grotesque";src:url(../assets/fonts/bricolage.woff2) format("woff2");font-weight:500 800;font-display:swap}
+  @font-face{font-family:"Mitr";src:url(../assets/fonts/mitr-500-thai.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
+  :root{--head:"Bricolage Grotesque","Mitr","Noto Sans Thai",system-ui,sans-serif;--card-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -12px rgba(15,21,20,.20)}
+  h1,h2{font-family:var(--head);letter-spacing:-.015em}
+  html[lang="th"] h1,html[lang="th"] h2{font-weight:500;letter-spacing:0;line-height:1.32}
+  .stat,.pane,.me,.seg{box-shadow:var(--card-shadow)}
+  .lng{box-shadow:var(--card-shadow)}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--card-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -10px rgba(0,0,0,.75)} }
+  :root[data-theme="dark"]{--card-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -10px rgba(0,0,0,.75)}
+  /* the floating language switch never covers the last rows: room below the content */
+  body{padding-bottom:72px}
+  @media (pointer:coarse){ .seg button{min-height:36px} }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
