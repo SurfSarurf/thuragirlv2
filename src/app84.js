@@ -1,6 +1,7 @@
 
 /* ── Thai words for every screen. Exact English → Thai; patterns with numbers live in app85. ── */
 var TH = {
+  "Fever": "มีไข้", "Family trip": "ไปธุระกับครอบครัว", "Catering order": "งานจัดเลี้ยง", "Public holiday": "วันหยุดนักขัตฤกษ์",
   "Send them by": "ส่งทาง", "Let's make an invoice. Who is it for? Type their name.": "มาออกใบแจ้งหนี้กัน ออกให้ใคร พิมพ์ชื่อได้เลย", "Which customer is this invoice for? Type their name.": "ใบแจ้งหนี้นี้ออกให้ลูกค้าคนไหน พิมพ์ชื่อได้เลย", "Got the bill. Who is it from? Type their name.": "ได้บิลแล้ว บิลจากใคร พิมพ์ชื่อได้เลย", "Who do you need to pay? Type their name.": "ต้องจ่ายใคร พิมพ์ชื่อได้เลย", "New name. I add them to your contacts when this is saved.": "ชื่อใหม่ จะเพิ่มเข้ารายชื่อติดต่อให้เมื่อบันทึก", "Opening a new invoice for you.": "กำลังเปิดใบแจ้งหนี้ใหม่ให้", "Opening a new payment. Add the PromptPay ID and I make a QR code.": "กำลังเปิดรายการจ่ายใหม่ ใส่พร้อมเพย์แล้วจะทำ QR ให้ค่ะ", "Set capital first": "ตั้งทุนก่อน", "Registered already, or one I register for you": "จดทะเบียนแล้ว หรือให้ธุระเกิร์ลจดให้",
 
   ". You have": " คุณมี", "Add the name and address exactly as registered.": "ใส่ชื่อและที่อยู่ให้ตรงกับที่จดทะเบียน", "Card, cash and QR sales": "ยอดขายบัตร เงินสด และ QR", "Done for now": "พอแค่นี้ก่อน", "Everything else": "อื่น ๆ ทั้งหมด",

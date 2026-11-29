@@ -512,7 +512,7 @@ function renderMoney(){
   for (var v = 0; v <= max; v += step){ var g = el("span"); g.style.bottom = (v / max * 100) + "%"; g.appendChild(el("em", "", tickL(v))); grid.appendChild(g); }
   tbl.innerHTML = "<caption>Money in and out</caption><tr><th>Period</th><th>In</th><th>Out</th><th>Net</th></tr>";
   F.flow.forEach(function(r){
-    var b = el("button", "bcol"); b.type = "button"; b.setAttribute("aria-label", r[0] + ": in " + baht(r[1]) + ", out " + baht(r[2]) + ", net " + baht(r[1] - r[2]));
+    var b = el("button", "bcol"); b.type = "button"; b.setAttribute("aria-label", L(r[0] + ": in " + baht(r[1]) + ", out " + baht(r[2]) + ", net " + baht(r[1] - r[2]), r[0].replace(/^Wk /, "สัปดาห์ ") + ": เข้า " + baht(r[1]) + " ออก " + baht(r[2]) + " สุทธิ " + baht(r[1] - r[2])));
     var pair = el("span", "bpair"), i1 = el("i", "in"), i2 = el("i", "out"); i1.style.height = (r[1] / max * 100) + "%"; i2.style.height = (r[2] / max * 100) + "%"; pair.appendChild(i1); pair.appendChild(i2); b.appendChild(pair);
     var show = function(){
       tip.innerHTML = ""; tip.appendChild(el("b", "", r[0]));
@@ -1847,7 +1847,7 @@ function dateUI(inp, o){
   inp.type = "text"; inp.hidden = true; inp.tabIndex = -1;
   var box = inp.parentNode, lab = box.parentNode, b = el("button", "dp-btn"), pop = null;
   b.type = "button"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false");
-  function show(){ b.innerHTML = '<svg class="i"><use href="#i-cal"/></svg>'; b.appendChild(el("span", inp.value ? "" : "ph", inp.value ? niceY(inp.value) : (o.ph || "Choose a date"))); }
+  function show(){ b.innerHTML = '<svg class="i"><use href="#i-cal"/></svg>'; b.appendChild(el("span", inp.value ? "" : "ph", inp.value ? (lang() === "th" ? dates(niceY(inp.value)) : niceY(inp.value)) : (o.ph || L("Choose a date", "เลือกวันที่")))); }
   function close(){ if (!pop) return; pop.remove(); pop = null; document.removeEventListener("mousedown", outside, true); document.removeEventListener("keydown", esc2, true); b.setAttribute("aria-expanded", "false"); }
   function outside(ev){ if (pop && !pop.contains(ev.target) && !b.contains(ev.target)) close(); }
   function esc2(ev){ if (ev.key === "Escape"){ ev.stopPropagation(); close(); b.focus(); } }
@@ -2888,6 +2888,7 @@ function checkout(u, p){
 
 /* ── Thai words for every screen. Exact English → Thai; patterns with numbers live in app85. ── */
 var TH = {
+  "Fever": "มีไข้", "Family trip": "ไปธุระกับครอบครัว", "Catering order": "งานจัดเลี้ยง", "Public holiday": "วันหยุดนักขัตฤกษ์",
   "Send them by": "ส่งทาง", "Let's make an invoice. Who is it for? Type their name.": "มาออกใบแจ้งหนี้กัน ออกให้ใคร พิมพ์ชื่อได้เลย", "Which customer is this invoice for? Type their name.": "ใบแจ้งหนี้นี้ออกให้ลูกค้าคนไหน พิมพ์ชื่อได้เลย", "Got the bill. Who is it from? Type their name.": "ได้บิลแล้ว บิลจากใคร พิมพ์ชื่อได้เลย", "Who do you need to pay? Type their name.": "ต้องจ่ายใคร พิมพ์ชื่อได้เลย", "New name. I add them to your contacts when this is saved.": "ชื่อใหม่ จะเพิ่มเข้ารายชื่อติดต่อให้เมื่อบันทึก", "Opening a new invoice for you.": "กำลังเปิดใบแจ้งหนี้ใหม่ให้", "Opening a new payment. Add the PromptPay ID and I make a QR code.": "กำลังเปิดรายการจ่ายใหม่ ใส่พร้อมเพย์แล้วจะทำ QR ให้ค่ะ", "Set capital first": "ตั้งทุนก่อน", "Registered already, or one I register for you": "จดทะเบียนแล้ว หรือให้ธุระเกิร์ลจดให้",
 
   ". You have": " คุณมี", "Add the name and address exactly as registered.": "ใส่ชื่อและที่อยู่ให้ตรงกับที่จดทะเบียน", "Card, cash and QR sales": "ยอดขายบัตร เงินสด และ QR", "Done for now": "พอแค่นี้ก่อน", "Everything else": "อื่น ๆ ทั้งหมด",
@@ -3672,8 +3673,8 @@ function plShare(F){
 function plActions(root, F){
   var a = el("div", "pl-acts");
   a.appendChild(btn("pill soft", "PDF", function(){ plDownload(F); }, "i-doc"));
-  a.appendChild(btn("pill soft", "Share", function(){ plShare(F); }, "i-up"));
-  a.appendChild(btn("pill soft", "Print", function(){ plPrint(F); }, "i-receipt"));
+  a.appendChild(btn("pill soft", L("Share", "แชร์"), function(){ plShare(F); }, "i-up"));
+  a.appendChild(btn("pill soft", L("Print", "พิมพ์"), function(){ plPrint(F); }, "i-receipt"));
   root.appendChild(a);
   root.appendChild(el("p", "tnote", T_("A statement in the standard TFRS for NPAEs layout: revenue, cost of sales, gross profit, expenses, tax and net profit.")));
 }
@@ -4541,7 +4542,7 @@ function timeCard(u, root){
   list.forEach(function(e){
     var p = u.team.filter(function(x){ return x.id === e.pid; })[0]; if (!p) return; var K = hrKind(e.kind);
     var r = el("div", "ob-row"), t = el("div", "tx"), nb = el("b", "", p.name); nb.setAttribute("data-noi18n", ""); t.appendChild(nb);
-    t.appendChild(el("span", "", hrT(K[1]) + " · " + (K[2] === "hours" ? L(e.hours + " h", e.hours + " ชม.") : L(e.days + (e.days == 1 ? " day" : " days"), e.days + " วัน")) + " · " + (lang() === "th" ? dates(nice(e.from)) : nice(e.from)) + (e.note ? " · " + e.note : "")));
+    t.appendChild(el("span", "", hrT(K[1]) + " · " + (K[2] === "hours" ? L(e.hours + " h", e.hours + " ชม.") : L(e.days + (e.days == 1 ? " day" : " days"), e.days + " วัน")) + " · " + (lang() === "th" ? dates(nice(e.from)) : nice(e.from)) + (e.note ? " · " + hrT(e.note) : "")));
     r.appendChild(t); r.appendChild(btn("pill soft act", "Remove", function(){ H.log = H.log.filter(function(x){ return x !== e; }); save(); hrRe(); })); rows.appendChild(r);
   });
   if (!list.length) rows.appendChild(el("p", "tnote", L("Nothing logged this month.", "เดือนนี้ยังไม่มีรายการ")));
@@ -4904,6 +4905,30 @@ moreTasks = function(u, B, out){
     [/^(.+) is leaving$/, "$1 กำลังจะลาออก"], [/^Report it to Social Security by (.+)\. Your CPA partner works out any severance\.$/, function(m){ return "แจ้งประกันสังคมภายใน " + dates(m[1]) + " ผู้สอบบัญชีจะคำนวณค่าชดเชยให้ถ้ามี"; }]
   );
 })();
+/* Chat actions in natural words, English and Thai: make an invoice, pay a bill, run payroll, log leave.
+   Questions about amounts ("how much did I pay ...", "จ่ายค่าไฟไปเท่าไหร่") still go to the answers, not to an action. */
+var ASKING = /how much|how many|what did|when did|did i|เท่าไหร่|เท่าไร|กี่|ไหม|มั้ย|หรือยัง|ยังไง|อะไรบ้าง|\?/i;
+var ACTS = [
+  ["invoice", /(create|make|new|send|write|issue|raise|draft|prepare|start)\b.*\b(invoice|bill to)|^invoice|(ออก|ทำ|สร้าง|เปิด|ส่ง|เขียน|ร่าง|ขอ|อยากได้|ต้องการ)\s*(ใบ\s*แจ้งหนี้|ใบวางบิล|ใบเรียกเก็บเงิน|ใบกำกับ|อินวอยซ์|invoice)|^(ใบ\s*แจ้งหนี้|ใบวางบิล|อินวอยซ์)\s*(ใหม่|ให้)|วางบิล(ลูกค้า|ให้)/i],
+  ["payroll", /^(run|do|approve|open|show|start|check|prepare)\b.*\b(payroll|pay ?run|payslips?)|^payroll$|^pay (my |the )?(staff|team|employees|people|wages|salaries)|(ทำ|จ่าย|อนุมัติ|เปิด|ดู|รัน|เตรียม|คิด|คำนวณ)\s*(รอบ)?\s*(เงินเดือน|ค่าจ้าง|สลิป)|^(รอบ)?เงินเดือน(เดือนนี้)?$|สลิปเงินเดือน/i],
+  ["leave", /\b(log|record|add|book|request|enter|mark)\b.*\b(leave|day off|days off|sick|absence|absent|overtime|ot)\b|^(sick|annual|personal) leave|(ลา\s*(งาน|ป่วย|กิจ|พักร้อน|คลอด)|ขอลา|วันลา|บันทึก\s*(การ)?ลา|ขาดงาน|บันทึก\s*(โอที|OT|ชั่วโมง|เวลา))/i],
+  ["pay", /^(pay|i want to pay|i need to pay|make a payment|settle)\b|^(ช่วย)?(จ่าย|ชำระ|โอนจ่าย|โอนเงินจ่าย|เคลียร์)\s*(บิล|ค่า|เงิน|หนี้|ให้)|^(อยาก|ต้องการ|ขอ)\s*(จ่าย|ชำระ)/i]
+];
+function chatAct(q){
+  var t = String(q || "").trim(), u = me(); if (!t) return null;
+  var hit = null; for (var i = 0; i < ACTS.length; i++) if (ACTS[i][1].test(t)){ hit = ACTS[i][0]; break; }
+  if (!hit) return null;
+  if (hit !== "invoice" && hit !== "leave" && ASKING.test(t)) return null;
+  if (hit === "invoice"){ setTimeout(function(){ startInvoiceFlow(); }, 300); return L("Opening a new invoice for you.", "เปิดใบแจ้งหนี้ใบใหม่ให้แล้วค่ะ"); }
+  if (hit === "pay"){ if (/เงินเดือน|ค่าจ้าง|payroll|wages|salar/i.test(t)) hit = "payroll"; else { setTimeout(function(){ payPick(); }, 300); return L("Here are the bills I have. Pick one, or add a new one.", "นี่คือบิลที่มีอยู่ เลือกบิลที่จะจ่าย หรือเพิ่มบิลใหม่ได้เลยค่ะ"); } }
+  var team = (u && u.team) || [];
+  if (!team.length) return L("Add your team first on the Team page, then I can do payroll and leave for you.", "เพิ่มพนักงานในหน้าทีมก่อนนะคะ แล้วธุระเกิร์ลจะดูแลเงินเดือนและวันลาให้");
+  if (hit === "payroll"){ setTimeout(function(){ hrOpenRun(); }, 300); return L("Opening this month's payroll.", "เปิดรอบเงินเดือนของเดือนนี้ให้แล้วค่ะ"); }
+  var who = team.filter(function(p){ var n = String(p.name || "").trim(); if (!n) return false; var f = n.split(/\s+/)[0]; return t.toLowerCase().indexOf(f.toLowerCase()) >= 0; })[0];
+  setTimeout(function(){ openLog(who ? who.id : undefined); }, 300);
+  return who ? L("Logging leave or time for " + who.name + ".", "บันทึกวันลาหรือเวลาทำงานของ " + who.name + " ค่ะ") : L("Pick the person and the kind of leave or time.", "เลือกพนักงานและประเภทการลาหรือเวลาทำงานได้เลยค่ะ");
+}
+brain = (function(orig){ return function(q){ var a = chatAct(q); return a != null ? a : orig(q); }; })(brain);
 
 /* ── start ── */
 buildSpark();

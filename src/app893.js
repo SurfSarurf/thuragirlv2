@@ -160,7 +160,7 @@ function timeCard(u, root){
   list.forEach(function(e){
     var p = u.team.filter(function(x){ return x.id === e.pid; })[0]; if (!p) return; var K = hrKind(e.kind);
     var r = el("div", "ob-row"), t = el("div", "tx"), nb = el("b", "", p.name); nb.setAttribute("data-noi18n", ""); t.appendChild(nb);
-    t.appendChild(el("span", "", hrT(K[1]) + " · " + (K[2] === "hours" ? L(e.hours + " h", e.hours + " ชม.") : L(e.days + (e.days == 1 ? " day" : " days"), e.days + " วัน")) + " · " + (lang() === "th" ? dates(nice(e.from)) : nice(e.from)) + (e.note ? " · " + e.note : "")));
+    t.appendChild(el("span", "", hrT(K[1]) + " · " + (K[2] === "hours" ? L(e.hours + " h", e.hours + " ชม.") : L(e.days + (e.days == 1 ? " day" : " days"), e.days + " วัน")) + " · " + (lang() === "th" ? dates(nice(e.from)) : nice(e.from)) + (e.note ? " · " + hrT(e.note) : "")));
     r.appendChild(t); r.appendChild(btn("pill soft act", "Remove", function(){ H.log = H.log.filter(function(x){ return x !== e; }); save(); hrRe(); })); rows.appendChild(r);
   });
   if (!list.length) rows.appendChild(el("p", "tnote", L("Nothing logged this month.", "เดือนนี้ยังไม่มีรายการ")));

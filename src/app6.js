@@ -16,7 +16,7 @@ function dateUI(inp, o){
   inp.type = "text"; inp.hidden = true; inp.tabIndex = -1;
   var box = inp.parentNode, lab = box.parentNode, b = el("button", "dp-btn"), pop = null;
   b.type = "button"; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false");
-  function show(){ b.innerHTML = '<svg class="i"><use href="#i-cal"/></svg>'; b.appendChild(el("span", inp.value ? "" : "ph", inp.value ? niceY(inp.value) : (o.ph || "Choose a date"))); }
+  function show(){ b.innerHTML = '<svg class="i"><use href="#i-cal"/></svg>'; b.appendChild(el("span", inp.value ? "" : "ph", inp.value ? (lang() === "th" ? dates(niceY(inp.value)) : niceY(inp.value)) : (o.ph || L("Choose a date", "เลือกวันที่")))); }
   function close(){ if (!pop) return; pop.remove(); pop = null; document.removeEventListener("mousedown", outside, true); document.removeEventListener("keydown", esc2, true); b.setAttribute("aria-expanded", "false"); }
   function outside(ev){ if (pop && !pop.contains(ev.target) && !b.contains(ev.target)) close(); }
   function esc2(ev){ if (ev.key === "Escape"){ ev.stopPropagation(); close(); b.focus(); } }

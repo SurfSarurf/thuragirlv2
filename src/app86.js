@@ -133,8 +133,8 @@ function plShare(F){
 function plActions(root, F){
   var a = el("div", "pl-acts");
   a.appendChild(btn("pill soft", "PDF", function(){ plDownload(F); }, "i-doc"));
-  a.appendChild(btn("pill soft", "Share", function(){ plShare(F); }, "i-up"));
-  a.appendChild(btn("pill soft", "Print", function(){ plPrint(F); }, "i-receipt"));
+  a.appendChild(btn("pill soft", L("Share", "แชร์"), function(){ plShare(F); }, "i-up"));
+  a.appendChild(btn("pill soft", L("Print", "พิมพ์"), function(){ plPrint(F); }, "i-receipt"));
   root.appendChild(a);
   root.appendChild(el("p", "tnote", T_("A statement in the standard TFRS for NPAEs layout: revenue, cost of sales, gross profit, expenses, tax and net profit.")));
 }
