@@ -1,5 +1,3 @@
-/* Brand-font preview: open the app with ?fonts=brand to see it in the brand fonts. Off for everyone else; ?fonts=off turns it off again. */
-(function(){ try { var q = /[?&]fonts=(brand|off)\b/.exec(location.search), on = q ? q[1] === "brand" : sessionStorage.getItem("tg.fonts") === "brand"; if (q) sessionStorage.setItem("tg.fonts", q[1]); if (on && !document.getElementById("tg-brandfonts")) { var l = document.createElement("link"); l.id = "tg-brandfonts"; l.rel = "stylesheet"; l.href = "../assets/brand-fonts.css"; document.head.appendChild(l); } } catch (e) {} })();
 (function(){
 "use strict";
 /* ThuraGirl test build. Everything is saved in this browser only. */
