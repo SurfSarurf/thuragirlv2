@@ -69,7 +69,7 @@ function startInvoiceFlow(file){
     { ask: function(){ return "When should they pay?"; }, opts: function(){ return [["In 7 days", "7"], ["In 15 days", "15"], ["In 30 days", "30"]]; },
       take: function(t, d){ var n = daysOf(t); if (n == null) return "Tell me a number of days, like 15."; d.days = n; } },
     { ask: function(){ var d = chat.flow.d, tot = d.amt * (d.vat ? 1.07 : 1); return "Here it is: " + d.to + ", " + d.what + ", " + baht(Math.round(tot * 100) / 100) + (d.vat ? " with VAT" : "") + ", due " + nice(addDays(today(), d.days)) + ". Shall I create it?"; },
-      extra: function(){ return [{ l: "Create invoice", acc: 1, fn: function(){ var d = chat.flow.d; var v = { id: nextInvNo(u), to: d.to, email: "", issued: today(), due: addDays(today(), d.days), items: [[d.what, 1, d.amt]], vat: !!d.vat, paid: "" }; if (d.file) v.file = d.file; u.invoices = u.invoices || []; u.invoices.push(v); save(); endFlow(); refresh(); openInvoice(v); toast("Invoice " + v.id + " created"); } },
+      extra: function(){ return [{ l: "Create invoice", acc: 1, fn: function(){ var d = chat.flow.d; var v = { id: nextInvNo(u), to: d.to, email: "", issued: today(), due: addDays(today(), d.days), items: [[d.what, 1, d.amt]], vat: !!d.vat, paid: "" }; if (d.file) v.file = d.file; u.invoices = u.invoices || []; u.invoices.push(v); save(); endFlow(); refresh(); openInvoice(v); toast(L("Invoice " + v.id + " created", "สร้างใบแจ้งหนี้ " + v.id + " แล้วค่ะ")); } },
         { l: "Use the full form", fn: function(){ endFlow(); newInvoice(); } }]; },
       take: function(t){ if (/^(y|yes|ok|create|ใช่|ตกลง)/i.test(t)){ $("#b-opts .pill.acc").click(); return "Creating it."; } return "Tap Create invoice, or Use the full form to add more lines."; } }
   ] };
@@ -89,7 +89,7 @@ function startPayFlow(file){
     { ask: function(){ return "Do you have their PromptPay ID? A phone number or a 13-digit ID. I turn it into a QR code you can scan."; }, opts: function(){ return [["Skip", "skip"]]; },
       take: function(t, d){ if (/^skip|^no|ไม่มี|ข้าม/i.test(t)){ d.pp = ""; return; } var x = t.replace(/\D/g, ""); if (!(x.length === 10 || x.length === 13)) return "A 10-digit phone number or a 13-digit ID, or tap Skip."; d.pp = x; } },
     { ask: function(){ var d = chat.flow.d; return "Pay " + d.to + " " + baht(d.amt) + ", due " + nice(addDays(today(), d.days)) + (d.pp ? ", by PromptPay." : ".") + " Save it?"; },
-      extra: function(){ return [{ l: "Save bill", acc: 1, fn: function(){ var d = chat.flow.d; var v = { id: "b" + Date.now(), to: d.to, amount: d.amt, date: today(), kind: d.kind || "", due: addDays(today(), d.days), pp: d.pp, note: "", paid: "" }; if (d.file) v.file = d.file; u.bills = u.bills || []; u.bills.push(v); save(); endFlow(); refresh(); openBill(v); toast("Bill saved"); } },
+      extra: function(){ return [{ l: "Save bill", acc: 1, fn: function(){ var d = chat.flow.d; var v = { id: "b" + Date.now(), to: d.to, amount: d.amt, date: today(), kind: d.kind || "", due: addDays(today(), d.days), pp: d.pp, note: "", paid: "" }; if (d.file) v.file = d.file; u.bills = u.bills || []; u.bills.push(v); save(); endFlow(); refresh(); openBill(v); toast(L("Bill saved", "บันทึกบิลแล้วค่ะ")); } },
         { l: "Use the full form", fn: function(){ endFlow(); newBill(); } }]; },
       take: function(t){ if (/^(y|yes|ok|save|ใช่|ตกลง)/i.test(t)){ $("#b-opts .pill.acc").click(); return "Saving it."; } return "Tap Save bill, or Use the full form."; } }
   ] };
@@ -270,14 +270,14 @@ function recordsCard(u, root){
     c.appendChild(rows); if (edit) c.appendChild(add);
   }
   var tot = R.holders.reduce(function(a, h){ return a + h[1]; }, 0);
-  var nd = { n: "" }, addD = el("div", "addrow"); addD.appendChild(fld("Add a director", "", { ph: "Full name", on: function(v){ nd.n = v; } })); addD.appendChild(btn("pill soft act", "Add", function(){ if (nd.n.trim().length < 2) return; R.directors.push(nd.n.trim()); R.ok = false; save(); renderSettings(); toast("Director added. A change of directors must also be filed with DBD within 14 days."); }));
+  var nd = { n: "" }, addD = el("div", "addrow"); addD.appendChild(fld("Add a director", "", { ph: "Full name", on: function(v){ nd.n = v; } })); addD.appendChild(btn("pill soft act", "Add", function(){ if (nd.n.trim().length < 2) return; R.directors.push(nd.n.trim()); R.ok = false; save(); renderSettings(); toast(L("Director added. A change of directors must also be filed with DBD within 14 days.", "เพิ่มกรรมการแล้ว\nการเปลี่ยนกรรมการต้องแจ้งกรมพัฒน์ฯ ภายใน 14 วันด้วยนะคะ")); }));
   list("Directors", R.directors, addD, null, function(i){ R.directors.splice(i, 1); R.ok = false; save(); renderSettings(); });
   var nh = { n: "", s: "" }, addH = el("div", "addrow two"); addH.appendChild(fld("Add a shareholder", "", { ph: "Full name", on: function(v){ nh.n = v; } })); addH.appendChild(fld("Shares", "", { mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); nh.s = inp.value; } }));
-  addH.appendChild(btn("pill soft act", "Add", function(){ if (nh.n.trim().length < 2 || !(+nh.s > 0)) return; R.holders.push([nh.n.trim(), +nh.s]); R.ok = false; save(); renderSettings(); toast("Shareholder added. File an updated BOJ.5 with DBD to make it official."); }));
+  addH.appendChild(btn("pill soft act", "Add", function(){ if (nh.n.trim().length < 2 || !(+nh.s > 0)) return; R.holders.push([nh.n.trim(), +nh.s]); R.ok = false; save(); renderSettings(); toast(L("Shareholder added. File an updated BOJ.5 with DBD to make it official.", "เพิ่มผู้ถือหุ้นแล้ว\nยื่น บอจ.5 ฉบับใหม่กับกรมพัฒน์ฯ เพื่อให้มีผลอย่างเป็นทางการนะคะ")); }));
   list("Shareholders", R.holders, addH, function(h){ return money(h[1]) + " shares" + (tot ? " · " + (h[1] / tot * 100).toFixed(1) + "%" : ""); }, function(i){ R.holders.splice(i, 1); R.ok = false; save(); renderSettings(); });
   if (edit){
     if (R.ok) c.appendChild(el("p", "okt", "You confirmed these " + ago(R.ok, true) + "."));
-    else { var cf = btn("pill acc", "These are right", function(){ R.ok = Date.now(); save(); renderSettings(); toast("Records confirmed"); }); cf.style.justifySelf = "start"; c.appendChild(cf); }
+    else { var cf = btn("pill acc", "These are right", function(){ R.ok = Date.now(); save(); renderSettings(); toast(L("Records confirmed", "ยืนยันข้อมูลแล้วค่ะ")); }); cf.style.justifySelf = "start"; c.appendChild(cf); }
     var again = btn("alt", "", function(){ delete u.records; save(); renderSettings(); }); again.innerHTML = "<u>Pull from DBD again</u>"; c.appendChild(again);
   }
   root.appendChild(c);
@@ -301,7 +301,7 @@ function tfaCard(u, root){
     c.appendChild(el("p", "st-p", (u.tfa.codes || []).filter(function(x){ return !x.used; }).length + " backup codes left. Each one works once, if you lose your phone."));
     var ch = el("div", "chips");
     ch.appendChild(btn("pill soft act", "New backup codes", function(){ u.tfa.codes = mkCodes(); save(); showCodes(u.tfa.codes); }));
-    ch.appendChild(btn("pill soft act danger", u.tfaArm ? "Tap again to turn off" : "Turn off", function(){ if (!u.tfaArm){ u.tfaArm = 1; renderSettings(); return; } delete u.tfaArm; delete u.tfa; save(); renderSettings(); toast("Two-step sign-in is off"); }));
+    ch.appendChild(btn("pill soft act danger", u.tfaArm ? "Tap again to turn off" : "Turn off", function(){ if (!u.tfaArm){ u.tfaArm = 1; renderSettings(); return; } delete u.tfaArm; delete u.tfa; save(); renderSettings(); toast(L("Two-step sign-in is off", "ปิดการยืนยันตัวตนสองขั้นตอนแล้วค่ะ")); }));
     c.appendChild(ch); delete u.tfaArm; root.appendChild(c); return;
   }
   c.appendChild(el("p", "st-p", "After your password, I also ask for a 6-digit code from an app like Google Authenticator, Microsoft Authenticator or 1Password."));
@@ -321,7 +321,7 @@ function setupTfa(u){
   qrSvg(uri).then(function(svg){ q.innerHTML = svg; }, function(){ q.textContent = "QR code didn't load. Type the key instead."; });
   var d = { c: "" }, g = el("div", "fgrid"); g.appendChild(fld("6-digit code from the app", "", { mode: "numeric", max: 6, wide: 1, on: function(v, inp){ inp.value = v.replace(/\D/g, ""); d.c = inp.value; ok.disabled = d.c.length !== 6; } })); b.appendChild(g);
   var er = el("div", "ferrB"); b.appendChild(er);
-  var ok = btn("pill acc", "Turn on", function(){ totpOk(sec, d.c).then(function(good){ if (!good){ er.textContent = "That code doesn't match. Check the phone's time is set automatically, and try the newest code."; return; } u.tfa = { secret: sec, at: Date.now(), codes: mkCodes() }; save(); toast("Two-step sign-in is on"); showCodes(u.tfa.codes); }); }); ok.disabled = true;
+  var ok = btn("pill acc", "Turn on", function(){ totpOk(sec, d.c).then(function(good){ if (!good){ er.textContent = "That code doesn't match. Check the phone's time is set automatically, and try the newest code."; return; } u.tfa = { secret: sec, at: Date.now(), codes: mkCodes() }; save(); toast(L("Two-step sign-in is on", "เปิดการยืนยันตัวตนสองขั้นตอนแล้วค่ะ")); showCodes(u.tfa.codes); }); }); ok.disabled = true;
   b.appendChild(foot(btn("pill soft", "Cancel", closeGS), ok));
 }
 function tfaLogin(acc, done){
@@ -360,14 +360,14 @@ function billingCard(u, root){
   var pm = card("Payment and receipts");
   pm.appendChild(el("p", "st-p", u.planPending ? "Checkout is ready to open on Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl." : "Pay by card or PromptPay through Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl."));
   pm.appendChild(el("p", "st-p", "Tax invoices for each payment appear here."));
-  if (cur){ var cx = btn("alt", "", function(){ delete u.plan; delete u.planPending; save(); renderSettings(); toast("Plan cancelled. The trial or current period runs to its end."); }); cx.innerHTML = "<u>Cancel the plan</u>"; pm.appendChild(cx); }
+  if (cur){ var cx = btn("alt", "", function(){ delete u.plan; delete u.planPending; save(); renderSettings(); toast(L("Plan cancelled. The trial or current period runs to its end.", "ยกเลิกแพ็กเกจแล้ว\nช่วงทดลองใช้หรือรอบปัจจุบันยังใช้ได้จนครบกำหนดค่ะ")); }); cx.innerHTML = "<u>Cancel the plan</u>"; pm.appendChild(cx); }
   root.appendChild(pm);
 }
 function checkout(u, p){
   var b = openGS("Plan", "Switch to " + p[1], baht(p[2]) + " a month, VAT included");
   b.appendChild(el("p", "st-p", "Next you go to Beam's secure checkout to pay by card or PromptPay. Your plan starts as soon as Beam confirms the payment, and renews every month until you cancel."));
   b.appendChild(el("p", "tnote", "Test build: Beam checkout is not connected yet, so this only records your choice."));
-  b.appendChild(foot(btn("pill soft", "Not now", closeGS), btn("pill acc", "Continue to payment", function(){ u.plan = p[0]; u.planPending = true; save(); closeGS(); renderSettings(); toast(p[1] + " chosen. Payment opens when billing goes live."); })));
+  b.appendChild(foot(btn("pill soft", "Not now", closeGS), btn("pill acc", "Continue to payment", function(){ u.plan = p[0]; u.planPending = true; save(); closeGS(); renderSettings(); toast(L(p[1] + " chosen. Payment opens when billing goes live.", "เลือกแพ็กเกจ " + p[1] + " แล้ว\nหน้าชำระเงินจะเปิดเมื่อระบบเก็บเงินพร้อมใช้งานค่ะ")); })));
 }
 
 (function(){ var i = $("#b-in"); if (i) i.addEventListener("input", suggestNames); })();

@@ -177,7 +177,7 @@ function renderRegister(){
         var pch = el("div", "chips");
         if (!r.people.some(function(p){ return p.me; })) pch.appendChild(btn("pill soft act", "Add me", function(){ var nm2 = (u.name || "").trim().split(/\s+/), id = "p" + Date.now().toString(36); r.people.push({ id: id, me: 1, first: nm2[0] || "", last: nm2.slice(1).join(" "), roles: { p: true, d: true, s: false }, nat: "th", country: "", dob: "", addr: "", occ: "", nid: "", passport: "", shares: "" }); regEdit = id; redo(); }, "i-plus"));
         var hs = r.people.filter(holder);
-        if (sc1 && hs.length >= 2) pch.appendChild(btn("pill soft act", "Split shares equally", function(){ var each = Math.floor(sc1 / hs.length), rest = sc1 - each * hs.length; hs.forEach(function(p, i){ p.shares = String(each + (i === 0 ? rest : 0)); }); redo(); toast("Shares split " + hs.length + " ways"); }));
+        if (sc1 && hs.length >= 2) pch.appendChild(btn("pill soft act", "Split shares equally", function(){ var each = Math.floor(sc1 / hs.length), rest = sc1 - each * hs.length; hs.forEach(function(p, i){ p.shares = String(each + (i === 0 ? rest : 0)); }); redo(); toast(L("Shares split " + hs.length + " ways", "แบ่งหุ้นเท่ากัน " + hs.length + " คนแล้วค่ะ")); }));
         b.appendChild(pch);
         var addP = el("button", "pill soft act", "Add a person"); addP.type = "button"; addP.style.justifySelf = "start";
         addP.addEventListener("click", function(){ var id = "p" + Date.now().toString(36); r.people.push({ id: id, first: "", last: "", roles: { p: false, d: false, s: false }, nat: "", country: "", dob: "", addr: "", occ: "", nid: "", passport: "", shares: "" }); regEdit = id; redo(); });
@@ -218,7 +218,7 @@ function renderRegister(){
           var row = el("div", "docrow"), tx = el("div", "tx"), f = r.files[d.k]; tx.appendChild(el("b", "", d.label));
           tx.appendChild(el("span", f ? "got" : "", f ? "✓ " + f.name + " (" + size(f.size) + ")" : d.sub)); row.appendChild(tx);
           var x = el("button", "pill soft act", f ? "Replace" : "Add"); x.type = "button";
-          x.addEventListener("click", function(){ openKyc(d.label, (d.k.indexOf(":") > 0 ? d.sub.split(" · ")[0] + ". " : "") + "One PDF or image, up to 10 MB.", function(meta){ r.files[d.k] = meta; redo(); toast(d.label + " received"); }); });
+          x.addEventListener("click", function(){ openKyc(d.label, (d.k.indexOf(":") > 0 ? d.sub.split(" · ")[0] + ". " : "") + "One PDF or image, up to 10 MB.", function(meta){ r.files[d.k] = meta; redo(); toast(L(d.label + " received", "ได้รับ " + T_(d.label) + " แล้วค่ะ")); }); });
           row.appendChild(x); dl.appendChild(row);
         });
         b.appendChild(dl);
@@ -228,7 +228,7 @@ function renderRegister(){
   });
   var sm = el("div", "subm"), note = el("p", "st-p"); note.id = "reg-note";
   var sb = el("button", "pill acc", "Submit for registration"); sb.type = "button"; sb.id = "reg-submit";
-  sb.addEventListener("click", function(){ if (regLeft(u)) return; r.submitted = true; save(); renderRegister(); paintSetup(); setCount(); window.scrollTo(0, 0); toast("Application submitted"); });
+  sb.addEventListener("click", function(){ if (regLeft(u)) return; r.submitted = true; save(); renderRegister(); paintSetup(); setCount(); window.scrollTo(0, 0); toast(L("Application submitted", "ส่งคำขอจดทะเบียนแล้วค่ะ")); });
   sm.appendChild(note); sm.appendChild(sb); root.appendChild(sm);
   regStatus();
 }

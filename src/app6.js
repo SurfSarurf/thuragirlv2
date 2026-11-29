@@ -81,7 +81,7 @@ function b64u(buf){ var s = "", a = new Uint8Array(buf); for (var i = 0; i < a.l
 function rnd(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
 function pkName(){ var ua = navigator.userAgent; return /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" : /Mac/.test(ua) ? "Mac" : /Android/.test(ua) ? "Android phone" : /Windows/.test(ua) ? "Windows PC" : "This device"; }
 function pkCreate(u, done){
-  if (!pkOk()) return toast("This browser can't make passkeys.");
+  if (!pkOk()) return toast(L("This browser can't make passkeys.", "เบราว์เซอร์นี้สร้างพาสคีย์ไม่ได้ค่ะ"));
   var uid = u.pkUser || b64u(rnd(16)); u.pkUser = uid;
   var raw = Uint8Array.from(atob(uid.replace(/-/g, "+").replace(/_/g, "/") + "==".slice(0, (4 - uid.length % 4) % 4)), function(c){ return c.charCodeAt(0); });
   navigator.credentials.create({ publicKey: {
@@ -91,8 +91,8 @@ function pkCreate(u, done){
   } }).then(function(c){
     if (!c) return;
     u.passkeys = (u.passkeys || []).concat([{ id: b64u(c.rawId), at: Date.now(), on: pkName() }]); save();
-    toast("Passkey added. Next time, sign in with " + (/iPhone|iPad|Mac/.test(pkName()) ? "Face ID or Touch ID" : "your device") + "."); if (done) done();
-  }).catch(function(e){ if (e && e.name !== "NotAllowedError" && e.name !== "AbortError") toast("The passkey was not added: " + (e.message || e.name)); });
+    toast(L("Passkey added. Next time, sign in with " + (/iPhone|iPad|Mac/.test(pkName()) ? "Face ID or Touch ID" : "your device") + ".", "เพิ่มพาสคีย์แล้ว\nครั้งหน้าเข้าสู่ระบบด้วย" + (/iPhone|iPad|Mac/.test(pkName()) ? " Face ID หรือ Touch ID " : "อุปกรณ์นี้") + "ได้เลยค่ะ")); if (done) done();
+  }).catch(function(e){ if (e && e.name !== "NotAllowedError" && e.name !== "AbortError") toast(L("The passkey was not added: ", "เพิ่มพาสคีย์ไม่สำเร็จ: ") + (e.message || e.name)); });
 }
 function pkSignIn(err){
   if (!pkOk()) return;
@@ -120,7 +120,7 @@ function securityCard(u, root){
   var rows = el("div", "ob-rows"); rows.appendChild(row);
   pk.forEach(function(p, i){
     var r = el("div", "ob-row sub"), t2 = el("div", "tx"); t2.appendChild(el("b", "", p.on)); t2.appendChild(el("span", "", "Added " + ago(p.at, true) + (p.used ? " · last used " + ago(p.used, true) : ""))); r.appendChild(t2);
-    var x = btn("pill soft act", p.arm ? "Tap again to remove" : "Remove", function(){ if (!p.arm){ p.arm = 1; renderSettings(); return; } pk.splice(i, 1); save(); renderSettings(); toast("Passkey removed from your account. Also delete it from your device's password settings."); });
+    var x = btn("pill soft act", p.arm ? "Tap again to remove" : "Remove", function(){ if (!p.arm){ p.arm = 1; renderSettings(); return; } pk.splice(i, 1); save(); renderSettings(); toast(L("Passkey removed from your account. Also delete it from your device's password settings.", "ลบพาสคีย์ออกจากบัญชีแล้ว\nอย่าลืมลบออกจากการตั้งค่ารหัสผ่านในอุปกรณ์ด้วยนะคะ")); });
     r.appendChild(x); rows.appendChild(r); delete p.arm;
   });
   c.appendChild(rows);
@@ -139,7 +139,7 @@ function securityCard(u, root){
     if (v.a !== v.b) return er.textContent = "The new passwords don't match.";
     digest(u.salt + v.cur).then(function(h){
       if (h !== u.hash){ er.textContent = "The current password isn't right."; return; }
-      var s = salt(); digest(s + v.a).then(function(h2){ u.salt = s; u.hash = h2; save(); toast("Password updated"); renderSettings(); });
+      var s = salt(); digest(s + v.a).then(function(h2){ u.salt = s; u.hash = h2; save(); toast(L("Password updated", "เปลี่ยนรหัสผ่านแล้วค่ะ")); renderSettings(); });
     });
   }));
   c.appendChild(pw);
@@ -173,7 +173,7 @@ function connList(u, again, compact){
       b.addEventListener("click", function(){
         if (bank){ closeGS(); var have = (u.banks || []).filter(function(x){ return x.bank === BANKMAP[a[0]]; })[0]; openUpload(have || { bank: BANKMAP[a[0]], acct: "" }); return; }
         if (on) delete u.setup.conn[a[0]]; else { u.setup.conn[a[0]] = Date.now(); if (gi === 1) delete u.setup.conn.tgbooks; } save(); if (again) again(); var gsd = $("#gs"); if (gsd && !gsd.hidden) gsd.setAttribute("data-dirty", "1"); paintSync(u);
-        if (!on) toast(a[2] + " connected (test). I start reading it once the live link is on.");
+        if (!on) toast(L(a[2] + " connected (test). I start reading it once the live link is on.", "เชื่อมต่อ " + a[2] + " แล้ว (ทดสอบ)\nธุระเกิร์ลจะเริ่มอ่านข้อมูลเมื่อเปิดการเชื่อมต่อจริงค่ะ"));
       });
       list.appendChild(b);
     });
@@ -277,7 +277,7 @@ function openPayroll(){
   if (done){ b.appendChild(el("p", "okt", "Approved " + ago(done, true) + ".")); b.appendChild(foot(btn("pill acc", "Close", closeGS))); return; }
   var ok = el("label", "shB-ok"), cb = el("input"); cb.type = "checkbox"; ok.appendChild(cb); ok.appendChild(el("span", "", "Pay " + baht(R.net) + " to " + R.rows.length + " people on " + nice(payDay()) + "."));
   b.appendChild(ok);
-  var go2 = btn("pill acc", "Approve payroll", function(){ u.done[k] = Date.now(); save(); closeGS(); refresh(); toast(m + " payroll approved. In this test build no money moves."); }); go2.disabled = true;
+  var go2 = btn("pill acc", "Approve payroll", function(){ u.done[k] = Date.now(); save(); closeGS(); refresh(); toast(L(m + " payroll approved. In this test build no money moves.", "อนุมัติเงินเดือน" + T_(m) + "แล้ว\nเวอร์ชันทดสอบนี้ยังไม่มีการโอนเงินจริงค่ะ")); }); go2.disabled = true;
   cb.addEventListener("change", function(){ go2.disabled = !cb.checked; });
   b.appendChild(foot(btn("pill soft", "Not yet", closeGS), go2));
 }
@@ -305,7 +305,7 @@ function editPerson(u, p, i){
   g.appendChild(fld("Monthly salary", d.pay, { prefix: "฿", mode: "decimal", on: function(v, inp){ inp.value = v.replace(/[^\d.]/g, ""); d.pay = inp.value; sync(); } }));
   b.appendChild(g);
   var left = p ? btn("pill soft danger", "Remove", function(){ u.team.splice(i, 1); save(); closeGS(); renderSettings(); }) : btn("pill soft", "Cancel", closeGS);
-  go2 = btn("pill acc", p ? "Save" : "Add", function(){ var x = { name: d.name.trim(), role: d.role.trim() || "Staff", pay: Math.round(num(d.pay)) }; u.team = u.team || []; if (p) u.team[i] = x; else u.team.push(x); save(); closeGS(); renderSettings(); toast(p ? "Saved" : x.name + " added"); });
+  go2 = btn("pill acc", p ? "Save" : "Add", function(){ var x = { name: d.name.trim(), role: d.role.trim() || "Staff", pay: Math.round(num(d.pay)) }; u.team = u.team || []; if (p) u.team[i] = x; else u.team.push(x); save(); closeGS(); renderSettings(); toast(p ? L("Saved", "บันทึกแล้วค่ะ") : L(x.name + " added", "เพิ่ม " + x.name + " แล้วค่ะ")); });
   b.appendChild(foot(left, go2)); sync();
 }
 
@@ -330,7 +330,7 @@ function openTax(){
   b.appendChild(el("p", "tnote", "These are estimates from your bank lines. In the live app ThuraGirl's accountant checks them against your receipts before anything is filed."));
   if (done){ b.appendChild(el("p", "okt", "Approved " + ago(done, true) + ".")); b.appendChild(foot(btn("pill acc", "Close", closeGS))); return; }
   var ok = el("label", "shB-ok"), cb = el("input"); cb.type = "checkbox"; ok.appendChild(cb); ok.appendChild(el("span", "", "File these for " + T.name + " and pay " + baht(T.total) + ".")); b.appendChild(ok);
-  var go2 = btn("pill acc", "Approve and file", function(){ u.done[k] = Date.now(); save(); closeGS(); refresh(); toast(T.name + " taxes approved. In this test build nothing is sent to the Revenue Department."); }); go2.disabled = true;
+  var go2 = btn("pill acc", "Approve and file", function(){ u.done[k] = Date.now(); save(); closeGS(); refresh(); toast(L(T.name + " taxes approved. In this test build nothing is sent to the Revenue Department.", "อนุมัติภาษีเดือน" + T_(T.name) + "แล้ว\nเวอร์ชันทดสอบนี้ยังไม่ส่งข้อมูลถึงกรมสรรพากรค่ะ")); }); go2.disabled = true;
   cb.addEventListener("change", function(){ go2.disabled = !cb.checked; });
   b.appendChild(foot(btn("pill soft", "Ask a question", function(){ closeGS(); ask("How much VAT should I set aside?"); }), go2));
 }
@@ -376,7 +376,7 @@ function accessCard(u, root){
   g.appendChild(fld("Email", "", { ph: "name@company.co.th", on: function(v){ d.email = v.trim(); add.disabled = !/^\S+@\S+\.\S+$/.test(d.email); } }));
   g.appendChild(fld("Role", d.role, { options: ROLES.map(function(r){ return [r[0], r[0] + ": " + r[1]]; }), on: function(v){ d.role = v; } }));
   c.appendChild(g);
-  add = btn("pill soft act", "Invite", function(){ var e = d.email.toLowerCase(); if (e === u.email || (u.invites || []).some(function(v){ return v.email === e; })) return toast("They're already on the list."); u.invites = (u.invites || []).concat([{ email: e, role: d.role, at: Date.now() }]); save(); renderSettings(); toast("Invite saved. In the live app they get an email."); }); add.disabled = true; add.style.justifySelf = "start";
+  add = btn("pill soft act", "Invite", function(){ var e = d.email.toLowerCase(); if (e === u.email || (u.invites || []).some(function(v){ return v.email === e; })) return toast(L("They're already on the list.", "คนนี้อยู่ในรายชื่อแล้วค่ะ")); u.invites = (u.invites || []).concat([{ email: e, role: d.role, at: Date.now() }]); save(); renderSettings(); toast(L("Invite saved. In the live app they get an email.", "บันทึกคำเชิญแล้ว\nในแอปจริงจะมีอีเมลส่งไปถึงคนนี้ค่ะ")); }); add.disabled = true; add.style.justifySelf = "start";
   c.appendChild(add); root.appendChild(c);
 }
 function filesCard(u, root){

@@ -42,7 +42,7 @@ function useSample(silent){
 }
 
 /* ── what needs the owner ── */
-function sendReq(r, after){ openKyc(r.form, r.doc + ". One PDF or image, up to 10 MB.", function(meta){ r.file = meta; r.file.at = Date.now(); r.done = Date.now(); save(); refresh(); toast("Sent to your accountant"); if (after) after(); }); }
+function sendReq(r, after){ openKyc(r.form, r.doc + ". One PDF or image, up to 10 MB.", function(meta){ r.file = meta; r.file.at = Date.now(); r.done = Date.now(); save(); refresh(); toast(L("Sent to your accountant", "ส่งให้นักบัญชีแล้วค่ะ")); if (after) after(); }); }
 function openReqs(){
   var u = me(), reqs = (u.requests || []).filter(function(r){ return !r.file; });
   if (!reqs.length){ closeGS(); return; }
@@ -79,7 +79,7 @@ function tasks(u){
   u.tx.filter(function(x){ return x.a <= -10000 && x.d >= since && /Stock and supplies|Marketing|Other costs|Utilities/.test(cat(x.t, x.a)) && !(u.rcpt || {})[txid(x)]; })
     .sort(function(a, b){ return a.a - b.a; }).slice(0, 2).forEach(function(x){
       out.push({ k: "rc:" + txid(x), ic: "i-receipt", t: "Receipt missing: " + cap(x.t.toLowerCase()), m: x.t + ", " + nice(x.d), amt: -x.a, late: { txt: "Left your account on " + nice(x.d), cls: "" }, btn: "Upload", rank: 5,
-        fn: function(){ openKyc("Receipt", x.t + " · " + baht(-x.a) + ". A photo or PDF of the receipt or tax invoice.", function(meta){ u.rcpt = u.rcpt || {}; u.rcpt[txid(x)] = meta; save(); refresh(); toast("Receipt filed"); }); },
+        fn: function(){ openKyc("Receipt", x.t + " · " + baht(-x.a) + ". A photo or PDF of the receipt or tax invoice.", function(meta){ u.rcpt = u.rcpt || {}; u.rcpt[txid(x)] = meta; save(); refresh(); toast(L("Receipt filed", "เก็บใบเสร็จแล้วค่ะ")); }); },
         story: { h: "A receipt is missing", p: baht(-x.a) + " to " + x.t + " on " + nice(x.d) + ". Snap the receipt and I file it." } });
     });
   (u.banks || []).filter(function(b){ return Date.now() - b.at > 7 * 864e5; }).forEach(function(b){
@@ -207,7 +207,7 @@ function packMore(p, s){
 }
 function openSheet(){ var u = me(); packOpen = false; paintPack(u); var s = $("#b-sheet"); $("#b-agree").checked = false; $("#b-approve").disabled = true; s.hidden = false; try { $("#b-shx").focus({ preventScroll: true }); $(".shB-card", s).scrollIntoView({ block: "nearest" }); } catch (e) {} }
 function closeSheet(){ $("#b-sheet").hidden = true; }
-function approvePack(){ var u = me(), B = books(u); if (!B || !B.pack) return; u.done["rev:" + B.pack.key] = { at: Date.now() }; save(); closeSheet(); collapse($("#b-rev")); setTimeout(function(){ setCount(); }, 400); if (tab === "brief") renderBrief(); toast(B.pack.name + " is signed off"); }
+function approvePack(){ var u = me(), B = books(u); if (!B || !B.pack) return; u.done["rev:" + B.pack.key] = { at: Date.now() }; save(); closeSheet(); collapse($("#b-rev")); setTimeout(function(){ setCount(); }, 400); if (tab === "brief") renderBrief(); toast(L(B.pack.name + " is signed off", "รับรองบัญชีเดือน" + T_(B.pack.name) + "แล้วค่ะ")); }
 
 
 /* ── invoices ── */
@@ -244,7 +244,7 @@ function newInvoice(pre){
     if (!items.length || items.some(function(it){ return !it[0].trim() || !(num(it[1]) > 0) || !(num(it[2]) > 0); })) return (err.textContent = "Each line needs a description, a quantity and a price.");
     rememberEmail(u, d.to, d.email);
     var v = { id: nextInvNo(u), to: d.to.trim(), email: d.email, issued: today(), due: addDays(today(), +d.days), items: items.map(function(it){ return [it[0].trim(), num(it[1]), num(it[2])]; }), vat: d.vat, paid: "" };
-    u.invoices = u.invoices || []; u.invoices.push(v); save(); refresh(); openInvoice(v); toast("Invoice " + v.id + " created");
+    u.invoices = u.invoices || []; u.invoices.push(v); save(); refresh(); openInvoice(v); toast(L("Invoice " + v.id + " created", "สร้างใบแจ้งหนี้ " + v.id + " แล้วค่ะ"));
   })));
 }
 function openInvoice(v){
@@ -262,7 +262,7 @@ function openInvoice(v){
     : btn("pill acc", "Mark as paid", function(){ v.paid = today(); v.via = "hand"; v.proof = null; save(); refresh(); openInvoice(v); toast("Marked as paid. Add the payment slip when you can. It waits in Needs you."); });
   b.appendChild(foot(pr, sec));
   if (!v.paid){ var rm = btn("pill soft wide", v.due < today() ? "Send a reminder" : "Send it to the customer", function(){ openRemind(v, v.due >= today()); }, "i-chat"); b.appendChild(rm); }
-  var del = btn("alt danger", "Delete this invoice", function(){ if (del.getAttribute("data-arm")){ u.invoices = u.invoices.filter(function(x){ return x !== v; }); save(); refresh(); closeGS(); toast("Invoice deleted"); } else { del.setAttribute("data-arm", "1"); del.textContent = "Tap again to delete"; } });
+  var del = btn("alt danger", "Delete this invoice", function(){ if (del.getAttribute("data-arm")){ u.invoices = u.invoices.filter(function(x){ return x !== v; }); save(); refresh(); closeGS(); toast(L("Invoice deleted", "ลบใบแจ้งหนี้แล้วค่ะ")); } else { del.setAttribute("data-arm", "1"); del.textContent = "Tap again to delete"; } });
   b.appendChild(del);
 }
 function printInvoice(v){
@@ -310,7 +310,7 @@ function openRemind(v, initial){
   function done(how){ if (!initial){ v.reminded = today(); } else v.sent = today(); save(); refresh(); closeGS(); toast(how); }
   var mail = btn("pill acc", "Email it", function(){
     var t = $("textarea", ta).value; location.href = "mailto:" + encodeURIComponent(v.email || "") + "?subject=" + encodeURIComponent((initial ? "Invoice " : "Reminder: invoice ") + v.id + " from " + coName(u)) + "&body=" + encodeURIComponent(t);
-    done("Opened your email app");
+    done(L("Opened your email app", "เปิดแอปอีเมลให้แล้วค่ะ"));
   }, "i-chat");
   var copy = btn("pill soft", "Copy message", function(){
     var t = $("textarea", ta).value;
@@ -319,11 +319,11 @@ function openRemind(v, initial){
       $("#gs").setAttribute("data-dirty", "1"); copy.classList.add("copied"); copy.innerHTML = '<svg class="i"><use href="#i-check"/></svg>'; copy.appendChild(document.createTextNode("Copied"));
       clearTimeout(copy._t); copy._t = setTimeout(function(){ copy.classList.remove("copied"); copy.textContent = "Copy message"; }, 2200);
     }
-    function legacy(){ var x = $("textarea", ta); x.focus(); x.select(); try { if (document.execCommand("copy")) return ok(); } catch (e) {} toast("Select the text and copy it"); }
+    function legacy(){ var x = $("textarea", ta); x.focus(); x.select(); try { if (document.execCommand("copy")) return ok(); } catch (e) {} toast(L("Select the text and copy it", "เลือกข้อความแล้วกดคัดลอกนะคะ")); }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, legacy); else legacy();
   });
   b.appendChild(foot(copy, mail));
-  if (navigator.share){ b.appendChild(btn("pill soft wide", "Share to LINE or another app", function(){ navigator.share({ title: "Invoice " + v.id, text: $("textarea", ta).value }).then(function(){ done("Shared"); }, function(){}); })); }
+  if (navigator.share){ b.appendChild(btn("pill soft wide", "Share to LINE or another app", function(){ navigator.share({ title: "Invoice " + v.id, text: $("textarea", ta).value }).then(function(){ done(L("Shared", "แชร์แล้วค่ะ")); }, function(){}); })); }
   b.appendChild(el("p", "tnote", "In the full app I send this for you. Here it goes out from your own email or chat app."));
 }
 
@@ -344,7 +344,7 @@ function newBill(pre){
     if (!d.due) return (err.textContent = "Add the due date.");
     if (d.pp && !(d.pp.length === 10 || d.pp.length === 13)) return (err.textContent = "Check the PromptPay ID.");
     var v = { id: "b" + Date.now().toString(36), to: d.to.trim(), amount: num(d.amount), due: d.due, pp: d.pp, note: d.note.trim(), paid: "" };
-    u.bills = u.bills || []; u.bills.push(v); save(); refresh(); openBill(v); toast("Bill saved");
+    u.bills = u.bills || []; u.bills.push(v); save(); refresh(); openBill(v); toast(L("Bill saved", "บันทึกบิลแล้วค่ะ"));
   })));
 }
 function openBill(v){
@@ -361,13 +361,13 @@ function openBill(v){
   if (!v.paid){
     b.appendChild(fld("PromptPay ID", v.pp, { mode: "numeric", max: 13, ph: "Phone or tax ID", on: function(x, inp){ inp.value = x.replace(/\D/g, ""); if (inp.value.length === 10 || inp.value.length === 13){ v.pp = inp.value; save(); paintQr(); return ""; } if (!inp.value){ v.pp = ""; save(); paintQr(); } return inp.value ? "A 10-digit phone number or a 13-digit ID" : ""; } }));
     paintQr(); b.appendChild(qr);
-    b.appendChild(foot(btn("pill soft", "Close", closeGS), btn("pill acc", "Mark as paid", function(){ v.paid = today(); v.via = "hand"; v.proof = null; save(); refresh(); closeGS(); toast(v.to + " marked as paid. Add the transfer slip when you can. It waits in Needs you."); })));
+    b.appendChild(foot(btn("pill soft", "Close", closeGS), btn("pill acc", "Mark as paid", function(){ v.paid = today(); v.via = "hand"; v.proof = null; save(); refresh(); closeGS(); toast(L(v.to + " marked as paid. Add the transfer slip when you can. It waits in Needs you.", "จ่าย " + T_(v.to) + " แล้ว\nเพิ่มสลิปโอนเงินได้เมื่อสะดวก รายการนี้รออยู่ในหัวข้อรอคุณอยู่ค่ะ")); })));
   } else {
     b.appendChild(el("p", "st-p okt", "Paid on " + niceY(v.paid) + (v.via === "statement" ? ". I found it in your bank statement." : ".")));
     if (v.via === "hand"){ if (v.proof) b.appendChild(el("p", "st-p", "Transfer slip filed: " + v.proof.name + ".")); else b.appendChild(btn("pill soft wide", "Upload the transfer slip", function(){ proofUp(v, "out"); }, "i-up")); }
     b.appendChild(foot(btn("pill soft", "Mark as unpaid", function(){ v.paid = ""; v.via = ""; v.proof = null; save(); refresh(); openBill(v); })));
   }
-  var del = btn("alt danger", "Delete this bill", function(){ if (del.getAttribute("data-arm")){ u.bills = u.bills.filter(function(x){ return x !== v; }); save(); refresh(); closeGS(); toast("Bill deleted"); } else { del.setAttribute("data-arm", "1"); del.textContent = "Tap again to delete"; } });
+  var del = btn("alt danger", "Delete this bill", function(){ if (del.getAttribute("data-arm")){ u.bills = u.bills.filter(function(x){ return x !== v; }); save(); refresh(); closeGS(); toast(L("Bill deleted", "ลบบิลแล้วค่ะ")); } else { del.setAttribute("data-arm", "1"); del.textContent = "Tap again to delete"; } });
   b.appendChild(del);
 }
 

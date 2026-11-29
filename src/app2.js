@@ -184,7 +184,7 @@ function renderUpload(){
   body.appendChild(el("p", "tnote", "Your bank's app or website can export statements as CSV or Excel. The file is read here, in your browser, and is not sent anywhere."));
 }
 function openUpload(b){
-  if (gated(me())){ toast("Register the company first. Statements open after that."); go("register"); return; }
+  if (gated(me())){ toast(L("Register the company first. Statements open after that.", "จดทะเบียนบริษัทก่อนนะคะ\nแล้วจึงอัปโหลดสเตทเมนต์ได้")); go("register"); return; }
   up = { file: null, bank: b ? b.bank : "", acct: b ? b.acct : "", err: "" }; renderUpload();
   var s = $("#up-sheet"); s.hidden = false; try { $("#up-x").focus({ preventScroll: true }); $(".shB-card", s).scrollIntoView({ block: "nearest" }); } catch (e) {}
 }
@@ -264,7 +264,7 @@ function verifyBlock(u, again){
   if (u.setup.verify){ var g = el("div", "ob-got"); g.innerHTML = CHECK; g.appendChild(el("span", "", "Received: " + u.setup.verify.name + " (" + size(u.setup.verify.size) + ")")); w.appendChild(g); }
   else w.appendChild(el("p", "st-p", "One photo or PDF of your company certificate, up to 10 MB."));
   var v = el("button", "pill soft act"); v.type = "button"; v.innerHTML = '<svg class="i"><use href="#i-lock"/></svg>' + (u.setup.verify ? "Replace the file" : "Verify now");
-  v.addEventListener("click", function(){ openKyc("Company certificate", "One PDF or image, up to 10 MB. Make sure the company name and tax ID are readable.", function(meta){ u.setup.verify = meta; save(); again(); toast("Company certificate received"); }); });
+  v.addEventListener("click", function(){ openKyc("Company certificate", "One PDF or image, up to 10 MB. Make sure the company name and tax ID are readable.", function(meta){ u.setup.verify = meta; save(); again(); toast(L("Company certificate received", "ได้รับหนังสือรับรองบริษัทแล้วค่ะ")); }); });
   w.appendChild(v); return w;
 }
 function renderSetup(){

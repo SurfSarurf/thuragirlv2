@@ -244,6 +244,7 @@ var RULES = [
   [/^Profit and loss, (.+) \(accrual basis\)$/, function(m){ return "กำไรขาดทุน " + T(m[1]) + " (เกณฑ์คงค้าง)"; }],
   [/^It is all on one page: revenue (฿[\d,]+), costs (฿[\d,]+), profit (-?฿[\d,-]+)\.$/, "ทุกอย่างอยู่ในหน้าเดียว: รายได้ $1 ค่าใช้จ่าย $2 กำไร $3"],
   [/^([A-Z][A-Za-z ,&]+?) (-?฿[\d,.-]+)$/, function(m){ var t = T(m[1]); return t === m[1] ? m[0] : t + " " + m[2]; }],
+  [/^(\d[\d,]*) transactions read, (\d[\d,]*) payments? matched\.?$/, "อ่านไป $1 รายการ จับคู่การชำระเงินได้ $2 รายการ"],
   [/^Sample statement loaded\. (\d[\d,]*) transactions read\.$/, "โหลดรายการเดินบัญชีตัวอย่างแล้ว อ่านไป $1 รายการ"],
   [/^(\d+) smaller things? can wait$/, "อีก $1 เรื่องเล็ก ๆ รอได้"], [/^Show all (\d+)$/, "แสดงทั้งหมด $1"],
   [/^Add the payment slip from (.+)$/, "เพิ่มสลิปรับเงินจาก $1"], [/^Add the transfer slip for (.+)$/, "เพิ่มสลิปโอนเงินให้ $1"],
