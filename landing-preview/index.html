@@ -384,6 +384,117 @@
     .hero-mascot{width:64px;left:2px;bottom:180px}
     }
   @media (max-width:360px){ .hero-art .phone{max-width:220px} }
+
+  /* ===== v4 ===== */
+  :root{--alarm:#D9363E;--paper2:#F1EEE6}
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="day"]){--alarm:#FF6B70;--paper2:#191D1C}}
+  :root[data-theme="night"]{--alarm:#FF6B70;--paper2:#191D1C}
+  .sp{display:block;width:56px;height:56px;flex:none;overflow:visible}
+
+  /* hero: neat paper stack behind the phone */
+  .stack{position:absolute;z-index:-1;left:50%;top:7%;width:min(78%,330px);aspect-ratio:330/440;transform:translateX(-50%)}
+  .stack i{position:absolute;inset:0;border:var(--st) solid var(--ln);border-radius:30px;box-shadow:var(--drop)}
+  .stack i:nth-child(1){background:var(--lilac);transform:rotate(-9deg) translate(-14%,4%)}
+  .stack i:nth-child(2){background:var(--sun);transform:rotate(7deg) translate(14%,2%)}
+  .hero-art{padding-top:8px}
+  .hero-art .phone{margin-bottom:0}
+  .hero-mascot{left:max(0px,calc(50% - 236px));bottom:34%;width:clamp(72px,6.4vw,92px)}
+
+  /* pain points: today, sketched on paper */
+  .pain-sec{background:var(--paper2)}
+  .pain-sec .eyebrow{color:var(--alarm)}
+  .pain{margin:0;background:var(--surface)!important;border:2px dashed color-mix(in srgb,var(--ln) 45%,transparent);box-shadow:none;border-radius:22px;padding:22px 22px 26px}
+  .pain:nth-child(1){transform:rotate(-1.2deg)} .pain:nth-child(2){transform:rotate(.8deg)} .pain:nth-child(3){transform:rotate(-.6deg)}
+  .js .pain.rv.in:nth-child(1){transform:rotate(-1.2deg)} .js .pain.rv.in:nth-child(2){transform:rotate(.8deg)} .js .pain.rv.in:nth-child(3){transform:rotate(-.6deg)}
+  .pn{display:block;width:100%;max-width:220px;height:auto;margin:0 auto 14px;aspect-ratio:200/140}
+  .pain figcaption{font-size:18px;line-height:1.5;color:var(--ink);font-weight:500}
+  html[lang="th"] .pain figcaption{font-size:17.5px}
+
+  /* features */
+  .hand{align-items:start}
+  .field .lead{margin-top:16px}
+  .flist{display:grid;gap:10px;margin-top:32px}
+  .fi{all:unset;box-sizing:border-box;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;padding:14px 18px 14px 14px;border-radius:20px;border:2px solid var(--field-line);background:var(--field-card);cursor:pointer;color:var(--field-ink);transition:background .15s ease,border-color .15s ease}
+  .fi:hover{border-color:color-mix(in srgb,var(--teal) 50%,transparent)}
+  .fi:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+  .fi b{display:block;font:700 19px/1.25 var(--disp);letter-spacing:-.01em}
+  html[lang="th"] .fi b{font-weight:500;font-size:18.5px;letter-spacing:0}
+  .fi small{display:block;font-size:15.5px;line-height:1.5;color:var(--field-mute);margin-top:4px}
+  .fi.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent)}
+  .fi .sp,.cpa .sp{--ln:#0A0A0A;--paper:#FFFFFF;--mint:#C9F1EA;--sun:#FFE7A3;--lilac:#E6E2FF;--teal:#0FBFB6;--teal-ink:#04201D;--deep:#067A73;background:#fff;border-radius:16px;padding:5px;border:2px solid #000;box-shadow:0 3px 0 #000}
+  .cpa{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;padding:16px 18px 16px 14px;border-radius:20px;background:#FFE7A3;color:#1F1A05;border:2px solid #000;box-shadow:0 4px 0 #000}
+  .cpa p{font-size:15.5px;line-height:1.5}
+  .cpa b{font-family:var(--disp)}
+  .hand-art{flex-direction:column;align-items:center;gap:16px;position:sticky;top:96px}
+  .car{max-width:290px}
+  .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:36px;outline:none}
+  .track::-webkit-scrollbar{display:none}
+  .track img{flex:0 0 100%;scroll-snap-align:center;border-radius:0}
+  .dots{display:flex;gap:8px}
+  .dots i{width:9px;height:9px;border-radius:9px;background:var(--field-line);transition:width .2s ease,background .2s ease}
+  .dots i.on{width:26px;background:var(--teal)}
+
+  /* brief + finance rows */
+  .brief-sec{padding-bottom:clamp(40px,6vw,64px)}
+  .row-art.fin{background:var(--lilac)!important;gap:14px;align-items:flex-start}
+  .row-art.fin .phone{max-width:210px;flex:1 1 0;min-width:0}
+  .row-art.fin .phone.back{max-width:172px!important;margin-top:40px}
+  .row h3{font-size:clamp(28px,3.2vw,38px)}
+
+  /* chat */
+  .chat-sec{background:var(--mint)}
+  .chat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(32px,6vw,80px);align-items:center}
+  .chat-sec .eyebrow{color:var(--deep)}
+  .bubbles{display:grid;gap:10px;margin-top:32px;max-width:480px}
+  .bubbles p{margin:0;max-width:86%;padding:11px 16px;border-radius:20px;border:var(--st) solid var(--ln);box-shadow:0 3px 0 var(--ln);font-weight:500;font-size:16px;line-height:1.4}
+  .bubbles .me{justify-self:end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+  .bubbles .her{justify-self:start;display:flex;gap:10px;align-items:center;background:var(--paper);color:var(--ink);border-bottom-left-radius:6px}
+  .bubbles .her .tg{width:34px}
+  .chat-art{display:flex;justify-content:center}
+  .chat-art .phone{max-width:290px}
+
+  /* company */
+  .co{display:block;padding:clamp(24px,4vw,40px)}
+  .co h3{margin-bottom:22px}
+  .co2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
+  .co2>div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start;padding:20px;border-radius:20px;background:var(--mist)}
+  .co2>div:nth-child(2){background:var(--sun)}
+  .co2 h4{margin:0;font:700 20px/1.25 var(--disp);letter-spacing:-.01em}
+  html[lang="th"] .co2 h4{font-weight:500;letter-spacing:0}
+  .co2 p{margin-top:6px;color:var(--ink2);font-size:16px}
+
+  /* trust */
+  .tcard .sp{width:64px;height:64px;margin-bottom:16px}
+
+  @media (max-width:900px){
+    .chat{grid-template-columns:minmax(0,1fr)}
+    .hand-art{position:static}
+    .hand{display:flex;flex-direction:column;gap:0}
+    .hand>div:first-child{display:contents}
+    .hand>div:first-child>.rv:first-child{order:1}
+    .hand-art{order:2;margin-top:32px;align-self:stretch;width:100%}
+    .flist{order:3}
+    .cpa{order:4}
+    .hand .ctas{order:5}
+    .co2{grid-template-columns:minmax(0,1fr)}
+    .hero-mascot{left:max(0px,calc(50% - 222px));bottom:30%;width:76px}
+  }
+  @media (max-width:640px){
+    .stack{width:62%;left:calc(50% + 29px)}
+    .stack i:nth-child(1){transform:rotate(-8deg) translate(-12%,3%)}
+    .stack i:nth-child(2){transform:rotate(6deg) translate(12%,2%)}
+    .hero-art .phone{max-width:min(228px,calc(100% - 116px));margin-left:58px}
+    .hero-mascot{left:max(0px,calc(50% - 150px));bottom:30%;width:54px}
+    .fi{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:12px 14px 12px 12px}
+    .fi .sp,.cpa .sp{width:48px;height:48px}
+    .cpa{grid-template-columns:48px minmax(0,1fr);gap:12px}
+    .row-art.fin .phone.back{display:none}
+    .row-art.fin .phone{max-width:250px}
+    .co2>div{grid-template-columns:48px minmax(0,1fr);padding:16px}
+    .co2 .sp{width:48px;height:48px}
+    .pain:nth-child(n){transform:none!important}
+    .pn{max-width:180px}
+  }
 </style>
 </head>
 <body>
@@ -419,6 +530,20 @@
   <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="16.5" cy="8" r="2.5"/><path d="M16 13.6c2.3.1 4 1.5 4.5 4"/></symbol>
   <symbol id="i-trace" viewBox="0 0 24 24"><path d="M4.5 6.5h9m-9 5.5h6m-6 5.5h9"/><circle cx="17.5" cy="12" r="2.5"/><path d="M15.7 13.8 13.5 16"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5v-3a3.5 3.5 0 0 1 7 0v3"/></symbol>
+  <symbol id="sp-bank" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M9 25 32 11l23 14z" style="fill:var(--mint)"/><rect x="13" y="25" width="38" height="21" style="fill:var(--paper)"/><path d="M21 30v12m11-12v12m11-12v12" fill="none"/><rect x="9" y="46" width="46" height="7" rx="2" style="fill:var(--sun)"/><circle cx="49" cy="46" r="9" style="fill:var(--teal)"/><path d="m45 46 3 3 5-6" fill="none" style="stroke:var(--teal-ink)"/></g></symbol>
+  <symbol id="sp-book" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="13" y="9" width="36" height="46" rx="4" style="fill:var(--lilac)"/><path d="M21 9v46" fill="none"/><rect x="26" y="18" width="17" height="9" rx="2" style="fill:var(--paper)"/><path d="M38 55v-9l4 3 4-3v9" style="fill:var(--sun)"/><circle cx="49" cy="20" r="8" style="fill:var(--teal)"/><path d="m45.5 20 2.5 2.5 4.5-5" fill="none" style="stroke:var(--teal-ink)"/></g></symbol>
+  <symbol id="sp-team" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="23" cy="21" r="7" style="fill:var(--paper)"/><path d="M10 47c1-8 6-13 13-13s12 5 13 13z" style="fill:var(--mint)"/><circle cx="41" cy="23" r="6" style="fill:var(--paper)"/><path d="M31 47c1-7 5-11 10-11s9 4 10 11z" style="fill:var(--sun)"/><rect x="38" y="38" width="20" height="17" rx="3" style="fill:var(--paper)"/><path d="M38 44h20M43 35v5m10-5v5" fill="none"/><circle cx="48" cy="50" r="1.6" style="fill:var(--ln)" stroke="none"/></g></symbol>
+  <symbol id="sp-tax" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M14 8h26l10 10v38H14z" style="fill:var(--paper)"/><path d="M40 8v10h10" style="fill:var(--mint)"/><path d="M20 26h18M20 33h22M20 40h12" fill="none"/><circle cx="44" cy="46" r="10" style="fill:var(--sun)"/><path d="M40 50l8-8" fill="none"/><circle cx="40.5" cy="42.5" r="1.8" style="fill:var(--ln)" stroke="none"/><circle cx="47.5" cy="49.5" r="1.8" style="fill:var(--ln)" stroke="none"/></g></symbol>
+  <symbol id="sp-seal" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 38 16 57l8-4 4 7 5-17M42 38l6 19-8-4-4 7-5-17" style="fill:var(--teal)"/><circle cx="32" cy="27" r="19" style="fill:var(--sun)"/><circle cx="32" cy="27" r="12" style="fill:var(--paper)"/><path d="m26 27 4 4 8-8" fill="none"/></g></symbol>
+  <symbol id="sp-tap" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="6" width="32" height="52" rx="7" style="fill:var(--paper)"/><path d="M27 12h10" fill="none"/><circle cx="32" cy="32" r="11" style="fill:var(--teal)"/><path d="m27 32 3.5 3.5 7-7" fill="none" style="stroke:var(--teal-ink)"/><rect x="22" y="47" width="20" height="5" rx="2.5" style="fill:var(--mint)"/></g></symbol>
+  <symbol id="sp-trace" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="8" width="34" height="44" rx="4" style="fill:var(--lilac)"/><path d="M17 18h20M17 25h14M17 32h18M17 39h10" fill="none"/><circle cx="41" cy="40" r="11" style="fill:var(--paper)"/><path d="m49 48 7 7" fill="none" stroke-width="4"/><path d="M36 40h10M41 35v10" fill="none" style="stroke:var(--deep)"/></g></symbol>
+  <symbol id="sp-shield" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M32 6 52 13v15c0 14-9 24-20 29C21 52 12 42 12 28V13z" style="fill:var(--mint)"/><rect x="23" y="29" width="18" height="14" rx="3" style="fill:var(--sun)"/><path d="M26 29v-4a6 6 0 0 1 12 0v4" fill="none"/><circle cx="32" cy="36" r="1.8" style="fill:var(--ln)" stroke="none"/></g></symbol>
+  <symbol id="sp-id" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="14" width="44" height="32" rx="5" style="fill:var(--sun)"/><circle cx="19" cy="28" r="6" style="fill:var(--paper)"/><path d="M12 39c1-4 4-6 7-6s6 2 7 6M31 25h12M31 31h9M31 37h12" fill="none"/><circle cx="49" cy="45" r="10" style="fill:var(--teal)"/><path d="m44.5 45 3 3 6-6" fill="none" style="stroke:var(--teal-ink)"/></g></symbol>
+  <symbol id="sp-new" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M12 54V22l14-8v40M26 54V10l22 10v34" style="fill:var(--paper)"/><path d="M8 54h48" fill="none"/><path d="M32 22h3m5 2h3M32 30h3m5 2h3M32 38h3m5 2h3M17 27h4m-4 8h4m-4 8h4" fill="none"/><circle cx="49" cy="15" r="9" style="fill:var(--sun)"/><path d="M49 11v8m-4-4h8" fill="none"/></g></symbol>
+  <symbol id="sp-plug" viewBox="0 0 64 64"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="20" width="22" height="24" rx="5" style="fill:var(--mint)"/><rect x="36" y="20" width="22" height="24" rx="5" style="fill:var(--sun)"/><path d="M28 28h8M28 36h8" fill="none"/></g></symbol>
+  <symbol id="pn-late" viewBox="0 0 200 140"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M38 118 34 44l66-6 6 74z" style="fill:var(--paper)" transform="rotate(-8 70 80)"/><path d="M50 116 50 40h66v76z" style="fill:var(--paper)" transform="rotate(5 83 78)"/><path d="M62 58h34M62 68h40M62 78h28M62 88h36" fill="none" style="stroke:var(--mute)" transform="rotate(5 83 78)"/><circle cx="146" cy="48" r="28" style="fill:var(--paper)"/><path d="M146 48V30" fill="none"/><path d="M146 48l-6-11" fill="none" stroke-width="3.5"/><circle cx="146" cy="48" r="2.5" style="fill:var(--ln)"/><path d="M146 22v3m26 23h-3m-23 26v-3m-26-23h3" fill="none"/><rect x="118" y="92" width="54" height="34" rx="6" style="fill:var(--paper)"/><path d="M128 104h14m-14 10h30" fill="none" style="stroke:var(--mute)"/><rect x="150" y="98" width="14" height="10" rx="2" style="fill:var(--alarm)"/></g></symbol>
+  <symbol id="pn-fine" viewBox="0 0 200 140"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="30" y="20" width="110" height="104" rx="10" style="fill:var(--paper)"/><path d="M30 44h110M56 12v16m58-16v16" fill="none"/><g style="fill:var(--line)" stroke="none"><rect x="42" y="54" width="14" height="12" rx="3"/><rect x="62" y="54" width="14" height="12" rx="3"/><rect x="82" y="54" width="14" height="12" rx="3"/><rect x="102" y="54" width="14" height="12" rx="3"/><rect x="122" y="54" width="10" height="12" rx="3"/><rect x="42" y="74" width="14" height="12" rx="3"/><rect x="62" y="74" width="14" height="12" rx="3"/><rect x="102" y="74" width="14" height="12" rx="3"/><rect x="122" y="74" width="10" height="12" rx="3"/><rect x="42" y="94" width="14" height="12" rx="3"/><rect x="62" y="94" width="14" height="12" rx="3"/><rect x="82" y="94" width="14" height="12" rx="3"/></g><circle cx="89" cy="80" r="13" fill="none" style="stroke:var(--alarm)" stroke-width="3"/><path d="M146 66h34l-6 52h-22z" style="fill:var(--paper)" transform="rotate(10 163 92)"/><text x="163" y="98" text-anchor="middle" font-size="22" font-weight="700" style="fill:var(--alarm);font-family:var(--disp)" stroke="none" transform="rotate(10 163 92)">฿</text></g></symbol>
+  <symbol id="pn-wait" viewBox="0 0 200 140"><g stroke="var(--ln)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="54" y="8" width="84" height="126" rx="14" style="fill:var(--paper)"/><path d="M84 18h24" fill="none"/><rect x="78" y="32" width="50" height="16" rx="8" style="fill:var(--line)" stroke="none"/><rect x="88" y="54" width="40" height="16" rx="8" style="fill:var(--line)" stroke="none"/><rect x="72" y="76" width="56" height="16" rx="8" style="fill:var(--line)" stroke="none"/><path d="M110 100h18" fill="none" style="stroke:var(--mute)" stroke-width="2"/><circle cx="156" cy="44" r="22" style="fill:var(--paper)"/><path d="M156 44V32m0 12 8 6" fill="none"/><path d="M28 70c0-9 8-16 18-16s18 7 18 16-8 16-18 16c-3 0-6-1-8-2l-9 4 3-8c-3-3-4-6-4-10z" style="fill:var(--paper)"/><path d="M38 70h2m6 0h2m6 0h2" fill="none" stroke-width="3.5"/></g></symbol>
 </svg>
 <a class="skip" href="#main"><span class="en">Skip to content</span><span class="th">ข้ามไปยังเนื้อหา</span></a>
 
@@ -448,7 +573,7 @@
         </div>
       </div>
       <div class="hero-art">
-        <span class="arch" aria-hidden="true"></span>
+        <span class="stack" aria-hidden="true"><i></i><i></i></span>
         <svg class="tg hero-mascot" viewBox="7 4 50 52" role="img" aria-label="ThuraGirl"><use href="#tg"/></svg>
         <div class="phone"><img src="img/home-phone-day.webp" data-shot="home-phone" width="780" height="1688" alt="ThuraGirl home screen with cash on hand and this month's figures" fetchpriority="high"></div>
               </div>
@@ -456,15 +581,16 @@
   </section>
 
   <!-- 2 problem -->
-  <section>
+  <section class="pain-sec">
     <div class="wrap">
       <div class="head rv">
+        <span class="eyebrow"><span class="en">Sound familiar?</span><span class="th">คุ้น ๆ ไหม?</span></span>
         <h2><span class="en">You started a business, <span class="nw">not a paperwork job.</span></span><span class="th"><span class="nw">ทำธุรกิจทั้งที</span> <span class="nw">ไม่ได้อยากจมกองเอกสาร</span></span></h2>
       </div>
       <div class="pains">
-        <div class="pain rv"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-stack"/></svg></div><p><span class="en">Bank statements, receipts and sales spread across five apps.</span><span class="th"><span class="nw">สเตทเมนต์</span> ใบเสร็จ ยอดขาย กระจายอยู่หลายแอป</span></p></div>
-        <div class="pain rv"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg></div><p><span class="en">Tax forms every month, and fines when one is late.</span><span class="th">ภาษีต้องยื่นทุกเดือน <span class="nw">ช้านิดเดียวก็โดนปรับ</span></span></p></div>
-        <div class="pain rv"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-person"/></svg></div><p><span class="en">An extra admin to hire, or an accounting firm that replies in days.</span><span class="th">จ้างแอดมินเพิ่มก็เปลือง <span class="nw">พึ่งสำนักงานบัญชีก็ตอบช้า</span></span></p></div>
+        <figure class="pain rv"><svg class="pn" viewBox="0 0 200 140" aria-hidden="true"><use href="#pn-late"/></svg><figcaption><span class="en">It's 11 pm and you're still matching bank statements, receipts and sales from five different apps.</span><span class="th">ห้าทุ่มแล้ว ยังนั่งไล่<span class="nw">สเตทเมนต์</span> ใบเสร็จ และยอดขายจากห้าแอปอยู่เลย</span></figcaption></figure>
+        <figure class="pain rv"><svg class="pn" viewBox="0 0 200 140" aria-hidden="true"><use href="#pn-fine"/></svg><figcaption><span class="en">Another tax form is due this month, and the last late one cost you a fine.</span><span class="th">เดือนนี้ต้องยื่นภาษีอีกแล้ว รอบก่อนช้าไปนิดเดียว <span class="nw">โดนค่าปรับเต็ม ๆ</span></span></figcaption></figure>
+        <figure class="pain rv"><svg class="pn" viewBox="0 0 200 140" aria-hidden="true"><use href="#pn-wait"/></svg><figcaption><span class="en">You've messaged your accounting firm three times this week. Still no reply.</span><span class="th">ทักสำนักงานบัญชีไปสามรอบในสัปดาห์นี้ <span class="nw">ยังเงียบเหมือนเดิม</span></span></figcaption></figure>
       </div>
     </div>
   </section>
@@ -475,47 +601,76 @@
       <div>
         <div class="rv">
           <h2><span class="en">Hand it all to ThuraGirl.</span><span class="th">ยกให้<span class="nw">ธุระเกิร์ล</span>จัดการ</span></h2>
+          <p class="lead"><span class="en">Your whole back office, done in a few taps. Nothing is filed until you say yes.</span><span class="th">งานหลังบ้านทั้งหมด จบในไม่กี่แตะ ทุกอย่างจะยื่นก็ต่อเมื่อ<span class="nw">คุณกดยืนยันแล้วเท่านั้น</span></span></p>
         </div>
-        <div class="pillars">
-          <div class="pillar rv"><span class="n">1</span><div><h3><span class="en">Books closed</span><span class="th">ปิดบัญชีให้</span></h3><p><span class="en">Connect your bank, or upload a statement if your bank isn't connected yet. She matches every line with your sales and accounting software, as it happens.</span><span class="th">เชื่อมบัญชีธนาคาร หรือ<span class="nw">อัปโหลด</span><span class="nw">สเตทเมนต์</span>ถ้าธนาคารยังเชื่อมไม่ได้ ทุกรายการ<span class="nw">กระทบยอด</span>กับยอดขายและโปรแกรมบัญชีให้<span class="nw">อัตโนมัติ</span></span></p></div></div>
-          <div class="pillar rv"><span class="n">2</span><div><h3><span class="en">Tax and payroll done</span><span class="th">ภาษีและ<span class="nw">เงินเดือน</span>ครบ</span></h3><p><span class="en">VAT, withholding tax, social security and payroll every month. Our CPA partners close your books every month and at year end.</span><span class="th">VAT <span class="nw">ภาษีหัก ณ ที่จ่าย</span> <span class="nw">ประกันสังคม</span> <span class="nw">เงินเดือน</span> เตรียมให้ครบทุกเดือน ปิดงบรายเดือนและสิ้นปีโดย<span class="nw">ผู้สอบบัญชี</span> CPA <span class="nw">พาร์ทเนอร์</span>ของเรา</span></p></div></div>
-          <div class="pillar rv"><span class="n">3</span><div><h3><span class="en">Approved in a tap</span><span class="th">กดอนุมัติทีเดียวจบ</span></h3><p><span class="en">Nothing is filed until you say yes.</span><span class="th">ทุกอย่างจะยื่นก็ต่อเมื่อคุณกดยืนยันแล้วเท่านั้น</span></p></div></div>
+        <div class="flist rv" role="tablist" aria-label="Features">
+          <button type="button" class="fi on" role="tab" aria-selected="true" data-i="0"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-bank"/></svg><span><b><span class="en">Every bank line reconciled</span><span class="th">กระทบยอดครบทุกรายการ</span></b><small><span class="en">Connect your bank or upload a statement. She matches every line to your sales, bills and accounting software.</span><span class="th">เชื่อมบัญชีธนาคารหรือ<span class="nw">อัปโหลด</span><span class="nw">สเตทเมนต์</span> ทุกรายการ<span class="nw">กระทบยอด</span>กับยอดขาย บิล และโปรแกรมบัญชีให้ครบ</span></small></span></button>
+          <button type="button" class="fi" role="tab" aria-selected="false" data-i="1"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-book"/></svg><span><b><span class="en">Books closed, monthly and yearly</span><span class="th">ปิดบัญชีรายเดือนและสิ้นปี</span></b><small><span class="en">Your month lands on one page to check and approve. Year-end closing and your audit are included.</span><span class="th">สรุปทั้งเดือนไว้ในหน้าเดียวให้ตรวจแล้วกดอนุมัติ <span class="nw">ปิดงบสิ้นปี</span>และ<span class="nw">ค่าสอบบัญชี</span>รวมอยู่แล้ว</span></small></span></button>
+          <button type="button" class="fi" role="tab" aria-selected="false" data-i="2"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-team"/></svg><span><b><span class="en">HR and payroll</span><span class="th">งาน HR และ<span class="nw">เงินเดือน</span></span></b><small><span class="en">Leave, time and overtime flow into payroll, and she prepares the bank payment file for you to approve.</span><span class="th">วันลา เวลาเข้า-ออกงาน และโอที คำนวณเข้า<span class="nw">เงินเดือน</span>ให้ พร้อมไฟล์โอนเงินเดือนเข้าธนาคาร <span class="nw">รอคุณกดอนุมัติ</span></span></small></span></button>
+          <button type="button" class="fi" role="tab" aria-selected="false" data-i="3"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-tax"/></svg><span><b><span class="en">Taxes filed on time</span><span class="th">ภาษียื่นตรงเวลา</span></b><small><span class="en">VAT, withholding tax and social security, prepared and filed every month.</span><span class="th">VAT <span class="nw">ภาษีหัก ณ ที่จ่าย</span> และ<span class="nw">ประกันสังคม</span> เตรียมและยื่นให้ครบทุกเดือน</span></small></span></button>
         </div>
+        <div class="cpa rv"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-seal"/></svg><p><b><span class="en">Checked by licensed CPAs.</span><span class="th">ตรวจโดย<span class="nw">ผู้สอบบัญชี</span>รับอนุญาต</span></b> <span class="en">Our CPA partners check that every filing is correct and that you claim every tax benefit you're entitled to.</span><span class="th"><span class="nw">ผู้สอบบัญชี</span> CPA <span class="nw">พาร์ทเนอร์</span>ของเราตรวจทุกการยื่นให้ถูกต้อง และให้ธุรกิจคุณได้<span class="nw">สิทธิประโยชน์ทางภาษี</span>ครบทุกข้อที่มีสิทธิ์</span></p></div>
         <div class="ctas rv"><a class="btn btn-ink" href="#early" data-early><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
       </div>
-      <div class="hand-art rv"><div class="phone tall"><img src="img/pl-phone-day.webp" data-shot="pl-phone" width="780" height="2078" loading="lazy" alt="Profit and loss statement for the month"></div></div>
+      <div class="hand-art rv">
+        <div class="phone car"><div class="track" id="track" tabindex="0" aria-label="App screens">
+          <img src="img/rec-phone-day.webp" data-shot="rec-phone" width="780" height="1688" alt="What ThuraGirl took care of: bank lines sorted, tax forms approved, books up to date">
+          <img src="img/close-phone-day.webp" data-shot="close-phone" width="780" height="1688" alt="Monthly review pack: October on one page, ready to approve">
+          <img src="img/hr-phone-day.webp" data-shot="hr-phone" width="780" height="1688" alt="Team and payroll: November payroll ready to check and approve">
+          <img src="img/tax-phone-day.webp" data-shot="tax-phone" width="780" height="1688" alt="Taxes: every filing with its amount, due date and status">
+        </div></div>
+        <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+      </div>
     </div>
   </section>
 
-  <!-- 4 five minutes -->
+  <!-- 4 morning brief -->
+  <section class="brief-sec">
+    <div class="wrap">
+      <div class="row">
+        <div class="row-art rv"><div class="phone tall"><img src="img/brief-phone-day.webp" data-shot="brief-phone" width="780" height="2154" loading="lazy" alt="The Morning Brief"></div></div>
+        <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg><span class="en">Morning Brief</span><span class="th">สรุปยามเช้า</span></span><h3><span class="en">Try Morning Brief mode. <span class="nw">Your whole back office</span> in five minutes a day.</span><span class="th">ลองโหมด<span class="nw">สรุปยามเช้า</span> <span class="nw">งานหลังบ้านทั้งหมด</span> <span class="nw">จบในวันละ 5 นาที</span></span></h3><p><span class="en">Sit back while she walks you through what matters: what needs you today, what's coming up, and what she has already taken care of.</span><span class="th">นั่งสบาย ๆ ฟังสรุปเรื่องสำคัญของวันนี้ ทั้งเรื่องที่รอคุณ เรื่องที่ใกล้ถึงกำหนด และเรื่องที่<span class="nw">ธุระเกิร์ล</span>จัดการให้แล้ว</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 chat -->
+  <section class="chat-sec">
+    <div class="wrap chat">
+      <div>
+        <div class="rv">
+          <span class="eyebrow"><span class="en">Just tell her</span><span class="th">แค่พิมพ์บอก</span></span>
+          <h2><span class="en">Whatever you need, <span class="nw">just ask.</span></span><span class="th"><span class="nw">ต้องการอะไร</span> <span class="nw">บอกธุระเกิร์ลได้เลย</span></span></h2>
+          <p class="lead"><span class="en">Create an invoice, pay a bill, check who owes you or ask how the month is going. ThuraGirl is there whenever you need her, in Thai or English.</span><span class="th">ออกใบแจ้งหนี้ จ่ายบิล เช็กว่าใครค้างจ่าย หรือถามว่าเดือนนี้เป็นยังไงบ้าง <span class="nw">ธุระเกิร์ล</span>พร้อมช่วยทุกเมื่อ <span class="nw">ทั้งภาษาไทยและอังกฤษ</span></span></p>
+        </div>
+        <div class="bubbles rv" aria-hidden="true">
+          <p class="me"><span class="en">Invoice Sukhumvit Catering ฿45,000</span><span class="th">ออกใบแจ้งหนี้ให้สุขุมวิท เคเทอริ่ง 45,000 บาท</span></p>
+          <p class="her"><svg class="tg" viewBox="7 4 50 52"><use href="#tg"/></svg><span><span class="en">Done. VAT, the due date and a PromptPay QR are on it.</span><span class="th">เรียบร้อยค่ะ ใส่ VAT วันครบกำหนด และ QR พร้อมเพย์ให้แล้วนะคะ</span></span></p>
+          <p class="me"><span class="en">Pay the electricity bill</span><span class="th">จ่ายค่าไฟ</span></p>
+          <p class="me"><span class="en">Who still owes me money?</span><span class="th">ใครยังค้างจ่ายบ้าง</span></p>
+          <p class="me"><span class="en">How did we do this month?</span><span class="th">เดือนนี้กำไรเท่าไหร่</span></p>
+        </div>
+      </div>
+      <div class="chat-art rv"><div class="phone"><img src="img/invoice-phone-day.webp" data-shot="invoice-phone" width="780" height="1372" loading="lazy" alt="Creating an invoice by chat"></div></div>
+    </div>
+  </section>
+
+  <!-- 6 finance -->
   <section>
     <div class="wrap">
-      <div class="head c rv">
-        <h2><span class="en">Your whole back office, <span class="nw">in five minutes a day.</span></span><span class="th"><span class="nw">งานหลังบ้านทั้งหมด</span> <span class="nw">จบในวันละ 5 นาที</span></span></h2>
-      </div>
-      <div class="rows">
-        <div class="row">
-          <div class="row-art rv"><div class="phone tall"><img src="img/brief-phone-day.webp" data-shot="brief-phone" width="780" height="2154" loading="lazy" alt="The Morning Brief"></div></div>
-          <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-sunrise"/></svg><span class="en">Morning Brief</span><span class="th">สรุปยามเช้า</span></span><h3><span class="en">Sit back while she walks you through what matters.</span><span class="th">นั่งสบาย ๆ <span class="nw">ฟังสรุปเรื่องสำคัญ</span><span class="nw">ของวันนี้</span></span></h3></div>
-        </div>
-        <div class="row">
-          <div class="row-art rv"><div class="phone"><img src="img/invoice-phone-day.webp" data-shot="invoice-phone" width="780" height="1372" loading="lazy" alt="Creating an invoice by chat"></div></div>
-          <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span class="en">Just tell her</span><span class="th">แค่พิมพ์บอก</span></span><h3><span class="en">“Invoice Sukhumvit Catering.” “Pay the electricity bill.”</span><span class="th">“ออก<span class="nw">ใบแจ้งหนี้</span>ให้<span class="nw">สุขุมวิท เคเทอริ่ง</span>” <span class="nw">“จ่ายค่าไฟ”</span></span></h3><p><span class="en">She adds the VAT, the due date and the PromptPay QR.</span><span class="th">VAT วันครบกำหนด และ QR พร้อมเพย์มาครบ</span></p></div>
-        </div>
-        <div class="row">
-          <div class="row-art rv"><div class="phone"><img src="img/finance-phone-day.webp" data-shot="finance-phone" width="780" height="1688" loading="lazy" alt="Finance screen with profit, cash and money in and out"></div></div>
-          <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span class="en">Money in plain words</span><span class="th">ดูเงินแบบ<span class="nw">เข้าใจง่าย</span></span></span><h3><span class="en">Profit, cash, who owes you and who you owe, on one screen.</span><span class="th">กำไร เงินสด <span class="nw">ใครค้างเงินคุณ</span> <span class="nw">คุณค้างใคร</span> <span class="nw">ดูจบในหน้าเดียว</span></span></h3></div>
-        </div>
+      <div class="row">
+        <div class="row-art fin rv"><div class="phone"><img src="img/finance-phone-day.webp" data-shot="finance-phone" width="780" height="1688" loading="lazy" alt="Finance screen with profit and cash in and out"></div><div class="phone tall back"><img src="img/pl-phone-day.webp" data-shot="pl-phone" width="780" height="2078" loading="lazy" alt="Profit and loss statement for the month"></div></div>
+        <div class="rv"><span class="tag"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span class="en">Finance without the jargon</span><span class="th">การเงินแบบ<span class="nw">ไม่มีศัพท์ยาก</span></span></span><h3><span class="en">Profit, cash, who owes you and who you owe, on one screen.</span><span class="th">กำไร เงินสด <span class="nw">ใครค้างเงินคุณ</span> <span class="nw">คุณค้างใคร</span> <span class="nw">ดูจบในหน้าเดียว</span></span></h3><p><span class="en">Plain words and clear charts, and every number shows where it came from.</span><span class="th">ภาษาที่อ่านแล้วเข้าใจ กราฟที่ดูง่าย และทุกตัวเลข<span class="nw">ย้อนดูที่มาได้</span></span></p></div>
       </div>
     </div>
   </section>
 
-  <!-- 5 tools + 6 company -->
+  <!-- 7 tools + company -->
   <section class="mist">
     <div class="wrap">
       <div class="tools">
         <div class="rv">
-          <h2><span class="en">Keep the tools you already use.</span><span class="th"><span class="nw">ใช้โปรแกรมเดิม</span><span class="nw">ต่อได้เลย</span></span></h2>
+          <h2><span class="en">Connect the tools you already use.</span><span class="th"><span class="nw">เชื่อมกับโปรแกรม</span><span class="nw">ที่ใช้อยู่แล้ว</span></span></h2>
           <p class="lead"><span class="en">ThuraGirl isn't another accounting program or POS. She works on top of the tools you run your business on.</span><span class="th"><span class="nw">ธุระเกิร์ล</span>ไม่ได้มาแทนโปรแกรมบัญชีหรือ POS ของคุณ แต่<span class="nw">ทำงาน</span>ต่อจาก<span class="nw">ระบบที่ใช้อยู่แล้ว</span></span></p>
         </div>
         <div class="rv">
@@ -526,27 +681,27 @@
         </div>
       </div>
       <div class="co rv">
-        <div class="ico"><svg class="i" aria-hidden="true"><use href="#i-building"/></svg></div>
-        <div>
-          <h3><span class="en">No company yet?</span><span class="th">ยังไม่มีบริษัท?</span></h3>
-          <p><span class="en">Register through ThuraGirl as easily as signing up for social media. Upload your documents and she sorts the rest with DBD. Already have one? Enter your tax ID and she pulls your records.</span><span class="th">จดบริษัทผ่าน<span class="nw">ธุระเกิร์ล</span> ง่ายเหมือน<span class="nw">สมัครโซเชียล</span> แค่<span class="nw">อัปโหลด</span>เอกสาร ไม่ต้องวิ่งเรื่องที่<span class="nw">กรมพัฒน์ฯ</span>เอง ถ้ามีบริษัทอยู่แล้ว ใส่<span class="nw">เลขผู้เสียภาษี</span> ระบบดึงข้อมูลบริษัทมาให้เอง</span></p>
+        <h3><span class="en">Up and running in minutes.</span><span class="th">เริ่มใช้ได้<span class="nw">ในไม่กี่นาที</span></span></h3>
+        <div class="co2">
+          <div><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-id"/></svg><div><h4><span class="en">Already have a company?</span><span class="th">มีบริษัทอยู่แล้ว?</span></h4><p><span class="en">Enter your tax ID. She pulls your records from DBD, you confirm, and you're set up.</span><span class="th">ใส่<span class="nw">เลขผู้เสียภาษี</span> ระบบดึงข้อมูลบริษัทจาก<span class="nw">กรมพัฒน์ฯ</span> มาให้ คุณแค่ตรวจแล้วยืนยัน <span class="nw">ก็เริ่มใช้ได้เลย</span></span></p></div></div>
+          <div><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-new"/></svg><div><h4><span class="en">No company yet?</span><span class="th">ยังไม่มีบริษัท?</span></h4><p><span class="en">Register it inside ThuraGirl, as easily as signing up for a social account. Upload your documents and she handles DBD for you.</span><span class="th">จดบริษัทใน<span class="nw">ธุระเกิร์ล</span>ได้เลย ง่ายเหมือน<span class="nw">สมัครโซเชียล</span> แค่<span class="nw">อัปโหลด</span>เอกสาร เรื่องที่<span class="nw">กรมพัฒน์ฯ</span> <span class="nw">ธุระเกิร์ลจัดการให้</span></span></p></div></div>
         </div>
         <a class="btn btn-ink" href="#early" data-early><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span></a>
       </div>
     </div>
   </section>
 
-  <!-- 7 trust -->
+  <!-- 8 trust -->
   <section>
     <div class="wrap">
       <div class="head rv">
         <h2><span class="en">Built to be trusted <span class="nw">with your books.</span></span><span class="th"><span class="nw">ฝากเรื่องบัญชีไว้ได้</span> <span class="nw">อุ่นใจ</span></span></h2>
       </div>
       <div class="trust">
-        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-tap"/></svg></span><p><span class="en">Nothing is filed without your yes.</span><span class="th">ไม่ยื่นอะไรเลย ถ้าคุณยังไม่กดยืนยัน</span></p></div>
-        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg></span><p><span class="en">Licensed CPA partners close your books every month and at year end.</span><span class="th"><span class="nw">ผู้สอบบัญชี</span>รับอนุญาตปิดบัญชีให้<span class="nw">ทุกเดือนและสิ้นปี</span></span></p></div>
-        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-trace"/></svg></span><p><span class="en">Every number shows where it came from.</span><span class="th">ทุกตัวเลขย้อนดูที่มาได้</span></p></div>
-        <div class="tcard rv"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg></span><p><span class="en">Your data stays yours, protected under Thailand's PDPA.</span><span class="th">ข้อมูลเป็นของคุณ <span class="nw">ปลอดภัยตามกฎหมาย PDPA</span></span></p></div>
+        <div class="tcard rv"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-tap"/></svg><p><span class="en">Nothing is filed without your yes.</span><span class="th">ไม่ยื่นอะไรเลย ถ้าคุณยังไม่กดยืนยัน</span></p></div>
+        <div class="tcard rv"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-seal"/></svg><p><span class="en">Licensed CPA partners close your books every month and at year end.</span><span class="th"><span class="nw">ผู้สอบบัญชี</span>รับอนุญาตปิดบัญชีให้<span class="nw">ทุกเดือนและสิ้นปี</span></span></p></div>
+        <div class="tcard rv"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-trace"/></svg><p><span class="en">Every number shows where it came from.</span><span class="th">ทุกตัวเลขย้อนดูที่มาได้</span></p></div>
+        <div class="tcard rv"><svg class="sp" viewBox="0 0 64 64" aria-hidden="true"><use href="#sp-shield"/></svg><p><span class="en">Your data stays yours, protected under Thailand's PDPA.</span><span class="th">ข้อมูลเป็นของคุณ <span class="nw">ปลอดภัยตามกฎหมาย PDPA</span></span></p></div>
       </div>
     </div>
   </section>
@@ -644,6 +799,14 @@
     var n = isNight() ? "night" : "day", l = th() ? "-th" : "";
     $$("img[data-shot]").forEach(function(im){ var s = "img/" + im.getAttribute("data-shot") + l + "-" + n + ".webp"; if (im.getAttribute("src") !== s) im.setAttribute("src", s); });
   }
+
+  /* features carousel */
+  (function(){ var tr = $("#track"); if (!tr) return; var tabs = $$(".fi"), dots = $$(".dots i"), cur = 0, lock = 0;
+    function mark(i){ cur = i; tabs.forEach(function(b, k){ b.classList.toggle("on", k === i); b.setAttribute("aria-selected", k === i ? "true" : "false"); }); dots.forEach(function(d, k){ d.classList.toggle("on", k === i); }); }
+    tabs.forEach(function(b, k){ b.addEventListener("click", function(){ mark(k); lock = Date.now(); tr.scrollTo({ left: k * tr.clientWidth, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }); });
+    tr.addEventListener("scroll", function(){ if (Date.now() - lock < 700) return; var i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== cur) mark(i); }, { passive: true });
+    window.addEventListener("resize", function(){ tr.scrollLeft = cur * tr.clientWidth; });
+  })();
 
   /* theme */
   $("#theme").addEventListener("click", function(){ var t = isNight() ? "day" : "night"; root.setAttribute("data-theme", t); store("tg.web.theme", t); shots(); });
