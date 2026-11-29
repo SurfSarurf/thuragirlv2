@@ -69,6 +69,8 @@
   html[lang="th"] h1 .lat,html[lang="th"] h2 .lat,html[lang="th"] h3 .lat{font-weight:700;letter-spacing:-.02em}
   html[lang="th"] .en,html:not([lang="th"]) .th{display:none!important}
   .nw{white-space:nowrap}
+  @media (max-width:360px){.nw{white-space:normal}}
+  html{overflow-x:clip}
   .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;text-decoration:none}
