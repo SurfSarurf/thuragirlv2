@@ -1532,3 +1532,6 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 /* audit, 30 Nov: nothing cut off in the Home strip on the narrowest phones; comfortable tap height for small links and the period switch */
 @container stage (max-width:374px){ .tb-tx small{white-space:normal;overflow:visible;text-overflow:clip} }
 @container stage (max-width:600px){ .lnk,.mb-more{min-height:40px} .per button{min-height:36px} }
+/* list dividers sit only between rows you can see: a hidden row above never leaves a line on top of the first one */
+.mock[data-dir="b"] .ob-rows .ob-row + .ob-row,.ob-row + .ob-row{border-top:0}
+.mock[data-dir="b"] .ob-rows .ob-row:not([hidden]) ~ .ob-row:not([hidden]),.ob-row:not([hidden]) ~ .ob-row:not([hidden]){border-top:1px solid var(--m-line)}
