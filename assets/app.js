@@ -3734,7 +3734,7 @@ function syncCard(u){
     ul.appendChild(r);
   });
   c.appendChild(ul);
-  if (!u.hasData && !u.demo){ var sm = el("button", "alt gsB-try", L("Just looking? Try it with sample data", "แค่อยากลองดู? ลองใช้ข้อมูลตัวอย่าง")); sm.type = "button"; sm.addEventListener("click", function(){ var x = $("#b-home .emptyB .js-sample") || $(".js-sample"); if (x) x.click(); }); c.appendChild(sm); }
+  if (!u.hasData && !u.sample){ var sm = el("button", "alt gsB-try", L("Just looking? Try it with sample data", "แค่อยากลองดู? ลองใช้ข้อมูลตัวอย่าง")); sm.type = "button"; sm.addEventListener("click", function(){ var x = $("#b-home .emptyB .js-sample") || $(".js-sample"); if (x) x.click(); }); c.appendChild(sm); }
   return c;
 }
 function paintSync(u){
@@ -3752,7 +3752,7 @@ function paintSync(u){
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
-  if (!(u.banks || []).length && Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can start on your books.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
+  if (!(u.banks || []).length && Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can get started.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
 }
 /* ── sales by channel: one donut on Finance, custom charts from chat ── */
 var CHANNELS = [
@@ -5302,7 +5302,10 @@ function mig(u){
   if (!u.mig.items) u.mig.items = {};
   return u.mig;
 }
-function migOn(u){ return u.path === "have" && !u.demo; }
+/* per company, so a second company added to the same sign-in starts clean and keeps its own answers */
+["mig", "prof", "bkSwitch"].forEach(function(k){ if (COFIELDS.indexOf(k) < 0) COFIELDS.push(k); });
+/* the ready-made demo company has nothing to bring over; a company added from the demo sign-in does */
+function migOn(u){ return u.path === "have" && !(u.demo && u.sample); }
 function migKind(u){ var m = mig(u), c = u.setup.conn || {}; return m.filed ? "filed" : (m.books === "peak" || (!m.books && c.peak)) ? "peak" : (m.books === "flow" || (!m.books && c.flow)) ? "flow" : "firm"; }
 function migList(u){ var k = migKind(u), l = MIG_ITEMS[k === "peak" ? "flow" : k].slice(); if (k === "firm" && prof(u).stock === "yes") l.splice(5, 0, ["stock", "Stock list with quantities and cost", "รายการสต็อก พร้อมจำนวนและราคาทุน"]); return l; }
 function migGot(u){ var m = mig(u); return migList(u).filter(function(i){ return m.items[i[0]]; }).length; }
@@ -5329,7 +5332,7 @@ function migStep(u){
   else if (k === "peak"){ o.m = L("Straight from PEAK", "ดึงจาก PEAK ให้โดยตรง"); o.b = L("Start", "เริ่ม"); }
   else if (k === "flow"){ o.m = got ? L(got + " of " + L2.length + " reports added", "เพิ่มรายงานแล้ว " + got + " จาก " + L2.length) : L("4 reports from FlowAccount, about 5 minutes", "รายงาน 4 ไฟล์จาก FlowAccount ใช้เวลาราว 5 นาที"); o.b = L("Add", "เพิ่ม"); }
   else if (k === "filed"){ o.m = L(got + " of " + L2.length + " added", "เพิ่มแล้ว " + got + " จาก " + L2.length); o.b = L("Add", "เพิ่ม"); }
-  else { o.m = L("Your accountant has them. I ask for you", "นักบัญชีของคุณมีอยู่แล้ว ธุระเกิร์ลขอให้ค่ะ"); o.b = L("Ask", "ขอให้"); }
+  else { o.m = L("Give me your accountant's contact and I ask them", "ให้ช่องทางติดต่อนักบัญชี แล้วธุระเกิร์ลขอให้เอง"); o.b = L("Add contact", "ใส่ข้อมูล"); }
   return o;
 }
 function migHead(u){

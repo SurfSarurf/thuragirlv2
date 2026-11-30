@@ -35,7 +35,7 @@ function syncCard(u){
     ul.appendChild(r);
   });
   c.appendChild(ul);
-  if (!u.hasData && !u.demo){ var sm = el("button", "alt gsB-try", L("Just looking? Try it with sample data", "แค่อยากลองดู? ลองใช้ข้อมูลตัวอย่าง")); sm.type = "button"; sm.addEventListener("click", function(){ var x = $("#b-home .emptyB .js-sample") || $(".js-sample"); if (x) x.click(); }); c.appendChild(sm); }
+  if (!u.hasData && !u.sample){ var sm = el("button", "alt gsB-try", L("Just looking? Try it with sample data", "แค่อยากลองดู? ลองใช้ข้อมูลตัวอย่าง")); sm.type = "button"; sm.addEventListener("click", function(){ var x = $("#b-home .emptyB .js-sample") || $(".js-sample"); if (x) x.click(); }); c.appendChild(sm); }
   return c;
 }
 function paintSync(u){
@@ -53,5 +53,5 @@ function paintSync(u){
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
-  if (!(u.banks || []).length && Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can start on your books.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
+  if (!(u.banks || []).length && Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can get started.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
 }
