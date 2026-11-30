@@ -1,6 +1,6 @@
 """Builds the ThuraGirl v2 test site. Run:  python3 src/build.py
 Writes signup/, dashboard/, auditor/, auditorlogin/, assets/ and index.html next to src/."""
-import re, os, shutil
+import re, os, shutil, json
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 def read(n): return open(os.path.join(HERE, n), encoding="utf-8").read()
 def write(rel, txt):
@@ -64,6 +64,9 @@ HEAD = '''<!doctype html>
 <meta name="robots" content="noindex">
 <title>%s</title>
 <link rel="icon" href="%sassets/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="../assets/app.webmanifest">
+<meta name="apple-mobile-web-app-title" content="ThuraGirl">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="%s">
@@ -97,6 +100,10 @@ write("assets/app.js", "".join(read(n) for n in sorted(os.listdir(HERE)) if re.m
 os.makedirs(os.path.join(ROOT, "assets", "vendor"), exist_ok=True)
 for n in os.listdir(os.path.join(HERE, "vendor")): shutil.copy(os.path.join(HERE, "vendor", n), os.path.join(ROOT, "assets", "vendor", n))
 shutil.copy(os.path.join(HERE, "favicon.svg"), os.path.join(ROOT, "assets", "favicon.svg"))
+# home screen app: mascot icon on the teal gradient (drawn in app-icon.svg, rendered to icons/) and the web app manifest
+os.makedirs(os.path.join(ROOT, "assets", "icons"), exist_ok=True)
+for n in os.listdir(os.path.join(HERE, "icons")): shutil.copy(os.path.join(HERE, "icons", n), os.path.join(ROOT, "assets", "icons", n))
+write("assets/app.webmanifest", json.dumps({"name": "ThuraGirl", "short_name": "ThuraGirl", "start_url": "../dashboard/", "scope": "../", "display": "standalone", "background_color": "#FBFBF9", "theme_color": "#FBFBF9", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, indent=1) + "\n")
 shutil.copy(os.path.join(HERE, "sample-kbank-statement.csv"), os.path.join(ROOT, "assets", "sample-kbank-statement.csv"))
 write("signup/index.html", page("signup", "Sign up · ThuraGirl"))
 write("dashboard/index.html", page("dashboard", "Dashboard · ThuraGirl"))
@@ -108,7 +115,7 @@ aud_fonts = re.search(r'family=DM\+Sans[^"]+', read("auditor.html")).group(0)
 i = aud.index("<style>"); j = aud.index("</style>") + 8
 write("auditor/index.html", (HEAD % ("Auditor · ThuraGirl", "../", "https://fonts.googleapis.com/css2?" + aud_fonts)) + aud[i:j] + "\n</head>\n<body>\n" + aud[j:].strip() + "\n</body>\n</html>\n")
 write("auditorlogin/index.html", (HEAD % ("Auditor sign-in · ThuraGirl", "../", "https://fonts.googleapis.com/css2?" + aud_fonts)) + aud[i:j] + "\n<script>window.AUD_LOGIN = true;</script>\n</head>\n<body>\n" + aud[j:].strip() + "\n</body>\n</html>\n")
-hub = (HEAD % ("ThuraGirl v2 · test build", "", fonts)) + '''<style>
+hub = (HEAD.replace('"../assets/', '"assets/') % ("ThuraGirl v2 · test build", "", fonts)) + '''<style>
   :root{--bg:#F4F5F5;--surface:#fff;--ink:#0F1514;--mute:#667270;--line:#E2E6E5;--accent:#0FBFB6}
   @media (prefers-color-scheme:dark){:root{--bg:#0B0E0E;--surface:#151919;--ink:#F1F4F3;--mute:#98A4A1;--line:#293030;--accent:#2DD4C8}}
   *{box-sizing:border-box;margin:0}

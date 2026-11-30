@@ -2342,4 +2342,12 @@ html.night .demo-bar a{background:#0F1514;color:#fff}
 /* page titles start on the same left edge as the cards below them */
 @container stage (max-width:719px){ .pgh{padding-left:2px;padding-right:0} }
 
+/* Home screen app on iPhone: the system lays a soft blur under the status bar that reaches a little way into the page.
+   Start the page lower so the logo and the round buttons sit clear of it. With the demo strip on top, the strip takes the extra room. */
+@media (display-mode:standalone){ @supports (-webkit-touch-callout:none){
+  .mock{padding-top:18px}
+  body:has(> .demo-bar) .mock{padding-top:0}
+  .demo-bar{padding-top:32px}
+} }
+
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
