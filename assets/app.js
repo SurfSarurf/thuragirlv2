@@ -4348,7 +4348,7 @@ function chatHist(){
   if (!h){ h = el("div", "hist"); h.id = "b-hist"; var me2 = $("#b-me"); pop.insertBefore(h, me2); }
   var log = chatLog(), cur = { q: $("#b-me").hidden ? "" : $("#b-me").textContent.trim(), a: $("#b-reply").textContent.trim() };
   h.textContent = "";
-  log.forEach(function(x, i){ if (i === log.length - 1 && x.q === cur.q && x.a === cur.a) return; if (x.q) h.appendChild(el("div", "ch-q", x.q)); h.appendChild(el("div", "ch-a", x.a)); });
+  log.forEach(function(x, i){ if (i < (chat.histFloor || 0)) return; if (i === log.length - 1 && x.q === cur.q && x.a === cur.a) return; if (x.q) h.appendChild(el("div", "ch-q", x.q)); h.appendChild(el("div", "ch-a", x.a)); });
   h.hidden = !h.childNodes.length;
   if (!h.hidden) requestAnimationFrame(function(){ h.scrollTop = h.scrollHeight; });
 }
@@ -5102,7 +5102,7 @@ function askFit(){
 /* "Ask about this": ThuraGirl opens the conversation about that line, then you type. She keeps the line in mind for the follow-up,
    and answers from the same payments the breakdown showed, so the figures match. */
 function topicName(tp){ return lang() === "th" ? T_(cap(tp.name)) : cap(tp.name); }
-function topicEnd(){ if (!chat.topic) return; chat.topic = null; var i = $("#b-in"); if (i) i.placeholder = L("Ask ThuraGirl", "ถามธุระเกิร์ล"); }
+function topicEnd(){ if (!chat.topic) return; chat.topic = null; chat.histFloor = 0; var i = $("#b-in"); if (i) i.placeholder = L("Ask ThuraGirl", "ถามธุระเกิร์ล"); }
 function topicRange(F){ var a = day(F.from), z = day(F.to), th = lang() === "th"; function m(d){ return th ? mth(MONTH[d.getMonth()]) : MONTH[d.getMonth()]; }
   return a.getMonth() === z.getMonth() && a.getFullYear() === z.getFullYear() ? a.getDate() + "–" + z.getDate() + " " + m(z) : a.getDate() + " " + m(a) + " – " + z.getDate() + " " + m(z); }
 function askAbout(tp){
@@ -5111,7 +5111,9 @@ function askAbout(tp){
   var nm = topicName(tp), top = tp.rows[0], multi = tp.rows.length > 1, share = top && tp.tot ? Math.round(top[1] / tp.tot * 100) : 0, topN = top ? (top[0] === "Other" ? L("everything else", "รายการอื่น ๆ") : top[0]) : "";
   var en = nm + ": " + baht(Math.round(tp.tot)) + (tp.inc ? " received in " : " paid in ") + tp.n + (tp.n === 1 ? " payment" : " payments") + ", " + topicRange(tp.F) + (tp.inc ? ", VAT included. " : ". ") + (!top ? "" : multi ? "The biggest part is " + topN + " at " + share + "%. " : "All of it is " + topN + ". ") + "What would you like to know?";
   var th = nm + (tp.inc ? " รับเข้า " : " จ่ายไป ") + baht(Math.round(tp.tot)) + " รวม " + tp.n + " รายการ ช่วง " + topicRange(tp.F) + (tp.inc ? " (รวม VAT) " : " ") + (!top ? "" : multi ? "ส่วนที่ใหญ่ที่สุดคือ " + topN + " คิดเป็น " + share + "% ค่ะ " : "ทั้งหมดมาจาก " + topN + " ค่ะ ") + "อยากให้ธุระเกิร์ลดูเรื่องไหนต่อดีคะ";
-  var i = $("#b-in"); i.value = ""; $("#b-send").disabled = true; i.placeholder = L("Ask about " + nm.toLowerCase(), "ถามเรื่อง" + nm);
+  var i = $("#b-in"); i.value = ""; $("#b-send").disabled = true; i.placeholder = L("Ask about this", "ถามเรื่องนี้");
+  /* a fresh conversation: earlier, unrelated replies stay out of the way */
+  try { chatKeep(); chat.histFloor = chatLog().length; } catch (e) {}
   chat.nofocus = !document.documentElement.classList.contains("hov");
   tgSays("", L(en, th), []);
 }
@@ -5128,7 +5130,7 @@ function topicReply(tp, q){
     var a = ms[1], b = ms[2], ch = a.v ? (b.v - a.v) / a.v * 100 : null;
     function mn(o){ return th ? mth(MONTH[o.m]) : MONTH[o.m]; }
     var list = ms.map(function(o, i){ return mn(o) + (i === 2 && part ? L(" so far", " (ถึงวันนี้)") : "") + " " + baht(Math.round(o.v)); }).join(th ? " · " : ", ");
-    return L(nm + " by month: " + list + "." + (ch == null ? "" : " " + mn(b) + " is " + (ch >= 0 ? "up " : "down ") + pctTxt(ch) + " on " + mn(a) + (part ? ", with " + (new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate() - z.getDate()) + " days still to come." : ".")),
+    return L(nm + " by month: " + list + "." + (ch == null ? "" : " " + mn(b) + " is " + (ch >= 0 ? "up " : "down ") + pctTxt(ch) + " on " + mn(a) + (part ? ", with " + (function(n){ return n + (n === 1 ? " day" : " days"); })(new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate() - z.getDate()) + " still to come." : ".")),
       nm + "รายเดือน: " + list + (ch == null ? " ค่ะ" : " " + mn(b) + (ch >= 0 ? "เพิ่มขึ้น " : "ลดลง ") + pctTxt(ch) + " จาก" + mn(a) + (part ? " และยังเหลืออีก " + (new Date(z.getFullYear(), z.getMonth() + 1, 0).getDate() - z.getDate()) + " วันค่ะ" : "ค่ะ")));
   }
   if (/big|larg|top|most|who|which|where|what.*(in|inside)|made of|break|ใคร|ใหญ่|มากสุด|มากที่สุด|อะไรบ้าง|จากไหน|ที่ไหน|แยก/.test(t)){
@@ -5155,6 +5157,13 @@ function topicReply(tp, q){
   };
   var px = $("#b-popx"); if (px) px.addEventListener("click", topicEnd);
   window.addEventListener("hashchange", topicEnd);
+})();
+
+/* phones with the keyboard open: the chat never grows taller than the space left above the keyboard */
+(function(){
+  var vv = window.visualViewport, root = document.documentElement;
+  function set(){ try { root.style.setProperty("--vvh", Math.round(vv ? vv.height : window.innerHeight) + "px"); } catch (e) {} }
+  set(); if (vv){ vv.addEventListener("resize", set); } window.addEventListener("resize", set); window.addEventListener("orientationchange", set);
 })();
 
 /* ── start ── */

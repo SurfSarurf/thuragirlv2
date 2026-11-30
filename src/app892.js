@@ -241,7 +241,7 @@ function chatHist(){
   if (!h){ h = el("div", "hist"); h.id = "b-hist"; var me2 = $("#b-me"); pop.insertBefore(h, me2); }
   var log = chatLog(), cur = { q: $("#b-me").hidden ? "" : $("#b-me").textContent.trim(), a: $("#b-reply").textContent.trim() };
   h.textContent = "";
-  log.forEach(function(x, i){ if (i === log.length - 1 && x.q === cur.q && x.a === cur.a) return; if (x.q) h.appendChild(el("div", "ch-q", x.q)); h.appendChild(el("div", "ch-a", x.a)); });
+  log.forEach(function(x, i){ if (i < (chat.histFloor || 0)) return; if (i === log.length - 1 && x.q === cur.q && x.a === cur.a) return; if (x.q) h.appendChild(el("div", "ch-q", x.q)); h.appendChild(el("div", "ch-a", x.a)); });
   h.hidden = !h.childNodes.length;
   if (!h.hidden) requestAnimationFrame(function(){ h.scrollTop = h.scrollHeight; });
 }

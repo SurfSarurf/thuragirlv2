@@ -1338,3 +1338,11 @@ textarea.cb-in::-webkit-scrollbar{display:none}
 .pl-acts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .pl-acts .pill{min-width:0;padding-left:8px;padding-right:8px}
 .ob-row .tx .hrtags .hrtag{white-space:normal;line-height:1.25;max-width:100%}
+/* chat on a phone with the keyboard open: the hint stays on one line, the reply fits the space above the keyboard,
+   and the page does not show through between the chat box and the keyboard */
+textarea.cb-in::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+textarea.cb-in:placeholder-shown{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.popB{max-height:calc(var(--vvh,100vh) - 150px);overflow-y:auto;overscroll-behavior:contain}
+.popB .hist{max-height:min(30vh,calc(var(--vvh,100vh) - 420px),320px);min-height:0}
+.dockB::after{content:"";position:absolute;left:50%;width:100vw;transform:translateX(-50%);top:calc(100% - 28px);height:240px;background:var(--m-bg);pointer-events:none;z-index:-1;display:none}
+html:not(.hov) .dockB:focus-within::after{display:block}
