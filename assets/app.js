@@ -4467,7 +4467,7 @@ function hrPeriod(u, ym){
   if (c === "end") return [iso(new Date(y, m, 1)), iso(new Date(y, m + 1, 0))];
   return [iso(new Date(y, m - 1, +c + 1)), iso(new Date(y, m, +c))];
 }
-function hrRun(u, ym){ var H = hrEnsure(u); H.run[ym] = H.run[ym] || { bonus: {}, ded: {}, days: {}, hours: {} }; return H.run[ym]; }
+function hrRun(u, ym){ var H = hrEnsure(u); var r = H.run[ym] = H.run[ym] || {}; ["bonus", "comm", "dil", "svc", "ded", "days", "hours"].forEach(function(k){ r[k] = r[k] || {}; }); return r; }
 function hrTaxYear(net){ var tax = 0, lo = 0; [[150000, 0], [300000, .05], [500000, .1], [750000, .15], [1000000, .2], [2000000, .25], [5000000, .3], [1e15, .35]].forEach(function(b){ if (net > lo) tax += (Math.min(net, b[0]) - lo) * b[1]; lo = b[0]; }); return tax; }
 function hrActive(p, per){ return (!p.start || p.start <= per[1]) && (!p.left || p.left >= per[0]); }
 
@@ -4507,7 +4507,7 @@ function hrSlip(u, p, ym){
   }
   if (!hrActive(p, per)) base = 0;
   var allow = +p.allow || 0; if (allow) lines.push([L("Fixed allowance", "ค่าตอบแทนประจำ"), allow]);
-  var bonus = +R.bonus[p.id] || 0; if (bonus) lines.push([L("Bonus or commission", "โบนัสหรือค่าคอมมิชชัน"), bonus]);
+  var bonus = 0; [["bonus", "Bonus", "โบนัส"], ["comm", "Commission", "ค่าคอมมิชชัน"], ["dil", "Diligence allowance", "เบี้ยขยัน"], ["svc", "Service charge", "เซอร์วิสชาร์จ"]].forEach(function(x){ var v = +R[x[0]][p.id] || 0; if (v){ lines.push([L(x[1], x[2]), v]); bonus += v; } });
   if (otH > 36 * 4) warn.push(L("More than 36 hours of overtime and holiday work a week on average", "ทำงานล่วงเวลาและวันหยุดเฉลี่ยเกิน 36 ชั่วโมงต่อสัปดาห์"));
   var regular = base + allow, irregular = ot + bonus, gross = regular + irregular;
   var insured = u.setup.sso !== "No" && p.sso !== "no" && !p.dir;
@@ -4517,7 +4517,7 @@ function hrSlip(u, p, ym){
   var taxReg = hrTaxYear(taxable(A)) / 12, taxIrr = irregular ? hrTaxYear(taxable(A + irregular)) - hrTaxYear(taxable(A)) : 0, tax = Math.round(taxReg + taxIrr);
   var ded = +R.ded[p.id] || 0;
   if (!p.bank || !p.acct) warn.push(L("No bank account, so not in the bank file", "ยังไม่มีบัญชีธนาคาร จึงไม่อยู่ในไฟล์โอนเงิน"));
-  if (!p.ly01) warn.push(L("No ล.ย.01 yet, so tax uses the standard allowances", "ยังไม่มี ล.ย.01 ภาษีจึงคิดจากค่าลดหย่อนพื้นฐาน"));
+  if (!p.ly01) warn.push(L("Tax form photo missing, so tax uses the standard allowances", "ยังไม่มีรูปแบบฟอร์มลดหย่อนภาษี ภาษีจึงคิดจากค่าลดหย่อนพื้นฐาน"));
   return { p: p, lines: lines, gross: gross, regular: regular, ot: ot, bonus: bonus, sso: sso, tax: tax, pvd: pvdEe, pvdEr: pvdEr, ded: ded, net: gross - sso - tax - pvdEe - ded, warn: warn, leave: inP, active: hrActive(p, per) };
 }
 payRun = function(u, ym){
@@ -4549,8 +4549,8 @@ teamCard = function(u, root){
     var tags = el("div", "hrtags"), tg = function(txt, cls){ tags.appendChild(el("span", "hrtag " + (cls || ""), txt)); };
     if (p.left) tg(L("Leaving " + nice(p.left), "ออก " + dates(nice(p.left))), "warn");
     if (p.foreign) tg(L("Work permit", "ใบอนุญาตทำงาน"), p.foreign.permitExp && diffDays(p.foreign.permitExp, today()) <= 60 ? "warn" : "");
-    if (p.start && diffDays(today(), p.start) <= 30 && !p.ssoNo && p.sso !== "no" && !p.dir) tg(L("Register with SSO", "ต้องขึ้นทะเบียนประกันสังคม"), "warn");
-    if (!p.ly01) tg(L("No ล.ย.01", "ยังไม่มี ล.ย.01"));
+    if (p.start && diffDays(today(), p.start) <= 30 && !p.ssoNo && p.sso !== "no" && !p.dir) tg(L("Register for social security", "ต้องขึ้นทะเบียนประกันสังคม"), "warn");
+    if (!p.ly01) tg(L("Tax form photo needed", "ต้องถ่ายรูปแบบฟอร์มลดหย่อน"));
     if (!p.acct) tg(L("No bank account", "ยังไม่มีบัญชีธนาคาร"));
     if (tags.children.length) t.appendChild(tags);
     r.appendChild(t); r.appendChild(btn("pill soft act", "Edit", function(){ editPerson(u, p); })); rows.appendChild(r);
@@ -4580,7 +4580,7 @@ function timeCard(u, root){
 }
 function paySetCard(u, root){
   var H = hrEnsure(u), S = H.set, c = card("Payroll settings"), g = el("div", "fgrid");
-  var days = [["last", L("Last working day", "วันทำงานสุดท้ายของเดือน")]]; for (var i = 1; i <= 28; i++) days.push([String(i), L("Day " + i + " of the month", "วันที่ " + i + " ของเดือน")]);
+  var days = [["last", L("Last day of the month", "วันสุดท้ายของเดือน")]]; for (var i = 1; i <= 31; i++) days.push([String(i), L("Day " + i + " of the month", "วันที่ " + i + " ของเดือน")]);
   var f1 = fld("Pay day", S.payDay, { options: days, on: function(v){ S.payDay = v; save(); hrRe(); toast(L("Pay day saved", "บันทึกวันจ่ายแล้ว")); } }); g.appendChild(f1);
   g.appendChild(fld("Cut-off for leave and overtime", S.cutoff, { options: [["end", L("End of the month", "สิ้นเดือน")], ["15", L("15th", "วันที่ 15")], ["20", L("20th", "วันที่ 20")], ["25", L("25th", "วันที่ 25")]], on: function(v){ S.cutoff = v; save(); toast("Saved"); } }));
   g.appendChild(fld("Annual leave days a year", S.annual, { mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); var n = +inp.value; if (n < 6) return L("The law asks for at least 6", "กฎหมายกำหนดอย่างน้อย 6 วัน"); S.annual = n; save(); return ""; } }));
@@ -4594,7 +4594,7 @@ function paySetCard(u, root){
     g2.appendChild(fld("Company rate", S.pvd.er, { suffix: "%", mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); var n = +inp.value; if (n < S.pvd.ee) return L("At least the staff rate", "ไม่น้อยกว่าอัตราของพนักงาน"); S.pvd.er = n; save(); return ""; } }));
     c.appendChild(g2);
   }
-  c.appendChild(el("p", "tnote", L("Pay is worked out for each pay period up to the cut-off. Leave and overtime after the cut-off go into next month's pay. The pay run is ready 5 days before pay day.", "เงินเดือนคิดตามรอบถึงวันตัดรอบ วันลาและโอทีหลังวันตัดรอบไปรวมกับเดือนถัดไป รอบเงินเดือนพร้อมก่อนวันจ่าย 5 วัน")));
+  c.appendChild(el("p", "tnote", L("Pay is worked out for each pay period up to the cut-off. Leave and overtime after the cut-off go into next month's pay. The pay run is ready 5 days before pay day. In a shorter month, day 29, 30 or 31 means the last day. If pay day falls on a weekend, staff are paid on the Friday before.", "เงินเดือนคิดตามรอบถึงวันตัดรอบ วันลาและโอทีหลังวันตัดรอบไปรวมกับเดือนถัดไป รอบเงินเดือนพร้อมก่อนวันจ่าย 5 วัน เดือนที่สั้นกว่า วันที่ 29, 30 หรือ 31 หมายถึงวันสุดท้ายของเดือน ถ้าวันจ่ายตรงกับเสาร์อาทิตย์ จะจ่ายวันศุกร์ก่อนหน้า")));
   root.appendChild(c);
 }
 
@@ -4640,8 +4640,8 @@ editPerson = function(u, p){
     g3.appendChild(fld(L("Date of birth", "วันเกิด"), d.dob, { type: "date", on: function(v){ d.dob = v; } }));
     b.appendChild(g3);
     if (S.pvd.on) b.appendChild(qrow(L("Provident fund member", "สมาชิกกองทุนสำรองเลี้ยงชีพ"), L("Staff " + S.pvd.ee + "%, company " + Math.max(S.pvd.er, S.pvd.ee) + "%", "พนักงาน " + S.pvd.ee + "% บริษัท " + Math.max(S.pvd.er, S.pvd.ee) + "%"), [L("Yes", "ใช่"), L("No", "ไม่ใช่")], d.pvd ? L("Yes", "ใช่") : L("No", "ไม่ใช่"), function(v){ d.pvd = v === L("Yes", "ใช่"); }));
-    var ly = el("div", "ob-row"), lt = el("div", "tx"); lt.appendChild(el("b", "", L("Tax allowance form ล.ย.01", "แบบ ล.ย.01 ค่าลดหย่อนภาษี")));
-    lt.appendChild(el("span", "", d.ly01 ? L("Photo added. Your CPA partner enters the allowances.", "แนบรูปแล้ว ผู้สอบบัญชีจะกรอกค่าลดหย่อนให้") : L("Signed by the staff member on paper. A photo is enough.", "ให้พนักงานเซ็นบนกระดาษ ถ่ายรูปมาก็พอ"))); ly.appendChild(lt);
+    var ly = el("div", "ob-row"), lt = el("div", "tx"); lt.appendChild(el("b", "", L("Tax allowance form", "แบบฟอร์มลดหย่อนภาษี")));
+    lt.appendChild(el("span", "", d.ly01 ? L("Photo added. Your CPA partner enters the allowances.", "แนบรูปแล้ว ผู้สอบบัญชีจะกรอกค่าลดหย่อนให้") : L("The paper form staff sign to claim tax allowances (ล.ย.01). A photo is enough.", "แบบฟอร์มกระดาษที่พนักงานเซ็นเพื่อขอลดหย่อนภาษี (ล.ย.01) ถ่ายรูปมาก็พอ"))); ly.appendChild(lt);
     ly.appendChild(btn("pill soft act", d.ly01 ? L("Replace", "เปลี่ยนรูป") : L("Add photo", "แนบรูป"), function(){ hrFile("image/*,application/pdf", function(f){ d.ly01 = f.name; redraw(); }); })); b.appendChild(ly);
     b.appendChild(qrow(L("Foreign worker", "แรงงานต่างด้าว"), L("Reminders before the work permit and visa run out", "เตือนก่อนใบอนุญาตทำงานและวีซ่าหมดอายุ"), [L("No", "ไม่ใช่"), L("Yes", "ใช่")], d.foreign ? L("Yes", "ใช่") : L("No", "ไม่ใช่"), function(v){ d.foreign = v === L("Yes", "ใช่") ? (d.foreign || { nat: "", permit: "", permitExp: "", visaExp: "" }) : null; redraw(); }));
     if (d.foreign){
@@ -4764,13 +4764,13 @@ openPayroll = function(){
   var list = el("div", "hrrun");
   R.rows.forEach(function(s){
     var r = el("button", "hrr"); r.type = "button";
-    var a = el("div", "a"), nb = el("b", "", s.p.name); a.appendChild(nb); a.appendChild(el("small", "", L("Gross " + baht(s.gross) + " · SSO " + baht(s.sso) + " · tax " + baht(s.tax) + (s.pvd ? " · fund " + baht(s.pvd) : ""), "รวม " + baht(s.gross) + " · ประกันสังคม " + baht(s.sso) + " · ภาษี " + baht(s.tax) + (s.pvd ? " · กองทุน " + baht(s.pvd) : ""))));
-    if (s.leave.length || s.bonus || s.ot) a.appendChild(el("small", "hl", s.leave.map(function(e){ return hrT(hrKind(e.kind)[1]) + " " + (e.hours ? e.hours + (th ? " ชม." : " h") : e.days + (th ? " วัน" : " d")); }).concat(s.bonus ? [L("bonus", "โบนัส")] : []).join(" · ")));
+    var a = el("div", "a"), nb = el("b", "", s.p.name); a.appendChild(nb); a.appendChild(el("small", "", L("Gross " + baht(s.gross) + " · social security " + baht(s.sso) + " · tax " + baht(s.tax) + (s.pvd ? " · fund " + baht(s.pvd) : ""), "รวม " + baht(s.gross) + " · ประกันสังคม " + baht(s.sso) + " · ภาษี " + baht(s.tax) + (s.pvd ? " · กองทุน " + baht(s.pvd) : ""))));
+    if (s.leave.length || s.bonus || s.ot) a.appendChild(el("small", "hl", s.leave.map(function(e){ return hrT(hrKind(e.kind)[1]) + " " + (e.hours ? e.hours + (th ? " ชม." : " h") : e.days + (th ? " วัน" : " d")); }).concat(s.bonus ? [L("extras", "รายได้เพิ่ม")] : []).join(" · ")));
     if (s.warn.length) a.appendChild(el("small", "wn", s.warn[0] + (s.warn.length > 1 ? L(" (+" + (s.warn.length - 1) + " more)", " (และอีก " + (s.warn.length - 1) + " เรื่อง)") : "")));
     r.appendChild(a); r.appendChild(el("span", "num", baht(s.net))); r.addEventListener("click", function(){ openSlip(s.p.id); }); list.appendChild(r);
   });
   b.appendChild(list);
-  b.appendChild(el("p", "tnote", L("Tap a person to add a bonus, an advance to deduct or days worked, and to see the payslip. Tax is the monthly PND.1 estimate; your CPA partner checks each person's allowances from their ล.ย.01.", "แตะชื่อเพื่อใส่โบนัส เงินเบิกล่วงหน้าที่จะหัก หรือวันทำงาน และดูสลิปเงินเดือน ภาษีเป็นยอดประมาณ ภ.ง.ด.1 รายเดือน ผู้สอบบัญชีจะตรวจค่าลดหย่อนของแต่ละคนจาก ล.ย.01")));
+  b.appendChild(el("p", "tnote", L("Tap a person to see the payslip or add a bonus, commission or deduction. Tax is this month's estimate; your CPA partner checks each person's allowances.", "แตะชื่อเพื่อดูสลิปเงินเดือน หรือใส่โบนัส ค่าคอมมิชชัน หรือรายการหัก ภาษีเป็นยอดประมาณของเดือนนี้ ผู้สอบบัญชีจะตรวจค่าลดหย่อนของแต่ละคนให้")));
   if (done){
     var paid = RUN.paid, bank = hrEnsure(u).set.bank;
     b.appendChild(el("p", "okt", L("Approved " + ago(done, true) + (paid ? ". Marked as paid." : "."), "อนุมัติแล้ว" + (paid ? " และทำเครื่องหมายว่าจ่ายแล้ว" : ""))));
@@ -4780,7 +4780,7 @@ openPayroll = function(){
     b.appendChild(foot(fileB, paidB)); return;
   }
   var ok = el("label", "shB-ok"), cb = el("input"); cb.type = "checkbox"; ok.appendChild(cb); ok.appendChild(el("span", "", L("Pay " + baht(R.net) + " to " + R.rows.length + " people on " + nice(pd) + ".", "จ่าย " + baht(R.net) + " ให้ " + R.rows.length + " คน วันที่ " + dates(nice(pd))))); b.appendChild(ok);
-  var go2 = btn("pill acc", L("Approve payroll", "อนุมัติเงินเดือน"), function(){ u.done[k] = Date.now(); save(); refresh(); openPayroll(); toast(L(m + " payroll approved. Download the bank file next.", "อนุมัติเงินเดือน" + hrT(m) + "แล้ว ขั้นต่อไปดาวน์โหลดไฟล์โอนเงิน")); }); go2.disabled = true;
+  var go2 = btn("pill acc", L("Approve payroll", "อนุมัติเงินเดือน"), function(){ u.done[k] = Date.now(); hrSnap(u, ym); save(); refresh(); openPayroll(); toast(L(m + " payroll approved. Download the bank file next.", "อนุมัติเงินเดือน" + hrT(m) + "แล้ว ขั้นต่อไปดาวน์โหลดไฟล์โอนเงิน")); }); go2.disabled = true;
   cb.addEventListener("change", function(){ go2.disabled = !cb.checked; });
   b.appendChild(foot(btn("pill soft", L("Log leave or time", "บันทึกวันลาหรือเวลา"), function(){ openLog(); }), go2));
 };
@@ -4798,14 +4798,14 @@ function openSlip(pid){
   var tb = el("div", "hrslip"), line = function(a, v, cls){ var r = el("div", "sl " + (cls || "")); r.appendChild(el("span", "", a)); r.appendChild(el("span", "num", (v < 0 ? "−" : "") + baht(Math.abs(v)))); tb.appendChild(r); };
   s.lines.forEach(function(x){ line(x[0], x[1]); });
   line(L("Gross pay", "รวมค่าจ้าง"), s.gross, "t");
-  if (s.sso) line(L("Social security 5%", "ประกันสังคม 5%"), -s.sso); line(L("Salary tax (PND.1)", "ภาษีหัก ณ ที่จ่าย (ภ.ง.ด.1)"), -s.tax);
+  if (s.sso) line(L("Social security 5%", "ประกันสังคม 5%"), -s.sso); line(L("Salary tax", "ภาษีเงินเดือน"), -s.tax);
   if (s.pvd) line(L("Provident fund", "กองทุนสำรองเลี้ยงชีพ"), -s.pvd); if (s.ded) line(L("Advance or other deduction", "เงินเบิกล่วงหน้าหรือรายการหักอื่น"), -s.ded);
   line(L("Net pay", "รับสุทธิ"), s.net, "t big");
   b.appendChild(tb);
   if (s.warn.length){ var w = el("ul", "hrwarn"); s.warn.forEach(function(x){ w.appendChild(el("li", "", x)); }); b.appendChild(w); }
   if (!locked){
     var g = el("div", "fgrid"), upd = function(){ save(); openSlip(pid); };
-    g.appendChild(fld(L("Bonus or commission", "โบนัสหรือค่าคอมมิชชัน"), RUN.bonus[pid] || "", { prefix: "฿", mode: "decimal", ph: "0", on: function(v, inp){ inp.value = v.replace(/[^\d.]/g, ""); RUN.bonus[pid] = num(inp.value) || 0; } }));
+    [["bonus", "Bonus", "โบนัส"], ["comm", "Commission", "ค่าคอมมิชชัน"], ["dil", "Diligence allowance", "เบี้ยขยัน"], ["svc", "Service charge", "เซอร์วิสชาร์จ"]].forEach(function(x){ g.appendChild(fld(L(x[1], x[2]), RUN[x[0]][pid] || "", { prefix: "฿", mode: "decimal", ph: "0", on: function(v, inp){ inp.value = v.replace(/[^\d.]/g, ""); RUN[x[0]][pid] = num(inp.value) || 0; } })); });
     g.appendChild(fld(L("Advance to deduct", "เงินเบิกล่วงหน้าที่จะหัก"), RUN.ded[pid] || "", { prefix: "฿", mode: "decimal", ph: "0", on: function(v, inp){ inp.value = v.replace(/[^\d.]/g, ""); RUN.ded[pid] = num(inp.value) || 0; } }));
     if (p.type === "daily") g.appendChild(fld(L("Days worked", "วันทำงาน"), RUN.days[pid] != null ? RUN.days[pid] : "", { mode: "decimal", ph: "26", on: function(v, inp){ inp.value = v.replace(/[^\d.]/g, ""); if (inp.value === "") delete RUN.days[pid]; else RUN.days[pid] = num(inp.value); } }));
     if (p.type === "hourly") g.appendChild(fld(L("Hours worked", "ชั่วโมงทำงาน"), RUN.hours[pid] != null ? RUN.hours[pid] : "", { mode: "decimal", ph: String(p.hours || 120), on: function(v, inp){ inp.value = v.replace(/[^\d.]/g, ""); if (inp.value === "") delete RUN.hours[pid]; else RUN.hours[pid] = num(inp.value); } }));
@@ -4880,17 +4880,17 @@ moreTasks = function(u, B, out){
   if (diffDays(pd, t) <= 5 && !u.done[k]){
     var R = payRun(u, ym);
     out.push({ k: k, ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd <= t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: hrOpenRun,
-      story: { h: "Payroll is ready for your yes", p: baht(R.net) + " to " + R.rows.length + " people on " + nice(pd) + ", after SSO and tax." } });
+      story: { h: "Payroll is ready for your yes", p: baht(R.net) + " to " + R.rows.length + " people on " + nice(pd) + ", after social security and tax." } });
   } else if (u.done[k] && !hrRun(u, ym).paid){
     out.push({ k: "paid:" + ym, ic: "i-pay", t: "Pay your staff", m: "Bank file ready for " + H.set.bank, amt: payRun(u, ym).net, late: { txt: pd < t ? lateTxt(pd) : "Pay day " + nice(pd), cls: pd < t ? "bad" : "warn" }, btn: "Pay", rank: 2, fn: hrOpenRun,
       story: { h: "Payroll is approved", p: "Download the bank file and upload it in business banking." } });
   }
   u.team.forEach(function(p){
     if (p.sso !== "no" && !p.dir && !p.ssoNo && p.start && !p.left){ var due = addDays(p.start, 30);
-      out.push({ k: "sso-in:" + p.id, ic: "i-users", t: "Register " + p.name + " with Social Security", m: "Form SPS 1-03, within 30 days of starting", late: { txt: lateTxt(due), cls: due < t ? "bad" : diffDays(due, t) <= 7 ? "warn" : "" }, btn: "Add number", rank: due < t ? 2 : 4, fn: function(){ go("team"); editPerson(u, p); },
-        story: { h: p.name + " needs registering with Social Security", p: "Within 30 days of starting, by " + nice(due) + ". Add the SSO number when it's done." } }); }
+      out.push({ k: "sso-in:" + p.id, ic: "i-users", t: "Register " + p.name + " with Social Security", m: "Within 30 days of starting", late: { txt: lateTxt(due), cls: due < t ? "bad" : diffDays(due, t) <= 7 ? "warn" : "" }, btn: "Add number", rank: due < t ? 2 : 4, fn: function(){ go("team"); editPerson(u, p); },
+        story: { h: p.name + " needs registering with Social Security", p: "Within 30 days of starting, by " + nice(due) + ". Add their social security number when it's done." } }); }
     if (p.left && !u.done["sso-out:" + p.id]){ var ld = day(p.left), due2 = iso(new Date(ld.getFullYear(), ld.getMonth() + 1, 15));
-      out.push({ k: "sso-out:" + p.id, ic: "i-users", t: "Report " + p.name + " leaving to Social Security", m: "Form SPS 6-09, last payslip and 50 Tawi", late: { txt: lateTxt(due2), cls: due2 < t ? "bad" : "" }, btn: "Done", rank: 4, fn: function(){ u.done["sso-out:" + p.id] = Date.now(); save(); refresh(); toast("Marked as reported"); },
+      out.push({ k: "sso-out:" + p.id, ic: "i-users", t: "Report " + p.name + " leaving to Social Security", m: "Your CPA partner prepares the forms", late: { txt: lateTxt(due2), cls: due2 < t ? "bad" : "" }, btn: "Done", rank: 4, fn: function(){ u.done["sso-out:" + p.id] = Date.now(); save(); refresh(); toast("Marked as reported"); },
         story: { h: p.name + " is leaving", p: "Report it to Social Security by " + nice(due2) + ". Your CPA partner works out any severance." } }); }
     if (p.foreign && !p.left) [["permitExp", "work permit"], ["visaExp", "visa"]].forEach(function(f){ var ex = p.foreign[f[0]]; if (!ex) return; var left = diffDays(ex, t);
       if (left <= 60 && !u.done["wp:" + p.id + f[0] + ex]) out.push({ k: "wp:" + p.id + f[0] + ex, ic: "i-alert", t: p.name + "'s " + f[1] + " ends " + nice(ex), m: "Renew before it ends", late: { txt: left < 0 ? "Ended" : "In " + left + " days", cls: left <= 7 ? "bad" : left <= 30 ? "warn" : "" }, btn: "Update", rank: left <= 7 ? 2 : 5, fn: function(){ go("team"); editPerson(u, p); },
@@ -4898,7 +4898,7 @@ moreTasks = function(u, B, out){
     if (p.start && !p.left){ var pe = addDays(p.start, 119), dl = diffDays(pe, t); if (dl >= 0 && dl <= 14) out.push({ k: "prob:" + p.id, ic: "i-users", t: p.name + "'s probation ends " + nice(pe), m: "From 120 days of work, severance rights begin", late: { txt: "In " + dl + " days", cls: "" }, btn: "Got it", rank: 6, fn: function(){ u.done["prob:" + p.id] = Date.now(); save(); refresh(); } }); }
   });
   var noLy = u.team.filter(function(p){ return !p.ly01 && !p.left; });
-  if (noLy.length) out.push({ k: "ly01:" + noLy.length, ic: "i-doc", t: noLy.length + (noLy.length === 1 ? " person has" : " people have") + " no ล.ย.01 form", m: noLy.map(function(p){ return p.name; }).join(", "), late: { txt: "Tax uses the standard allowances", cls: "" }, btn: "Add", rank: 6, fn: function(){ go("team"); editPerson(u, noLy[0]); } });
+  if (noLy.length) out.push({ k: "ly01:" + noLy.length, ic: "i-doc", t: noLy.length + (noLy.length === 1 ? " person needs" : " people need") + " a tax form photo", m: noLy.map(function(p){ return p.name; }).join(", "), late: { txt: "Tax uses the standard allowances", cls: "" }, btn: "Add", rank: 6, fn: function(){ go("team"); editPerson(u, noLy[0]); } });
   if (H.set.pvd.on && u.done[k] && hrRun(u, ym).paid && !u.done["pvd:" + ym]){ var R2 = payRun(u, ym);
     if (R2.pvd) out.push({ k: "pvd:" + ym, ic: "i-pay", t: "Send the provident fund money", m: "Staff and company contributions", amt: R2.pvd + R2.pvdEr, late: { txt: "Within 3 working days of pay day", cls: "warn" }, btn: "Done", rank: 3, fn: function(){ u.done["pvd:" + ym] = Date.now(); save(); refresh(); toast("Marked as sent"); } }); }
 };
@@ -4914,7 +4914,7 @@ moreTasks = function(u, B, out){
     "Payroll": "เงินเดือน", "Kitchen helper": "ผู้ช่วยครัว", "Dishwasher": "พนักงานล้างจาน", "Payslip": "สลิปเงินเดือน", "Team": "ทีม", "Staff": "พนักงาน",
     "Pay your staff": "จ่ายเงินเดือนพนักงาน", "Payroll is approved": "อนุมัติเงินเดือนแล้ว", "Download the bank file and upload it in business banking.": "ดาวน์โหลดไฟล์โอนเงินแล้วอัปโหลดในบริการธนาคารธุรกิจ",
     "Pay": "จ่าย", "Done": "เสร็จแล้ว", "Update": "อัปเดต", "Add": "เพิ่ม", "Got it": "รับทราบ", "Add number": "ใส่เลข",
-    "Form SPS 1-03, within 30 days of starting": "แบบ สปส.1-03 ภายใน 30 วันนับจากวันเริ่มงาน", "Form SPS 6-09, last payslip and 50 Tawi": "แบบ สปส.6-09 สลิปเดือนสุดท้าย และ 50 ทวิ",
+    "Within 30 days of starting": "ภายใน 30 วันนับจากวันเริ่มงาน", "Your CPA partner prepares the forms": "ผู้สอบบัญชีเตรียมแบบฟอร์มให้",
     "Renew before it ends": "ต่ออายุก่อนหมด", "Ended": "หมดอายุแล้ว", "From 120 days of work, severance rights begin": "ทำงานครบ 120 วัน เริ่มมีสิทธิ์ได้ค่าชดเชย",
     "Tax uses the standard allowances": "ภาษีคิดจากค่าลดหย่อนพื้นฐาน", "Send the provident fund money": "ส่งเงินเข้ากองทุนสำรองเลี้ยงชีพ", "Staff and company contributions": "เงินสะสมของพนักงานและเงินสมทบของบริษัท",
     "Within 3 working days of pay day": "ภายใน 3 วันทำงานหลังวันจ่ายเงินเดือน", "Marked as reported": "ทำเครื่องหมายว่าแจ้งแล้ว", "Marked as sent": "ทำเครื่องหมายว่าส่งแล้ว"
@@ -4926,12 +4926,245 @@ moreTasks = function(u, B, out){
     [/^(.+)'s (work permit|visa) ends soon$/, function(m){ return (m[2] === "visa" ? "วีซ่าของ " : "ใบอนุญาตทำงานของ ") + m[1] + " ใกล้หมดอายุ"; }],
     [/^It ends on (.+)\. Renew it and update the date\.$/, function(m){ return "หมดอายุวันที่ " + dates(m[1]) + " ต่ออายุแล้วอัปเดตวันที่ในระบบ"; }],
     [/^(.+)'s probation ends (.+)$/, function(m){ return "ทดลองงานของ " + m[1] + " ครบ " + dates(m[2]); }],
-    [/^(\d+) (?:person has|people have) no ล\.ย\.01 form$/, "$1 คนยังไม่มีแบบ ล.ย.01"], [/^In (\d+) days$/, "อีก $1 วัน"],
+    [/^(\d+) (?:person needs|people need) a tax form photo$/, "$1 คนยังต้องถ่ายรูปแบบฟอร์มลดหย่อน"], [/^In (\d+) days$/, "อีก $1 วัน"],
     [/^Bank file ready for (.+)$/, "ไฟล์โอนเงินสำหรับ $1 พร้อมแล้ว"], [/^Pay day (.+)$/, function(m){ return "วันจ่าย " + dates(m[1]); }],
     [/^(.+) needs registering with Social Security$/, "ต้องขึ้นทะเบียนประกันสังคมให้ $1"],
-    [/^Within 30 days of starting, by (.+)\. Add the SSO number when it's done\.$/, function(m){ return "ภายใน 30 วันนับจากวันเริ่มงาน ก่อน " + dates(m[1]) + " ขึ้นทะเบียนแล้วใส่เลขประกันสังคมในระบบ"; }],
+    [/^Within 30 days of starting, by (.+)\. Add their social security number when it's done\.$/, function(m){ return "ภายใน 30 วันนับจากวันเริ่มงาน ก่อน " + dates(m[1]) + " ขึ้นทะเบียนแล้วใส่เลขประกันสังคมในระบบ"; }],
     [/^(.+) is leaving$/, "$1 กำลังจะลาออก"], [/^Report it to Social Security by (.+)\. Your CPA partner works out any severance\.$/, function(m){ return "แจ้งประกันสังคมภายใน " + dates(m[1]) + " ผู้สอบบัญชีจะคำนวณค่าชดเชยให้ถ้ามี"; }]
   );
+})();
+
+/* ── HR round 2 (Bo's review, approved by Chet 30 Nov 2026). The owner sees plain words only:
+   payroll history, one monthly sheet, taxes as "amount, pay by, filed, paid". Form names, file formats,
+   taxable and social-security flags stay with ThuraGirl and the CPA partner (backend). ── */
+function hrLib(){ if (!xlsxP) xlsxP = window.XLSX ? Promise.resolve() : loadScript("../assets/vendor/xlsx.core.min.js"); return xlsxP; }
+function hrSheetOut(name, rows, widths){
+  hrLib().then(function(){
+    var ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = (widths || rows[0].map(function(h, i){ return i ? 16 : 26; })).map(function(w){ return { wch: w }; });
+    var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Sheet1"); XLSX.writeFile(wb, name);
+  }).catch(function(){ hrDownload(name.replace(/\.xlsx$/, ".csv"), rows.map(function(r){ return r.map(function(c){ return /[",\n]/.test(String(c)) ? '"' + String(c).replace(/"/g, '""') + '"' : c; }).join(","); }).join("\n")); });
+}
+function hrSheetIn(file, fn){
+  file.arrayBuffer().then(function(buf){ return hrLib().then(function(){
+    var wb = XLSX.read(buf, { type: "array", cellDates: true }), ws = wb.Sheets[wb.SheetNames[0]];
+    fn(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" }).map(function(r){ return r.map(function(c){ return c instanceof Date ? iso(c) : String(c).trim(); }); }));
+  }); }).catch(function(){ toast(L("That file could not be read. Use the sheet you downloaded here.", "อ่านไฟล์นี้ไม่ได้ ใช้ไฟล์ที่ดาวน์โหลดจากหน้านี้นะคะ")); });
+}
+function hrMonTx(ym){ var m = MONTH[+ym.slice(5, 7) - 1], y = +ym.slice(0, 4); return L(m + " " + y, hrT(m) + " " + (y + 543)); }
+function hrFind(u, name){ var n = String(name).trim().toLowerCase(); return u.team.filter(function(p){ return p.name.trim().toLowerCase() === n; })[0]; }
+
+/* ── payroll history: every approved month is kept as it was approved ── */
+function hrSnap(u, ym){
+  var R = payRun(u, ym), run = hrRun(u, ym);
+  run.snap = { at: Date.now(), rows: R.rows.map(function(s){ return { id: s.p.id, name: s.p.name, role: s.p.role || "", gross: s.gross, sso: s.sso, tax: s.tax, pvd: s.pvd, pvdEr: s.pvdEr, ded: s.ded, net: s.net }; }) };
+  return run.snap;
+}
+function hrHistSeed(u){
+  var H = hrEnsure(u); if (!u.sample || H.hist || !u.team.length) return; H.hist = 1;
+  var t = day(today());
+  [3, 2, 1].forEach(function(off){
+    var d = new Date(t.getFullYear(), t.getMonth() - off, 1), ym = iso(d).slice(0, 7), run = hrRun(u, ym);
+    if (off === 1){ var b = u.team[0]; if (b) run.bonus[b.id] = 5000; }
+    if (off === 2){ var c = u.team[4]; if (c) run.svc[c.id] = 1800; }
+    hrSnap(u, ym); var paidAt = day(hrPayDate(u, d.getFullYear(), d.getMonth())).getTime(); run.snap.at = paidAt - 2 * 864e5; run.paid = paidAt; u.done["pay:" + ym] = run.snap.at;
+  });
+  save();
+}
+function hrMonths(u){ var H = hrEnsure(u); return Object.keys(H.run).filter(function(ym){ return H.run[ym].snap; }).sort().reverse(); }
+function hrTot(rows){ var t = { gross: 0, sso: 0, tax: 0, pvd: 0, pvdEr: 0, ded: 0, net: 0 }; rows.forEach(function(r){ for (var k in t) t[k] += +r[k] || 0; }); return t; }
+function histCard(u, root){
+  var c = card(L("Past payroll", "เงินเดือนย้อนหลัง")), ms = hrMonths(u), H = hrEnsure(u);
+  if (!ms.length){ c.appendChild(el("p", "st-p", L("Each month appears here once you approve it.", "แต่ละเดือนจะมาอยู่ตรงนี้เมื่อคุณอนุมัติแล้ว"))); root.appendChild(c); return; }
+  var list = el("div", "hrrun");
+  ms.slice(0, 6).forEach(function(ym){
+    var sn = H.run[ym].snap, tt = hrTot(sn.rows), r = el("button", "hrr"); r.type = "button";
+    var a = el("div", "a"); a.appendChild(el("b", "", hrMonTx(ym)));
+    a.appendChild(el("small", "", L(sn.rows.length + " people · " + (H.run[ym].paid ? "paid" : "approved, not paid yet"), sn.rows.length + " คน · " + (H.run[ym].paid ? "จ่ายแล้ว" : "อนุมัติแล้ว ยังไม่ได้จ่าย"))));
+    r.appendChild(a); r.appendChild(el("span", "num", baht(tt.net))); r.addEventListener("click", function(){ openRegister(ym); }); list.appendChild(r);
+  });
+  c.appendChild(list);
+  var ch = el("div", "chips"), yr = ms[0].slice(0, 4);
+  ch.appendChild(btn("pill soft act", L("See " + yr + " by person", "ดูทั้งปี " + (+yr + 543) + " รายคน"), function(){ openYear(yr); }));
+  if (ms.length > 6) ch.appendChild(btn("pill soft act", L("Older months", "เดือนก่อนหน้านั้น"), function(){ openYear(yr); }));
+  c.appendChild(ch); root.appendChild(c);
+}
+function regTable(b, head, rows, total){
+  var tb = el("div", "ptab hrreg"), hd = el("div", "ptr ph"); head.forEach(function(x){ hd.appendChild(el("span", "", x)); }); tb.appendChild(hd);
+  rows.forEach(function(r){ var x = el("div", "ptr"), n = el("span", "pn"); n.appendChild(el("b", "", r[0])); if (r[4]) n.appendChild(el("small", "", r[4])); x.appendChild(n); [r[1], r[2], r[3]].forEach(function(v){ x.appendChild(el("span", "num", baht(v))); }); tb.appendChild(x); });
+  var tot = el("div", "ptr pt"); tot.appendChild(el("span", "", L("Total", "รวม"))); total.forEach(function(v){ tot.appendChild(el("span", "num", baht(v))); }); tb.appendChild(tot);
+  b.appendChild(tb);
+}
+function openRegister(ym){
+  var u = me(), H = hrEnsure(u), run = H.run[ym], sn = run.snap, tt = hrTot(sn.rows);
+  var b = openGS(L("Payroll", "เงินเดือน"), hrMonTx(ym), L(sn.rows.length + " people · " + (run.paid ? "paid" : "approved, not paid yet"), sn.rows.length + " คน · " + (run.paid ? "จ่ายแล้ว" : "อนุมัติแล้ว ยังไม่ได้จ่าย")));
+  b.setAttribute("data-noi18n", "");
+  regTable(b, [L("Person", "พนักงาน"), L("Gross", "ค่าจ้างรวม"), L("Deducted", "หักไว้"), L("Net pay", "รับสุทธิ")],
+    sn.rows.map(function(r){ return [r.name, r.gross, r.sso + r.tax + r.pvd + r.ded, r.net, hrT(r.role)]; }), [tt.gross, tt.sso + tt.tax + tt.pvd + tt.ded, tt.net]);
+  var ul = el("ul", "shB-l"), li = function(a, v){ var x = el("li"); x.appendChild(el("span", "", a)); x.appendChild(el("b", "num", baht(v))); ul.appendChild(x); };
+  li(L("Social security taken from pay", "ประกันสังคมที่หักจากค่าจ้าง"), tt.sso); li(L("Salary tax taken from pay", "ภาษีเงินเดือนที่หักไว้"), tt.tax);
+  if (tt.pvd) li(L("Provident fund taken from pay", "กองทุนสำรองเลี้ยงชีพที่หักไว้"), tt.pvd); if (tt.ded) li(L("Advances and other deductions", "เงินเบิกล่วงหน้าและรายการหักอื่น"), tt.ded);
+  li(L("The company added on top", "บริษัทจ่ายสมทบเพิ่ม"), tt.sso + tt.pvdEr);
+  b.appendChild(ul);
+  b.appendChild(el("p", "tnote", L("Kept exactly as you approved it. Later changes to staff or pay do not alter past months.", "เก็บไว้ตามที่คุณอนุมัติ การแก้ข้อมูลพนักงานหรือค่าจ้างภายหลังไม่กระทบเดือนที่ผ่านมา")));
+  b.appendChild(foot(btn("pill soft", L("Download for Excel", "ดาวน์โหลดเป็น Excel"), function(){
+    var rows = [["Name ชื่อ", "Job ตำแหน่ง", "Gross pay ค่าจ้างรวม", "Social security ประกันสังคม", "Salary tax ภาษีเงินเดือน", "Provident fund กองทุนสำรองเลี้ยงชีพ", "Other deductions รายการหักอื่น", "Net pay รับสุทธิ", "Company social security บริษัทสมทบประกันสังคม", "Company provident fund บริษัทสมทบกองทุน"]];
+    sn.rows.forEach(function(r){ rows.push([r.name, r.role, r.gross, r.sso, r.tax, r.pvd, r.ded, r.net, r.sso, r.pvdEr]); });
+    rows.push(["Total รวม", "", tt.gross, tt.sso, tt.tax, tt.pvd, tt.ded, tt.net, tt.sso, tt.pvdEr]); hrSheetOut("payroll-" + ym + ".xlsx", rows);
+  }, "i-up"), btn("pill acc", L("Close", "ปิด"), closeGS)));
+}
+function openYear(yr){
+  var u = me(), H = hrEnsure(u), ms = hrMonths(u).filter(function(ym){ return ym.slice(0, 4) === yr; }), by = {}, order = [];
+  ms.forEach(function(ym){ H.run[ym].snap.rows.forEach(function(r){ if (!by[r.id]){ by[r.id] = { name: r.name, role: r.role, gross: 0, sso: 0, tax: 0, pvd: 0, ded: 0, net: 0, pvdEr: 0, n: 0 }; order.push(r.id); } var o = by[r.id]; ["gross", "sso", "tax", "pvd", "ded", "net", "pvdEr"].forEach(function(k){ o[k] += +r[k] || 0; }); o.n++; }); });
+  var rows = order.map(function(id){ return by[id]; }), tt = hrTot(rows);
+  var b = openGS(L("Payroll", "เงินเดือน"), L(yr + " by person", "ทั้งปี " + (+yr + 543) + " รายคน"), L(ms.length + (ms.length === 1 ? " month" : " months") + " approved so far", "อนุมัติแล้ว " + ms.length + " เดือน"));
+  b.setAttribute("data-noi18n", "");
+  regTable(b, [L("Person", "พนักงาน"), L("Gross", "ค่าจ้างรวม"), L("Tax", "ภาษี"), L("Social sec.", "ประกันสังคม")],
+    rows.map(function(r){ return [r.name, r.gross, r.tax, r.sso, L(r.n + (r.n === 1 ? " month" : " months"), r.n + " เดือน")]; }), [tt.gross, tt.tax, tt.sso]);
+  b.appendChild(el("p", "tnote", L("Your CPA partner uses these yearly figures for each person's tax certificate and the yearly returns. Nothing for you to fill in.", "ผู้สอบบัญชีใช้ยอดทั้งปีนี้ออกหนังสือรับรองภาษีของแต่ละคนและยื่นแบบประจำปีให้ คุณไม่ต้องกรอกอะไร")));
+  b.appendChild(foot(btn("pill soft", L("Download for Excel", "ดาวน์โหลดเป็น Excel"), function(){
+    var out = [["Name ชื่อ", "Months เดือน", "Gross pay ค่าจ้างรวม", "Salary tax ภาษีเงินเดือน", "Social security ประกันสังคม", "Provident fund กองทุนสำรองเลี้ยงชีพ", "Net pay รับสุทธิ"]];
+    rows.forEach(function(r){ out.push([r.name, r.n, r.gross, r.tax, r.sso, r.pvd, r.net]); }); out.push(["Total รวม", "", tt.gross, tt.tax, tt.sso, tt.pvd, tt.net]); hrSheetOut("payroll-" + yr + "-by-person.xlsx", out);
+  }, "i-up"), btn("pill acc", L("Close", "ปิด"), closeGS)));
+}
+
+/* ── one sheet for the whole month: overtime, leave, bonus, commission, deductions ── */
+var HR_MCOLS = [["days", "Days worked (daily staff) วันทำงาน (รายวัน)"], ["ot", "Overtime hours โอที (ชม.)"], ["hol", "Holiday work hours ทำงานวันหยุด (ชม.)"], ["holot", "Holiday overtime hours โอทีวันหยุด (ชม.)"],
+  ["sick", "Sick days ลาป่วย (วัน)"], ["annual", "Annual leave days ลาพักร้อน (วัน)"], ["personal", "Personal leave days ลากิจ (วัน)"], ["unpaid", "Unpaid leave days ลาไม่รับค่าจ้าง (วัน)"], ["absent", "Absent days ขาดงาน (วัน)"],
+  ["bonus", "Bonus โบนัส (บาท)"], ["comm", "Commission ค่าคอมมิชชัน (บาท)"], ["dil", "Diligence allowance เบี้ยขยัน (บาท)"], ["svc", "Service charge เซอร์วิสชาร์จ (บาท)"], ["ded", "Deduction รายการหัก (บาท)"]];
+var HR_MLOG = ["ot", "hol", "holot", "sick", "annual", "personal", "unpaid", "absent"], HR_MRUN = ["bonus", "comm", "dil", "svc", "ded"];
+function monthSheetOut(u){
+  var H = hrEnsure(u), ym = payKey(), per = hrPeriod(u, ym), RUN = hrRun(u, ym), rows = [["Name ชื่อ"].concat(HR_MCOLS.map(function(c){ return c[1]; }))];
+  u.team.filter(function(p){ return hrActive(p, per); }).forEach(function(p){
+    var sum = {}; H.log.forEach(function(e){ if (e.pid === p.id && e.from >= per[0] && e.from <= per[1]) sum[e.kind] = (sum[e.kind] || 0) + (+e.hours || +e.days || 0); });
+    rows.push([p.name].concat(HR_MCOLS.map(function(c){ var k = c[0]; return k === "days" ? (p.type === "daily" && RUN.days[p.id] != null ? RUN.days[p.id] : "") : HR_MLOG.indexOf(k) >= 0 ? (sum[k] || "") : (RUN[k][p.id] || ""); })));
+  });
+  hrSheetOut("thuragirl-month-" + ym + ".xlsx", rows, [26].concat(HR_MCOLS.map(function(){ return 18; })));
+}
+function monthSheetIn(u, rows){
+  var H = hrEnsure(u), ym = payKey(), per = hrPeriod(u, ym), RUN = hrRun(u, ym), n = 0, miss = [], at = per[1] > today() ? today() : per[1];
+  rows.slice(1).forEach(function(r){
+    if (!r[0]) return; var p = hrFind(u, r[0]); if (!p){ if (miss.indexOf(r[0]) < 0) miss.push(r[0]); return; }
+    n++; H.log = H.log.filter(function(e){ return !(e.pid === p.id && e.from >= per[0] && e.from <= per[1] && HR_MLOG.indexOf(e.kind) >= 0); });
+    HR_MCOLS.forEach(function(c, i){
+      var k = c[0], v = num(r[i + 1]); v = v > 0 ? v : 0;
+      if (k === "days"){ if (p.type === "daily"){ if (String(r[i + 1]) === "") delete RUN.days[p.id]; else RUN.days[p.id] = v; } }
+      else if (HR_MLOG.indexOf(k) >= 0){ if (v){ var e = { id: "s" + p.id + k, pid: p.id, kind: k, from: at, note: L("From the monthly sheet", "จากไฟล์ประจำเดือน"), src: "sheet" }; if (hrKind(k)[2] === "hours") e.hours = v; else e.days = v; H.log.push(e); } }
+      else RUN[k][p.id] = v;
+    });
+  });
+  save(); closeGS(); hrRe();
+  toast(n ? L(n + " people updated from the sheet." + (miss.length ? " Not on the team: " + miss.slice(0, 3).join(", ") + "." : ""), "อัปเดต " + n + " คนจากไฟล์แล้ว" + (miss.length ? " ไม่มีในทีม: " + miss.slice(0, 3).join(", ") : "")) : L("No names in the sheet match your team", "ไม่มีชื่อในไฟล์ที่ตรงกับทีมของคุณ"));
+}
+function openMonthSheet(){
+  var u = me(), b = openGS(L("Team", "ทีม"), L("This month in one sheet", "ทั้งเดือนในไฟล์เดียว"), L("Overtime, leave, bonus, commission and deductions for everyone", "โอที วันลา โบนัส ค่าคอมมิชชัน และรายการหักของทุกคน"));
+  b.setAttribute("data-noi18n", "");
+  var ol = el("ol", "st-list"); [L("Download the sheet. Your staff are already in it, with what you have logged so far.", "ดาวน์โหลดไฟล์ มีรายชื่อพนักงานและรายการที่บันทึกไว้แล้วอยู่ในนั้น"), L("Fill in the numbers in Excel. Leave a cell empty for nothing.", "กรอกตัวเลขใน Excel ช่องไหนไม่มีก็เว้นว่างไว้"), L("Upload it here. ThuraGirl works out the pay.", "อัปโหลดกลับมาที่นี่ ธุระเกิร์ลคิดเงินเดือนให้")].forEach(function(t){ ol.appendChild(el("li", "", t)); });
+  b.appendChild(ol);
+  b.appendChild(el("p", "tnote", L("The sheet replaces this month's overtime and leave for the people in it. Maternity and other long leave stay as logged.", "ไฟล์นี้จะแทนที่โอทีและวันลาของเดือนนี้สำหรับคนที่อยู่ในไฟล์ ส่วนลาคลอดและการลายาวอื่น ๆ คงไว้ตามที่บันทึก")));
+  b.appendChild(foot(btn("pill soft", L("Download the sheet", "ดาวน์โหลดไฟล์"), function(){ monthSheetOut(u); }, "i-up"), btn("pill acc", L("Upload the sheet", "อัปโหลดไฟล์"), function(){ hrFile(".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", function(f){ hrSheetIn(f, function(rows){ monthSheetIn(u, rows); }); }); })));
+}
+
+/* ── staff sheet with every detail the owner may have; only the first four columns are needed ── */
+var HR_SCOLS = ["Name ชื่อ *", "Job ตำแหน่ง *", "Paid by: month, day or hour จ่ายแบบ: เดือน วัน หรือ ชั่วโมง *", "Rate in baht ค่าจ้าง (บาท) *", "Start date วันเริ่มงาน (YYYY-MM-DD)", "ID card or passport เลขบัตรประชาชนหรือพาสปอร์ต", "Date of birth วันเกิด (YYYY-MM-DD)", "Bank ธนาคาร", "Account number เลขบัญชี",
+  "Fixed allowance a month ค่าตอบแทนประจำต่อเดือน (บาท)", "Social security number เลขประกันสังคม", "Provident fund member: yes or no สมาชิกกองทุนสำรองเลี้ยงชีพ: ใช่ หรือ ไม่", "Foreign worker nationality สัญชาติ (แรงงานต่างด้าว)", "Work permit number เลขใบอนุญาตทำงาน", "Work permit ends ใบอนุญาตหมดอายุ (YYYY-MM-DD)", "Visa ends วีซ่าหมดอายุ (YYYY-MM-DD)"];
+openImport = function(){
+  var u = me(), b = openGS(L("Team", "ทีม"), L("Add people from Excel", "เพิ่มพนักงานจาก Excel"), L("One row per person", "หนึ่งแถวต่อหนึ่งคน"));
+  b.setAttribute("data-noi18n", "");
+  b.appendChild(el("p", "st-p", L("Only the first four columns are needed: name, job, how they are paid and the rate. Fill in the rest if you have it. A name already on the team is updated, not added twice.", "ต้องกรอกแค่สี่คอลัมน์แรก: ชื่อ ตำแหน่ง แบบการจ่าย และค่าจ้าง ที่เหลือกรอกเท่าที่มี ถ้าชื่อมีอยู่ในทีมแล้วจะอัปเดตข้อมูล ไม่เพิ่มซ้ำ")));
+  b.appendChild(el("p", "tnote", L("Tax allowances are not in the sheet. Take a photo of each person's signed tax form and your CPA partner enters them.", "ค่าลดหย่อนภาษีไม่อยู่ในไฟล์นี้ ถ่ายรูปแบบฟอร์มที่พนักงานเซ็นแล้ว ผู้สอบบัญชีจะกรอกให้")));
+  var isD = function(v){ return /^\d{4}-\d\d-\d\d$/.test(v) ? v : ""; };
+  b.appendChild(foot(btn("pill soft", L("Download the sheet", "ดาวน์โหลดไฟล์"), function(){
+    var rows = [HR_SCOLS, ["Somsri Jaidee", "Cashier", "month", 16000, today(), "", "1998-05-20", "KBank", "", 500, "", "no", "", "", "", ""], ["Boonmee Dee", "Kitchen helper", "day", 400, today(), "", "", "", "", "", "", "", "", "", "", ""]];
+    hrSheetOut("thuragirl-staff.xlsx", rows, HR_SCOLS.map(function(h, i){ return i < 2 ? 22 : 20; }));
+  }, "i-up"), btn("pill acc", L("Upload the sheet", "อัปโหลดไฟล์"), function(){ hrFile(".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", function(f){ hrSheetIn(f, function(rows){
+    var add = 0, upd = 0;
+    rows.slice(1).forEach(function(c){
+      if (!c[0] || !(num(c[3]) > 0)) return;
+      var ty = /^d|วัน/i.test(c[2]) ? "daily" : /^h|ชั่วโมง/i.test(c[2]) ? "hourly" : "monthly", r = num(c[3]), p = hrFind(u, c[0]), isNew = !p;
+      if (isNew){ p = { id: hrId(), name: c[0], sso: "yes", ssoNo: "", ly01: "", allow: 0, idno: "", bank: "", acct: "" }; u.team.push(p); add++; } else upd++;
+      p.role = c[1] || p.role || "Staff"; p.type = ty; p.rate = r; p.pay = ty === "monthly" ? r : ty === "daily" ? r * 26 : r * (p.hours || 120);
+      p.start = isD(c[4]) || p.start || today(); if (c[5]) p.idno = c[5]; if (isD(c[6])) p.dob = c[6]; if (c[7]) p.bank = c[7]; if (c[8]) p.acct = c[8];
+      if (c[9] !== "" && c[9] != null && num(c[9]) >= 0) p.allow = num(c[9]); if (c[10]) p.ssoNo = c[10]; if (c[11]) p.pvd = /^(y|ใช่)/i.test(c[11]);
+      if (c[12] || c[13]) p.foreign = { nat: c[12] || "", permit: c[13] || "", permitExp: isD(c[14]), visaExp: isD(c[15]) };
+    });
+    save(); closeGS(); hrRe();
+    toast(add + upd ? L(add + " added, " + upd + " updated. The tags show what is still missing.", "เพิ่ม " + add + " คน อัปเดต " + upd + " คน ป้ายกำกับบอกว่ายังขาดอะไร") : L("No rows with a name and a rate", "ไม่มีแถวที่มีชื่อและค่าจ้าง"));
+  }); }); })));
+};
+
+/* ── payroll taxes in plain words: amount, pay by, filed, paid. The forms and files are the CPA partner's side. ── */
+var HR_TAXN = { pnd1: ["Salary tax", "ภาษีเงินเดือน"], sso: ["Social security", "ประกันสังคม"] };
+var HR_TAXS = { estimated: ["Estimate", "ประมาณการ"], confirmed: ["With your CPA partner", "อยู่กับผู้สอบบัญชี"], filed: ["Filed, to pay", "ยื่นแล้ว รอจ่าย"], paid: ["Paid", "จ่ายแล้ว"] };
+function hrTaxList(u){ var B = books(u); if (!B) return []; try { return taxFilings(u, B).list.filter(function(f){ return HR_TAXN[f.k]; }); } catch (e) { return []; } }
+function hrRcptKey(f){ return f.k + ":" + f.key; }
+function payTaxCard(u, root){
+  var list = hrTaxList(u); if (!list.length) return;
+  var H = hrEnsure(u), c = card(L("Tax and social security on pay", "ภาษีและประกันสังคมจากเงินเดือน"));
+  c.appendChild(el("p", "st-p", L("Taken from pay each month and sent to the government the month after. ThuraGirl prepares it, your CPA partner files it, you pay it.", "หักจากค่าจ้างทุกเดือนแล้วนำส่งรัฐในเดือนถัดไป ธุระเกิร์ลเตรียมให้ ผู้สอบบัญชียื่นให้ คุณเป็นคนจ่าย")));
+  var wrap = el("div", "hrrun");
+  list.forEach(function(f){
+    var r = el("button", "hrr"); r.type = "button"; var a = el("div", "a");
+    a.appendChild(el("b", "", L(HR_TAXN[f.k][0], HR_TAXN[f.k][1]) + " · " + hrT(f.month)));
+    a.appendChild(el("small", "", f.st === "paid" ? L("Paid " + nice(f.paidOn), "จ่ายแล้ว " + dates(nice(f.paidOn))) + (H.rcpt && H.rcpt[hrRcptKey(f)] ? L(" · receipt kept", " · เก็บใบเสร็จแล้ว") : "") : L("Pay by " + nice(f.due), "จ่ายภายใน " + dates(nice(f.due)))));
+    r.appendChild(a); var rt = el("span", "hrtx"); rt.appendChild(el("span", "num", baht(f.amt))); rt.appendChild(el("span", "txs " + f.st, L(HR_TAXS[f.st][0], HR_TAXS[f.st][1]))); r.appendChild(rt);
+    r.addEventListener("click", function(){ openPayTax(f); }); wrap.appendChild(r);
+  });
+  c.appendChild(wrap);
+  if (!H.set.cpaAuth) c.appendChild(authRow(u));
+  root.appendChild(c);
+}
+function authRow(u){
+  var H = hrEnsure(u);
+  return qrow(L("Let your CPA partner file for you", "ให้ผู้สอบบัญชียื่นแทนคุณ"), L("A one-time permission to file salary tax and social security in your company's name. You still approve and pay.", "อนุญาตครั้งเดียวให้ยื่นภาษีเงินเดือนและประกันสังคมในนามบริษัท คุณยังเป็นคนอนุมัติและจ่ายเอง"), [L("Yes", "ใช่"), L("Not yet", "ยังก่อน")], H.set.cpaAuth ? L("Yes", "ใช่") : L("Not yet", "ยังก่อน"), function(v){ H.set.cpaAuth = v === L("Yes", "ใช่") ? Date.now() : 0; save(); hrRe(); if (H.set.cpaAuth) toast(L("Thank you. Your CPA partner can now file for you.", "ขอบคุณค่ะ ผู้สอบบัญชียื่นแทนคุณได้แล้ว")); });
+}
+function openPayTax(f){
+  var u = me(), H = hrEnsure(u), key = hrRcptKey(f), nm = L(HR_TAXN[f.k][0], HR_TAXN[f.k][1]);
+  var b = openGS(L("Payroll", "เงินเดือน"), nm + " · " + hrT(f.month), baht(f.amt)); b.setAttribute("data-noi18n", "");
+  var order = ["estimated", "confirmed", "filed", "paid"], at = order.indexOf(f.st), tl = el("div", "tx-tl");
+  var DESC = { estimated: f.st === "estimated" ? L("Worked out from this month's pay. It can still change until payroll is approved.", "คิดจากเงินเดือนเดือนนี้ ยังเปลี่ยนได้จนกว่าจะอนุมัติเงินเดือน") : L("Worked out from the month's approved pay.", "คิดจากเงินเดือนที่อนุมัติแล้วของเดือนนั้น"),
+    confirmed: L("Final figure. ThuraGirl has prepared the filing and sent it to your CPA partner to check and file.", "ยอดสุดท้าย ธุระเกิร์ลเตรียมเอกสารและส่งให้ผู้สอบบัญชีตรวจและยื่นแล้ว"),
+    filed: f.st === "paid" ? L("Filed for you by your CPA partner.", "ผู้สอบบัญชียื่นให้แล้ว") : L("Filed for you. Pay " + baht(f.amt) + " by " + nice(f.due) + ".", "ยื่นให้แล้ว จ่าย " + baht(f.amt) + " ภายใน " + dates(nice(f.due))),
+    paid: f.st === "paid" ? L("Found in your bank statement on " + nice(f.paidOn) + ".", "พบรายการจ่ายในสเตทเมนต์เมื่อ " + dates(nice(f.paidOn))) : L("ThuraGirl spots the payment in your bank statement.", "ธุระเกิร์ลจะเห็นรายการจ่ายในสเตทเมนต์เอง") };
+  order.forEach(function(s, i){ var r = el("div", "tx-st" + (i <= at ? " on" : "")); r.appendChild(el("i")); var t = el("div"); t.appendChild(el("b", "", L(HR_TAXS[s][0], HR_TAXS[s][1]))); t.appendChild(el("small", "", DESC[s])); r.appendChild(t); tl.appendChild(r); });
+  b.appendChild(tl);
+  if (f.k === "sso") b.appendChild(el("p", "tnote", L("Half was taken from your staff's pay and half is the company's share.", "ครึ่งหนึ่งหักจากค่าจ้างพนักงาน อีกครึ่งเป็นส่วนที่บริษัทสมทบ")));
+  var have = H.rcpt && H.rcpt[key], can = at >= 2;
+  if (have) b.appendChild(el("p", "okt", L("Receipt kept: " + have.name, "เก็บใบเสร็จแล้ว: " + have.name)));
+  if (can) b.appendChild(el("p", "tnote", L("The receipt is kept as proof of payment. It is not counted as a new expense, because this cost is already in your payroll.", "ใบเสร็จเก็บไว้เป็นหลักฐานการจ่าย ไม่นับเป็นค่าใช้จ่ายใหม่ เพราะต้นทุนนี้อยู่ในเงินเดือนแล้ว")));
+  else b.appendChild(el("p", "tnote", L("Nothing for you to do yet. ThuraGirl tells you when it is time to pay.", "ตอนนี้ยังไม่ต้องทำอะไร ธุระเกิร์ลจะแจ้งเมื่อถึงเวลาจ่าย")));
+  var up = btn("pill acc", have ? L("Replace receipt", "เปลี่ยนใบเสร็จ") : L("Add receipt", "แนบใบเสร็จ"), function(){ hrFile("image/*,application/pdf", function(file){ H.rcpt = H.rcpt || {}; H.rcpt[key] = { name: file.name, at: Date.now() }; save(); hrRe(); openPayTax(f); toast(L("Receipt kept as proof of payment", "เก็บใบเสร็จเป็นหลักฐานการจ่ายแล้ว")); }); }, "i-up");
+  b.appendChild(can ? foot(btn("pill soft", L("Close", "ปิด"), closeGS), up) : foot(btn("pill acc", L("Close", "ปิด"), closeGS)));
+}
+
+/* ── put the new cards on the Team page and in Settings ── */
+var _hr2RenderTeam = renderTeam;
+renderTeam = function(){
+  var u = me(); hrEnsure(u); hrHistSeed(u); _hr2RenderTeam();
+  var root = $("#b-team"), sw = $(".set-sw", root);
+  if (u.team.length){
+    var tc = $$(".setc", root).filter(function(c){ var b = $(".chips", c); return b && /time clock|เครื่องสแกนเวลา/.test(b.textContent); })[0];
+    if (tc) $(".chips", tc).insertBefore(btn("pill soft act", L("Fill in one sheet", "กรอกในไฟล์เดียว"), openMonthSheet), $(".chips", tc).children[1] || null);
+    payTaxCard(u, root); histCard(u, root);
+  }
+  if (sw) root.appendChild(sw);
+};
+var _hr2PaySet = paySetCard;
+paySetCard = function(u, root){ _hr2PaySet(u, root); var cs = $$(".setc", root), c = cs[cs.length - 1], note = c && $(".tnote", c); if (c) c.insertBefore(authRow(u), note); };
+var _hr2MoreTasks = moreTasks;
+moreTasks = function(u, B, out){
+  _hr2MoreTasks(u, B, out);
+  if (!(u.team || []).length) return; var H = hrEnsure(u);
+  if (!H.set.cpaAuth && hrMonths(u).length) out.push({ k: "cpa-auth", ic: "i-doc", t: "Let your CPA partner file your payroll taxes", m: "A one-time permission", late: { txt: "Takes a minute", cls: "" }, btn: "Open", rank: 5, fn: function(){ go("team"); },
+    story: { h: "One permission for your CPA partner", p: "So they can file salary tax and social security in your company's name. You still approve and pay." } });
+  hrTaxList(u).forEach(function(f){ if (f.st !== "filed") return; var t = today();
+    out.push({ k: "ptax:" + hrRcptKey(f), ic: "i-pay", t: "Pay " + HR_TAXN[f.k][0].toLowerCase() + " for " + f.month, m: "Filed for you by your CPA partner", amt: f.amt, late: { txt: f.due < t ? lateTxt(f.due) : "Pay by " + nice(f.due), cls: f.due < t ? "bad" : diffDays(f.due, t) <= 3 ? "warn" : "" }, btn: "See", rank: f.due < t ? 2 : 4, fn: function(){ go("team"); openPayTax(f); } }); });
+};
+(function(){
+  var X = { "Let your CPA partner file your payroll taxes": "ให้ผู้สอบบัญชียื่นภาษีจากเงินเดือนแทนคุณ", "A one-time permission": "อนุญาตครั้งเดียว", "Open": "เปิด", "See": "ดู", "Filed for you by your CPA partner": "ผู้สอบบัญชียื่นให้แล้ว",
+    "One permission for your CPA partner": "อนุญาตผู้สอบบัญชีหนึ่งครั้ง", "So they can file salary tax and social security in your company's name. You still approve and pay.": "เพื่อให้ยื่นภาษีเงินเดือนและประกันสังคมในนามบริษัทได้ คุณยังเป็นคนอนุมัติและจ่ายเอง",
+    "Kitchen helper": "ผู้ช่วยครัว", "Dishwasher": "พนักงานล้างจาน", "Cashier": "แคชเชียร์" };
+  for (var k in X) if (!TH.hasOwnProperty(k)) TH[k] = X[k];
+  RULES.push([/^Pay (salary tax|social security) for (.+)$/, function(m){ return "จ่าย" + (m[1] === "salary tax" ? "ภาษีเงินเดือน" : "ประกันสังคม") + "ของ" + T(m[2]); }], [/^Pay by (.+)$/, function(m){ return "จ่ายภายใน " + dates(m[1]); }]);
 })();
 /* Chat actions in natural words, English and Thai: make an invoice, pay a bill, run payroll, log leave.
    Questions about amounts ("how much did I pay ...", "จ่ายค่าไฟไปเท่าไหร่") still go to the answers, not to an action. */
