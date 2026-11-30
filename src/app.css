@@ -1579,3 +1579,32 @@ html.night .demo-bar a{background:#0F1514;color:#fff}
 /* a finished step gets the website's solid tick */
 .gsB-r.on .gsB-n,html.night .gsB-r.on .gsB-n{background:var(--m-accent);color:var(--m-accent-ink)}
 .gsB-r.on .gsB-n .i{stroke-width:2.6}
+
+/* ── Polish pass 2 (Chet, 1 Dec: "push it to the absolute best"): one card shape, one rhythm, nothing boxed inside a box. Styles only. ── */
+/* every card has the same corner and the same breathing room; more room on tablets and laptops */
+.card,.setc,.gsB,.chanB,.pinB,.bsB,.mb-pday,.mb-task,.mb-rcpt,.mb-stat,ul.mb-blurb{border-radius:24px}
+.tbrief{border-radius:22px}
+.tbrief .tb-dt{border-radius:14px}
+@container stage (max-width:719px){ .dB{padding-left:16px;padding-right:16px} .card,.chanB,.pinB,.bsB,.setc,.gsB{padding:16px} .gsB.gsB-mini{padding:12px 16px} }
+@container stage (min-width:720px){ .card,.setc,.chanB,.pinB,.bsB,.gsB{padding:22px} .gsB.gsB-mini{padding:14px 22px} }
+.chanB > :not(.cardh),.pinB > :not(.cardh){margin-left:0;margin-right:0}
+.ct-ht h2{font-size:17px}
+/* tabs and choices are soft fills; the chosen one is ink or mint. No hairline rings */
+.stabs button{box-shadow:none;background:var(--m-soft)}
+.stabs button[aria-pressed="true"]{background:var(--m-ink);color:var(--m-surface)}
+/* things that sit inside a card or sheet are flat soft tiles, never a second shadowed card */
+.mock[data-dir="b"] .setc .plan,html.night .mock[data-dir="b"] .setc .plan{box-shadow:none;background:var(--m-soft)}
+.mock[data-dir="b"] .setc .plan.on,html.night .mock[data-dir="b"] .setc .plan.on{background:var(--m-t1)}
+.mock[data-dir="b"] .shB .co-row,html.night .mock[data-dir="b"] .shB .co-row{box-shadow:none;background:var(--m-soft)}
+.mock[data-dir="b"] .shB .co-row.cur,html.night .mock[data-dir="b"] .shB .co-row.cur{background:var(--m-t1)}
+/* night: soft tiles and quiet buttons a step lighter so they read on a dark card */
+.mock[data-dir="b"]:not([data-mode="day"]){--m-soft:#232A29}
+/* with a mouse, things you can open lift a little, as buttons do on the website */
+.tbrief,.mock[data-dir="b"] .shB .co-row{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,background .15s}
+.tbrief:hover,.mock[data-dir="b"] .shB .co-row:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){ .tbrief,.mock[data-dir="b"] .shB .co-row{transition:none} .tbrief:hover,.mock[data-dir="b"] .shB .co-row:hover{transform:none} }
+/* plan names line up whether or not a plan carries a tag */
+.plh{min-height:26px}
+.setc .plan .plh .tag{background:var(--m-surface)}
+/* page titles start on the same left edge as the cards below them */
+@container stage (max-width:719px){ .pgh{padding-left:2px;padding-right:0} }
