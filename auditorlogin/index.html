@@ -252,6 +252,12 @@
   @keyframes tin{from{opacity:0;transform:translate(-50%,12px) scale(.96)}}
   .toast{animation:tin .3s cubic-bezier(.2,.8,.2,1) backwards}
   @media (prefers-reduced-motion:reduce){ .btn,.seg button,.stat,.co,.doc .mini,.lng button{transition:none} .btn:active,.seg button:active,.doc .mini:active,.lng button:active,.stat:active,.co:active{scale:1} .toast,.desk.detail .scrim,.desk.detail .right{animation:none} }
+  /* Sleek pass (Chet, 30 Nov), same as the owner app: warm paper page, ink main buttons, selected things filled instead of ringed, no teal ring on a field */
+  :root{--bg:#FBFBF9}
+  .btn.pri{background:var(--ink);color:var(--surface)}
+  .stat[aria-pressed="true"]{box-shadow:var(--card-shadow);background:var(--tint)}
+  .co[aria-current="true"]{box-shadow:none;background:var(--tint)}
+  .fl input:focus-visible,.assign select:focus-visible,.per select:focus-visible{outline:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 28%,transparent)}
 </style>
 <script>window.AUD_LOGIN = true;</script>
 </head>

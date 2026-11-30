@@ -2269,4 +2269,48 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 .mock[data-dir="b"] .ob-rows .ob-row + .ob-row,.ob-row + .ob-row{border-top:0}
 .mock[data-dir="b"] .ob-rows .ob-row:not([hidden]) ~ .ob-row:not([hidden]),.ob-row:not([hidden]) ~ .ob-row:not([hidden]){border-top:1px solid var(--m-line)}
 
+/* ── Sleek pass (Chet, 30 Nov): the app wears the website's look. Warm paper page, white cards on soft shadows, ink buttons, teal only as a small accent. No coloured ring around any card. Flows and words are unchanged. ── */
+.mock[data-dir="b"][data-mode="day"]{--m-bg:#FBFBF9;--m-soft:#F1F3F2;--m-line:#E3E7E5;--m-mute:#5E6967;--m-t1:#E3F6F4}
+html:not(.night),html:not(.night) body,body[data-page]:where(html:not(.night) *){background:#FBFBF9}
+/* highlighted cards: a quiet mint wash or plain white, never an outline */
+.gsB,.mock[data-dir="b"] .mb-task.lead{box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -12px rgba(15,21,20,.20)}
+.tbrief,.tbrief.fresh{box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -12px rgba(15,21,20,.20)}
+.tbrief.fresh{background:var(--m-t1)}
+.pb-card.lead,.cf-card.lead{box-shadow:none}
+.regstat > div,.regstat > div.ok{box-shadow:none;background:var(--m-soft)}
+.regstat > div.ok{background:var(--m-t1)}
+html.night .gsB,html.night .mock[data-dir="b"] .mb-task.lead,html.night .tbrief,html.night .tbrief.fresh{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px -10px rgba(0,0,0,.75)}
+/* selected things are filled, not ringed */
+.plan.on{box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -12px rgba(15,21,20,.20);background:var(--m-t1)}
+.co-row.cur,.mock[data-dir="b"] .co-row.cur{border-color:transparent;background:var(--m-t1)}
+.app.on{border-color:transparent;background:var(--m-t1)}
+.pill.copied{box-shadow:none;background:var(--m-t1)}
+/* the chat bar lifts when you type in it; no ring */
+.chatB:focus-within,.chatB.nudge{box-shadow:0 2px 6px rgba(15,21,20,.10),0 18px 44px -6px rgba(15,21,20,.32)}
+html.night .chatB:focus-within,html.night .chatB.nudge{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 40px rgba(0,0,0,.7)}
+/* main buttons are ink, as on the website */
+.pill.acc,.mock[data-dir="b"] .su-next,.mock[data-dir="b"] .su-go,.mb-done,.circ .pri i,.composerC .ask .send,.cb-btn.rec{background:var(--m-ink);color:var(--m-surface)}
+.demo-bar a{background:#fff;color:#0F1514}
+html.night .demo-bar a{background:#0F1514;color:#fff}
+/* finished steps go quiet instead of being crossed out */
+.gsB-r.on .tx b{text-decoration:none}
+/* small labels above titles are grey, and section titles stand on their own without a colour bar */
+.gsB-k,html.night .gsB-k,.shB-k{color:var(--m-mute)}
+.mb-sh h2::before{content:none}
+.mb-kick{padding-left:0}
+.co-sec h3,.mgx-k{color:var(--m-mute)}
+/* lists inside a card sit straight on the card, split by hairlines, as on the website's payroll card: no grey box inside the white one */
+.setc .ob-rows,.shB .ob-rows,.card .ob-rows{background:transparent;padding:0;border-radius:0}
+.setc .ob-yn,.shB .ob-yn,.setc .ob-av,.shB .ob-av{background:var(--m-soft)}
+.setc .ob-rows .ob-row > .pill.soft,.shB .ob-rows .ob-row > .pill.soft,.card .ob-rows .ob-row > .pill.soft,.hrscan .pill.soft{background:var(--m-soft)}
+.ob-row .tx .hrtags .hrtag{background:var(--m-soft)}
+/* people get round initials in the website's three soft colours */
+.ob-av{border-radius:50%}
+.ob-row.tm .ob-av{background:#C9F1EA;color:#0F1514}
+.ob-row.tm:nth-child(3n+2) .ob-av{background:#FBE7A6}
+.ob-row.tm:nth-child(3n) .ob-av{background:#E6E2FF}
+/* a finished step gets the website's solid tick */
+.gsB-r.on .gsB-n,html.night .gsB-r.on .gsB-n{background:var(--m-accent);color:var(--m-accent-ink)}
+.gsB-r.on .gsB-n .i{stroke-width:2.6}
+
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
