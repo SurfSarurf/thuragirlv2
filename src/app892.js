@@ -63,7 +63,7 @@ plCard = function(F){
   block(L("Costs", "ค่าใช้จ่าย"), F.expMix, F.exp, "out");
   var k = F.rev - F.exp, t = el("div", "pl-t" + (k < 0 ? " neg" : "")); t.appendChild(el("span", "", k < 0 ? L("Loss", "ขาดทุน") : L("Profit before tax", "กำไรก่อนภาษี")));
   var v = el("div", "pl-tv"); v.appendChild(el("b", "num", (k < 0 ? "−" : "") + baht(Math.abs(k)))); if (F.rev) v.appendChild(el("small", "num", (k / F.rev * 100).toFixed(1) + L("% of revenue", "% ของรายได้"))); t.appendChild(v); root.appendChild(t);
-  root.appendChild(el("p", "tnote", L("Accrual basis: sales count when invoiced, even if unpaid. Stock counts when it is used, not when bought. VAT and withholding tax are owed to the Revenue Department, so they are not costs.", "เกณฑ์คงค้าง: นับยอดขายเมื่อออกใบแจ้งหนี้ แม้ยังไม่ได้รับเงิน นับสต็อกเมื่อใช้ ไม่ใช่เมื่อซื้อ VAT และภาษีหัก ณ ที่จ่ายเป็นเงินที่ต้องนำส่งกรมสรรพากร จึงไม่ใช่ค่าใช้จ่าย")));
+  root.appendChild(el("p", "tnote", L("Sales count when invoiced, even if unpaid, and stock counts when it is used, not when bought (accrual basis). VAT and withholding tax are owed to the Revenue Department, so they are not costs.", "นับยอดขายเมื่อออกใบแจ้งหนี้ แม้ยังไม่ได้รับเงิน และนับสต็อกเมื่อใช้ ไม่ใช่เมื่อซื้อ (เกณฑ์คงค้าง) VAT และภาษีหัก ณ ที่จ่ายเป็นเงินที่ต้องนำส่งกรมสรรพากร จึงไม่ใช่ค่าใช้จ่าย")));
   plActions(root, F);
 };
 function cogsSheet(F){
@@ -104,7 +104,7 @@ function bsCard(u, B){
   var acts = el("div", "pl-acts"); acts.appendChild(btn("pill soft", L("Print or PDF", "พิมพ์หรือ PDF"), function(){ bsPrint(S); }, "i-receipt")); c.appendChild(acts);
   var pl = $("#b-money .plB"); if (pl && pl.parentNode) pl.parentNode.insertBefore(c, pl.nextSibling);
 }
-var BS_TH = { "Cash at bank": "เงินฝากธนาคาร", "Owed to you (receivables)": "ลูกหนี้การค้า", "Stock on hand": "สินค้าคงเหลือ", "Equipment": "อุปกรณ์", "You owe suppliers (payables)": "เจ้าหนี้การค้า", "VAT to pay": "ภาษีมูลค่าเพิ่มค้างจ่าย", "Withholding tax and SSO to pay": "ภาษีหัก ณ ที่จ่ายและประกันสังคมค้างจ่าย", "Company income tax so far (estimate)": "ภาษีเงินได้นิติบุคคลสะสมถึงวันนี้ (ประมาณการ)" };
+var BS_TH = { "Cash at bank": "เงินฝากธนาคาร", "Owed to you (receivables)": "ลูกหนี้การค้า", "Stock on hand": "สินค้าคงเหลือ", "Equipment": "อุปกรณ์", "You owe suppliers (payables)": "เจ้าหนี้การค้า", "VAT to pay": "ภาษีมูลค่าเพิ่มค้างจ่าย", "Withholding tax and social security to pay": "ภาษีหัก ณ ที่จ่ายและประกันสังคมค้างจ่าย", "Company income tax so far (estimate)": "ภาษีเงินได้นิติบุคคลสะสมถึงวันนี้ (ประมาณการ)" };
 function bsPrint(S){
   var u = me(), th = lang() === "th", rows = [];
   function r(k, en, tl, a, i){ rows.push({ k: k, t: th ? tl : en, a: a, i: i || 0 }); }
@@ -120,20 +120,20 @@ function bsPrint(S){
 var FORM_TH = { "PP.30": "ภ.พ.30", "PND.3 / PND.53": "ภ.ง.ด.3 / ภ.ง.ด.53", "PND.1": "ภ.ง.ด.1", "SPS 1-10": "สปส.1-10", "PND.50": "ภ.ง.ด.50", "PND.51": "ภ.ง.ด.51" };
 function formTx(f){ return L(f.form, FORM_TH[f.form] || f.form); }
 function perTx(f){ return f.k === "pnd50" ? L(f.month, String(+f.month + 543)) : monTx(f.month); }
-var TAX_TH = { "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ", "Salary tax withheld": "ภาษีเงินเดือนหัก ณ ที่จ่าย", "Social security, you and your staff": "ประกันสังคม ส่วนของคุณและพนักงาน", "Company income tax, full-year estimate": "ภาษีเงินได้นิติบุคคล ประมาณการทั้งปี" };
+var TAX_TH = { "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ", "Salary tax": "ภาษีเงินเดือน", "Social security": "ประกันสังคม", "Company income tax": "ภาษีเงินได้นิติบุคคล" };
 var ST_L = { estimated: ["Estimated", "ประมาณการ"], confirmed: ["Confirmed", "ยืนยันแล้ว"], filed: ["Filed", "ยื่นแล้ว"], paid: ["Paid", "จ่ายแล้ว"] };
 function stChip(st){ return el("span", "txs " + st, L(ST_L[st][0], ST_L[st][1])); }
 function taxCard(u, B){
   var c = $("#b-money .taxB"); if (!c) return; NIx(c); c.textContent = "";
   var T = taxFilings(u, B), open = T.list.filter(function(f){ return f.st !== "paid" && f.liab; }), due = open.reduce(function(s, f){ return s + f.amt; }, 0);
   var h = el("div", "cardh"); h.appendChild(el("h2", "", L("Taxes", "ภาษี"))); var tt = el("span", "tot num", baht(due)); h.appendChild(tt);
-  h.appendChild(el("div", "sub", L("Still to pay, filings below", "ยอดที่ยังต้องจ่าย ตามแบบด้านล่าง"))); c.appendChild(h);
+  h.appendChild(el("div", "sub", L("Still to pay, each tax below", "ยอดที่ยังต้องจ่าย แยกตามภาษีด้านล่าง"))); c.appendChild(h);
   var steps = el("div", "tx-steps"); ["estimated", "confirmed", "filed", "paid"].forEach(function(s, i){ steps.appendChild(stChip(s)); if (i < 3) steps.appendChild(el("i", "tx-ar")); }); c.appendChild(steps);
   var ul = el("ul", "txl"), paid = T.list.filter(function(f){ return f.st === "paid"; });
   function row(f){
     var li = el("li", "tap"); li.tabIndex = 0; li.setAttribute("role", "button");
-    var tx = el("div"); tx.appendChild(el("b", "", formTx(f) + " · " + perTx(f)));
-    tx.appendChild(el("small", "", L(f.name, TAX_TH[f.name] || f.name) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + nice(f.due), "ครบกำหนด " + dmy(f.due)))));
+    var tx = el("div"), nb = el("b", "", L(f.name, TAX_TH[f.name] || f.name)); nb.appendChild(el("span", "tech", " (" + formTx(f) + ")")); tx.appendChild(nb);
+    tx.appendChild(el("small", "", perTx(f) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + nice(f.due), "ครบกำหนด " + dmy(f.due)))));
     li.appendChild(tx); var r = el("div", "txr"); r.appendChild(el("span", "num", baht(f.amt))); r.appendChild(stChip(f.st)); li.appendChild(r);
     var openIt = function(){ taxSheet(u, f); };
     li.addEventListener("click", openIt); li.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openIt(); } });
@@ -149,7 +149,7 @@ function taxCard(u, B){
   }
 }
 function taxSheet(u, f){
-  var b = openGS(formTx(f), L(f.name, TAX_TH[f.name] || f.name), perTx(f) + " · " + baht(f.amt)); NIx(b);
+  var b = openGS(L("Taxes", "ภาษี"), L(f.name, TAX_TH[f.name] || f.name), perTx(f) + " · " + baht(f.amt)); gsTech(formTx(f)); NIx(b);
   var tl = el("div", "tx-tl"), order = ["estimated", "confirmed", "filed", "paid"], at = order.indexOf(f.st);
   var DESC = { estimated: L("Worked out from the books so far. It moves until the month closes.", "คำนวณจากบัญชีถึงตอนนี้ ตัวเลขยังเปลี่ยนได้จนกว่าจะปิดเดือน"), confirmed: L("Month closed. The figure is final and ready for you to approve.", "ปิดเดือนแล้ว ตัวเลขสุดท้ายพร้อมให้คุณอนุมัติ"), filed: L("Sent to the Revenue Department.", "ยื่นต่อกรมสรรพากรแล้ว"), paid: L("The payment is in your bank statement.", "พบรายการจ่ายในรายการเดินบัญชีแล้ว") };
   order.forEach(function(s, i){ var r = el("div", "tx-st" + (i <= at ? " on" : "")); r.appendChild(el("i")); var t = el("div"); t.appendChild(el("b", "", L(ST_L[s][0], ST_L[s][1]))); t.appendChild(el("small", "", DESC[s])); r.appendChild(t); tl.appendChild(r); });

@@ -136,5 +136,5 @@ function plActions(root, F){
   a.appendChild(btn("pill soft", L("Share", "แชร์"), function(){ plShare(F); }, "i-up"));
   a.appendChild(btn("pill soft", L("Print", "พิมพ์"), function(){ plPrint(F); }, "i-receipt"));
   root.appendChild(a);
-  root.appendChild(el("p", "tnote", T_("A statement in the standard TFRS for NPAEs layout: revenue, cost of sales, gross profit, expenses, tax and net profit.")));
+  root.appendChild(el("p", "tnote", T_("A statement in the standard layout that accountants and banks use (TFRS for NPAEs): revenue, cost of sales, gross profit, expenses, tax and net profit.")));
 }

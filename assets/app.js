@@ -1259,7 +1259,7 @@ function bsheet(u, B){
   var cit = T.citYear;
   var equip = (u.bills || []).filter(function(v){ return billKind(v) === "asset" && billDate(v) <= d; }).reduce(function(s, v){ return s + (billVat(u, v) ? v.amount / 1.07 : v.amount); }, 0);
   var assets = [["Cash at bank", B.cash], ["Owed to you (receivables)", ar], ["Stock on hand", stock], ["Equipment", equip]].filter(function(r){ return r[1]; });
-  var liabs = [["You owe suppliers (payables)", ap], ["VAT to pay", vatOn ? vat : 0], ["Withholding tax and SSO to pay", wht], ["Company income tax so far (estimate)", cit]].filter(function(r){ return r[1]; });
+  var liabs = [["You owe suppliers (payables)", ap], ["VAT to pay", vatOn ? vat : 0], ["Withholding tax and social security to pay", wht], ["Company income tax so far (estimate)", cit]].filter(function(r){ return r[1]; });
   var tA = assets.reduce(function(s, r){ return s + r[1]; }, 0), tL = liabs.reduce(function(s, r){ return s + r[1]; }, 0);
   return { asOf: d, assets: assets, liabs: liabs, tA: tA, tL: tL, eq: tA - tL, stockAt: st ? st.d : "" };
 }
@@ -1281,14 +1281,14 @@ function taxFilings(u, B){
     var whtAmt = Math.round((s.ccats["Rent"] || 0) * 0.05 + (s.ccats["Marketing"] || 0) * 0.02 + (s.ccats["Other costs"] || 0) * 0.01);
     if (whtAmt){ var ws = st(/PND ?(3|53)/i); list.push({ k: "pnd3", form: "PND.3 / PND.53", name: "Withholding tax on rent and services", month: mName, key: key, amt: ws[1] ? -ws[1].a : whtAmt, due: ym + "15", st: ws[0], paidOn: ws[1] && ws[1].d, liab: 1 }); }
     if (R){
-      var ps = st(/PND ?1\b/i); if (R.tax) list.push({ k: "pnd1", form: "PND.1", name: "Salary tax withheld", month: mName, key: key, amt: ps[1] ? -ps[1].a : Math.round(R.tax), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ps[0] : "estimated", paidOn: ps[1] && ps[1].d, liab: 1 });
-      if (u.setup.sso !== "No"){ var ss = st(/SOCIAL|\bSSO\b/i); list.push({ k: "sso", form: "SPS 1-10", name: "Social security, you and your staff", month: mName, key: key, amt: ss[1] ? -ss[1].a : Math.round(R.sso * 2), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ss[0] : "estimated", paidOn: ss[1] && ss[1].d, liab: 1 }); }
+      var ps = st(/PND ?1\b/i); if (R.tax) list.push({ k: "pnd1", form: "PND.1", name: "Salary tax", month: mName, key: key, amt: ps[1] ? -ps[1].a : Math.round(R.tax), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ps[0] : "estimated", paidOn: ps[1] && ps[1].d, liab: 1 });
+      if (u.setup.sso !== "No"){ var ss = st(/SOCIAL|\bSSO\b/i); list.push({ k: "sso", form: "SPS 1-10", name: "Social security", month: mName, key: key, amt: ss[1] ? -ss[1].a : Math.round(R.sso * 2), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ss[0] : "estimated", paidOn: ss[1] && ss[1].d, liab: 1 }); }
     }
   });
   /* company income tax: half-year PND.51 and year-end PND.50, estimated from this year's profit so far */
   var yS = iso(new Date(A.getFullYear(), 0, 1)), Y = accSum(u, yS, B.asOf, links), mo = A.getMonth() + A.getDate() / 31, annual = Math.max(0, Y.kept / Math.max(1, mo) * 12);
   var cit = annual <= 300000 ? 0 : annual <= 3000000 ? (annual - 300000) * 0.15 : 405000 + (annual - 3000000) * 0.2, citYear = Math.round(cit * Math.min(12, mo) / 12);
-  list.push({ k: "pnd50", form: "PND.50", name: "Company income tax, full-year estimate", month: String(A.getFullYear()), key: "y" + A.getFullYear(), amt: Math.round(cit), due: (A.getFullYear() + 1) + "-05-30", st: "estimated", liab: 0 });
+  list.push({ k: "pnd50", form: "PND.50", name: "Company income tax", month: String(A.getFullYear()), key: "y" + A.getFullYear(), amt: Math.round(cit), due: (A.getFullYear() + 1) + "-05-30", st: "estimated", liab: 0 });
   return { list: list, citYear: citYear, annual: annual };
 }
 
@@ -2155,7 +2155,7 @@ function taxPack(u, B){
   var f = [];
   if (u.setup.vat !== "No") f.push(["VAT", "PP.30", p.tax[0], ym + "23"]);
   if (p.tax[1]) f.push(["Withholding tax on rent and services", "PND.3 / PND.53", p.tax[1], ym + "15"]);
-  if ((u.team || []).length){ f.push(["Salary tax withheld", "PND.1", R.tax, ym + "15"]); if (u.setup.sso !== "No") f.push(["Social security, you and your staff", "SSO 1-10", R.sso * 2, ym + "15"]); }
+  if ((u.team || []).length){ f.push(["Salary tax", "PND.1", R.tax, ym + "15"]); if (u.setup.sso !== "No") f.push(["Social security", "SPS 1-10", R.sso * 2, ym + "15"]); }
   return { key: p.key, name: p.name, forms: f, total: f.reduce(function(s, x){ return s + x[2]; }, 0), due: f.reduce(function(m, x){ return x[3] < m ? x[3] : m; }, "9999") };
 }
 function openTax(){
@@ -2163,7 +2163,7 @@ function openTax(){
   var k = "tax:" + T.key, done = u.done[k];
   var b = openGS("Taxes", T.name + " tax forms", "Prepared from your statements and payroll");
   var ul = el("div", "ptab tx3");
-  T.forms.forEach(function(f){ var r = el("div", "ptr"), n = el("span", "pn"); n.appendChild(el("b", "", f[1])); n.appendChild(el("small", "", f[0])); r.appendChild(n); r.appendChild(el("span", f[3] < today() && !done ? "bad" : "", "File by " + nice(f[3]))); r.appendChild(el("span", "num", baht(f[2]))); ul.appendChild(r); });
+  T.forms.forEach(function(f){ var r = el("div", "ptr"), n = el("span", "pn"); var nb = el("b", "", f[0]); nb.appendChild(el("span", "tech", " (" + techTx(f[1]) + ")")); n.appendChild(nb); r.appendChild(n); r.appendChild(el("span", f[3] < today() && !done ? "bad" : "", "File by " + nice(f[3]))); r.appendChild(el("span", "num", baht(f[2]))); ul.appendChild(r); });
   var tot = el("div", "ptr pt"); tot.appendChild(el("span", "", "To pay")); tot.appendChild(el("span", "")); tot.appendChild(el("span", "num", baht(T.total))); ul.appendChild(tot);
   b.appendChild(ul);
   b.appendChild(el("p", "tnote", "These are estimates from your bank lines. In the live app ThuraGirl's accountant checks them against your receipts before anything is filed."));
@@ -2178,8 +2178,8 @@ function moreTasks(u, B, out){
   var SC = stockDue(u); if (SC) out.push({ k: "stock:" + SC.end, ic: "i-doc", t: "Count your stock for " + SC.month, m: "Keeps cost of sales and profit right", late: { txt: SC.end < t ? lateTxt(addDays(SC.end, 3)) : "Count on " + nice(SC.end), cls: SC.end < t && diffDays(t, SC.end) > 3 ? "bad" : "warn" }, btn: "Count", rank: SC.end < t ? 2 : 3, fn: function(){ stockSheet(SC); },
     story: { h: "Count your stock for " + SC.month, p: "Close the month with what is on the shelves, so cost of goods sold and profit come out right." } });
   if (T && T.forms.length && !u.done["tax:" + T.key]){
-    out.push({ k: "tax:" + T.key, ic: "i-doc", t: T.name + " tax forms are ready", m: T.forms.map(function(f){ return f[1]; }).join(", "), amt: T.total, late: { txt: T.due < t ? lateTxt(T.due) : "File by " + nice(T.due), cls: T.due < t ? "bad" : diffDays(T.due, t) <= 3 ? "warn" : "" }, btn: "Approve", rank: T.due < t ? 2 : 3, fn: openTax,
-      story: { h: "Your " + T.name + " taxes are ready to file", p: T.forms.map(function(f){ return f[1] + " " + baht(f[2]); }).join(", ") + ". Approve and I file them before " + nice(T.due) + "." } });
+    out.push({ k: "tax:" + T.key, ic: "i-doc", t: T.name + " tax forms are ready", m: T.forms.map(function(f){ return f[0]; }).join(" · "), amt: T.total, late: { txt: T.due < t ? lateTxt(T.due) : "File by " + nice(T.due), cls: T.due < t ? "bad" : diffDays(T.due, t) <= 3 ? "warn" : "" }, btn: "Approve", rank: T.due < t ? 2 : 3, fn: openTax,
+      story: { h: "Your " + T.name + " taxes are ready to file", p: T.forms.map(function(f){ return f[0] + " " + baht(f[2]); }).join(", ") + ". Approve and I file them before " + nice(T.due) + "." } });
   }
   if (u.records && u.records.src === "dbd" && !u.records.ok) out.push({ k: "recs", ic: "i-doc", t: "Check your company records", m: u.records.miss ? "DBD didn't find them. Add them in Settings" : "Directors and shareholders from DBD", late: { txt: "Takes a minute", cls: "" }, btn: "Check", rank: 5, fn: function(){ setTab = "company"; go("settings"); } });
   if ((u.team || []).length && day(t).getDate() >= 18 && !u.done["pay:" + payKey()]){
@@ -2341,7 +2341,7 @@ function weekAhead(u, B){
   (u.bills || []).forEach(function(v){ if (!v.paid && v.due >= t && v.due <= end) ev.push([v.due, v.to, baht(v.amount), "out"]); });
   (u.invoices || []).forEach(function(v){ if (!v.paid && v.due >= t && v.due <= end) ev.push([v.due, v.to + " pays you", baht(invTotal(v)), "in"]); });
   if ((u.team || []).length && !u.done["pay:" + payKey()]){ var pd = payDay(); if (pd >= t && pd <= end) ev.push([pd, "Payroll", baht(payRun(u).net), "out"]); }
-  var T = taxPack(u, B); if (T && !u.done["tax:" + T.key]) T.forms.forEach(function(f){ if (f[3] >= t && f[3] <= end) ev.push([f[3], "File " + f[1], baht(f[2]), "out"]); });
+  var T = taxPack(u, B); if (T && !u.done["tax:" + T.key]) T.forms.forEach(function(f){ if (f[3] >= t && f[3] <= end) ev.push([f[3], "File " + f[0] + " (" + f[1] + ")", baht(f[2]), "out"]); });
   return ev;
 }
 function renderBrief(){
@@ -2872,7 +2872,7 @@ function tfaLogin(acc, done){
 }
 
 /* plan and billing: the page is ready; payments go through Beam once Surf's backend is live */
-var PLANS = [["standard", "Standard", 1999, ["200 documents a month", "500 bank and platform lines, 300 chat messages", "3 sign-ins, payroll for up to 10 staff", "VAT, withholding and SSO every month"]],
+var PLANS = [["standard", "Standard", 1999, ["200 documents a month", "500 bank and platform lines, 300 chat messages", "3 sign-ins, payroll for up to 10 staff", "VAT, withholding tax and social security every month"]],
   ["pro", "Pro", 3999, ["1,000 documents a month", "3,000 bank and platform lines, 1,500 chat messages", "10 sign-ins, payroll for up to 50 staff", "Everything in Standard, with higher limits"]]];
 function billingCard(u, root){
   var c = card("Your plan"), trialEnd = addDays(iso(new Date(u.created || Date.now())), 14), cur = u.plan || "";
@@ -3088,9 +3088,9 @@ var TH = {
   "Scan this in your authenticator app": "สแกนด้วยแอปยืนยันตัวตน", "Or type the key by hand.": "หรือพิมพ์คีย์เอง", "6-digit code from the app": "รหัส 6 หลักจากแอป", "Change password": "เปลี่ยนรหัสผ่าน",
   "Current password": "รหัสผ่านปัจจุบัน", "New password": "รหัสผ่านใหม่", "Type it again": "พิมพ์อีกครั้ง", "Update password": "อัปเดตรหัสผ่าน", "Your password is stored only as a salted hash.": "รหัสผ่านของคุณถูกเก็บเป็นค่าแฮชแบบ salt เท่านั้น",
   "Your plan": "แพ็กเกจของคุณ", "Standard": "Standard", "Pro": "Pro", "Most popular": "ยอดนิยม", "Choose Standard": "เลือก Standard", "Choose Pro": "เลือก Pro", "Switch to Pro": "เปลี่ยนเป็น Pro", "a month": "ต่อเดือน",
-  "Bookkeeping, up to 150 documents a month": "ทำบัญชี สูงสุด 150 เอกสารต่อเดือน", "VAT, withholding and SSO prepared every month": "เตรียม VAT ภาษีหัก ณ ที่จ่าย และประกันสังคมทุกเดือน", "Chat and LINE, unlimited": "แชตและ LINE ไม่จำกัด",
+  "Bookkeeping, up to 150 documents a month": "ทำบัญชี สูงสุด 150 เอกสารต่อเดือน", "VAT, withholding tax and social security prepared every month": "เตรียม VAT ภาษีหัก ณ ที่จ่าย และประกันสังคมทุกเดือน", "Chat and LINE, unlimited": "แชตและ LINE ไม่จำกัด",
   "Year-end closing with the auditor": "ปิดงบสิ้นปีกับผู้สอบบัญชี", "Everything in Standard, unlimited documents": "ทุกอย่างใน Standard เอกสารไม่จำกัด", "Payroll and more than one company": "เงินเดือน และดูแลได้มากกว่าหนึ่งบริษัท",
-  "200 documents a month": "เอกสาร 200 รายการต่อเดือน", "500 bank and platform lines, 300 chat messages": "รายการธนาคารและแพลตฟอร์ม 500 รายการ แชท 300 ข้อความ", "3 sign-ins, payroll for up to 10 staff": "ผู้ใช้ 3 คน เงินเดือนพนักงานสูงสุด 10 คน", "VAT, withholding and SSO every month": "VAT ภาษีหัก ณ ที่จ่าย และประกันสังคมทุกเดือน", "1,000 documents a month": "เอกสาร 1,000 รายการต่อเดือน", "3,000 bank and platform lines, 1,500 chat messages": "รายการธนาคารและแพลตฟอร์ม 3,000 รายการ แชท 1,500 ข้อความ", "10 sign-ins, payroll for up to 50 staff": "ผู้ใช้ 10 คน เงินเดือนพนักงานสูงสุด 50 คน", "Everything in Standard, with higher limits": "ทุกอย่างใน Standard พร้อมโควตาที่สูงกว่า", "Prices in baht, before VAT. Pay yearly and get 2 months free.": "ราคาเป็นบาท ยังไม่รวม VAT จ่ายรายปีรับฟรี 2 เดือน", "Company registration included": "รวมบริการจดทะเบียนบริษัท", "Prices are launch prices in baht, VAT included. Early customers keep them.": "ราคาเปิดตัวเป็นเงินบาท รวม VAT แล้ว ลูกค้ากลุ่มแรกได้ราคานี้ตลอด",
+  "200 documents a month": "เอกสาร 200 รายการต่อเดือน", "500 bank and platform lines, 300 chat messages": "รายการธนาคารและแพลตฟอร์ม 500 รายการ แชท 300 ข้อความ", "3 sign-ins, payroll for up to 10 staff": "ผู้ใช้ 3 คน เงินเดือนพนักงานสูงสุด 10 คน", "VAT, withholding tax and social security every month": "VAT ภาษีหัก ณ ที่จ่าย และประกันสังคมทุกเดือน", "1,000 documents a month": "เอกสาร 1,000 รายการต่อเดือน", "3,000 bank and platform lines, 1,500 chat messages": "รายการธนาคารและแพลตฟอร์ม 3,000 รายการ แชท 1,500 ข้อความ", "10 sign-ins, payroll for up to 50 staff": "ผู้ใช้ 10 คน เงินเดือนพนักงานสูงสุด 50 คน", "Everything in Standard, with higher limits": "ทุกอย่างใน Standard พร้อมโควตาที่สูงกว่า", "Prices in baht, before VAT. Pay yearly and get 2 months free.": "ราคาเป็นบาท ยังไม่รวม VAT จ่ายรายปีรับฟรี 2 เดือน", "Company registration included": "รวมบริการจดทะเบียนบริษัท", "Prices are launch prices in baht, VAT included. Early customers keep them.": "ราคาเปิดตัวเป็นเงินบาท รวม VAT แล้ว ลูกค้ากลุ่มแรกได้ราคานี้ตลอด",
   "Payment and receipts": "การชำระเงินและใบเสร็จ", "Pay by card or PromptPay through Beam, our payment partner. Card details are typed on Beam's page, never in ThuraGirl.": "จ่ายด้วยบัตรหรือพร้อมเพย์ผ่าน Beam พาร์ตเนอร์รับชำระเงินของธุระเกิร์ล ข้อมูลบัตรกรอกบนหน้าของ Beam ไม่ผ่านธุระเกิร์ล",
   "Continue to payment": "ไปที่การชำระเงิน", "Next you go to Beam's secure checkout to pay by card or PromptPay. Your plan starts as soon as Beam confirms the payment, and renews every month until you cancel.": "ขั้นต่อไปคุณจะไปหน้าชำระเงินที่ปลอดภัยของ Beam จ่ายด้วยบัตรหรือพร้อมเพย์ แพ็กเกจเริ่มทันทีที่ Beam ยืนยันการชำระ และต่ออายุทุกเดือนจนกว่าคุณจะยกเลิก",
   "Test build: Beam checkout is not connected yet, so this only records your choice.": "เวอร์ชันทดสอบ: ยังไม่ได้เชื่อมหน้าชำระเงิน Beam ตอนนี้จึงบันทึกแค่ตัวเลือกของคุณ",
@@ -3184,7 +3184,7 @@ var TH = {
   "Worth a look": "ควรดูสักหน่อย", "Coming up": "ใกล้ถึง", "That is everything for today. Enjoy your coffee. Ask me anything below.": "วันนี้มีแค่นี้ ดื่มกาแฟให้อร่อยนะคะ ถามได้ทุกเรื่องด้านล่างเลยค่ะ",
   "Nothing is late and nothing needs signing. I will tell you here when something does.": "ไม่มีอะไรเลยกำหนดและไม่มีอะไรต้องเซ็น ถ้ามีจะแจ้งตรงนี้ค่ะ",
   "No bills, invoices or filings fall due in the next seven days.": "เจ็ดวันข้างหน้าไม่มีบิล ใบแจ้งหนี้ หรือแบบภาษีที่ครบกำหนด",
-  "PDF": "PDF", "Share": "แชร์", "Print": "พิมพ์", "A statement in the standard TFRS for NPAEs layout: revenue, cost of sales, gross profit, expenses, tax and net profit.": "งบตามรูปแบบมาตรฐาน TFRS for NPAEs: รายได้ ต้นทุนขาย กำไรขั้นต้น ค่าใช้จ่าย ภาษี และกำไรสุทธิ",
+  "PDF": "PDF", "Share": "แชร์", "Print": "พิมพ์", "A statement in the standard layout that accountants and banks use (TFRS for NPAEs): revenue, cost of sales, gross profit, expenses, tax and net profit.": "งบตามรูปแบบมาตรฐานที่นักบัญชีและธนาคารใช้ (TFRS for NPAEs): รายได้ ต้นทุนขาย กำไรขั้นต้น ค่าใช้จ่าย ภาษี และกำไรสุทธิ",
   "Sharing isn't available here, so I saved the PDF instead": "อุปกรณ์นี้แชร์ไม่ได้ เลยบันทึกเป็น PDF ให้แทนค่ะ",
   "Customer": "ลูกค้า", "Supplier": "ซัพพลายเออร์", "Open": "ค้างอยู่", "Settled": "ชำระแล้ว", "New invoice": "ออกใบแจ้งหนี้ใหม่", "New bill": "เพิ่มบิลใหม่",
   "Pour yourself a coffee. Here is your business this morning, in about five minutes.": "ชงกาแฟสักแก้ว แล้วมาดูธุรกิจเช้านี้ด้วยกัน ใช้เวลาราว 5 นาที",
@@ -3695,7 +3695,7 @@ function plActions(root, F){
   a.appendChild(btn("pill soft", L("Share", "แชร์"), function(){ plShare(F); }, "i-up"));
   a.appendChild(btn("pill soft", L("Print", "พิมพ์"), function(){ plPrint(F); }, "i-receipt"));
   root.appendChild(a);
-  root.appendChild(el("p", "tnote", T_("A statement in the standard TFRS for NPAEs layout: revenue, cost of sales, gross profit, expenses, tax and net profit.")));
+  root.appendChild(el("p", "tnote", T_("A statement in the standard layout that accountants and banks use (TFRS for NPAEs): revenue, cost of sales, gross profit, expenses, tax and net profit.")));
 }
 /* ── get started: keep nudging new users to sync, because syncing is what fills the app ── */
 var BOOKS_K = ["flow", "peak", "tgbooks"], SALES_K = ["loyverse", "ocha", "foodstory", "wongnai", "grab", "lineman", "shopee", "lazada", "tiktok"];
@@ -4181,7 +4181,7 @@ plCard = function(F){
   block(L("Costs", "ค่าใช้จ่าย"), F.expMix, F.exp, "out");
   var k = F.rev - F.exp, t = el("div", "pl-t" + (k < 0 ? " neg" : "")); t.appendChild(el("span", "", k < 0 ? L("Loss", "ขาดทุน") : L("Profit before tax", "กำไรก่อนภาษี")));
   var v = el("div", "pl-tv"); v.appendChild(el("b", "num", (k < 0 ? "−" : "") + baht(Math.abs(k)))); if (F.rev) v.appendChild(el("small", "num", (k / F.rev * 100).toFixed(1) + L("% of revenue", "% ของรายได้"))); t.appendChild(v); root.appendChild(t);
-  root.appendChild(el("p", "tnote", L("Accrual basis: sales count when invoiced, even if unpaid. Stock counts when it is used, not when bought. VAT and withholding tax are owed to the Revenue Department, so they are not costs.", "เกณฑ์คงค้าง: นับยอดขายเมื่อออกใบแจ้งหนี้ แม้ยังไม่ได้รับเงิน นับสต็อกเมื่อใช้ ไม่ใช่เมื่อซื้อ VAT และภาษีหัก ณ ที่จ่ายเป็นเงินที่ต้องนำส่งกรมสรรพากร จึงไม่ใช่ค่าใช้จ่าย")));
+  root.appendChild(el("p", "tnote", L("Sales count when invoiced, even if unpaid, and stock counts when it is used, not when bought (accrual basis). VAT and withholding tax are owed to the Revenue Department, so they are not costs.", "นับยอดขายเมื่อออกใบแจ้งหนี้ แม้ยังไม่ได้รับเงิน และนับสต็อกเมื่อใช้ ไม่ใช่เมื่อซื้อ (เกณฑ์คงค้าง) VAT และภาษีหัก ณ ที่จ่ายเป็นเงินที่ต้องนำส่งกรมสรรพากร จึงไม่ใช่ค่าใช้จ่าย")));
   plActions(root, F);
 };
 function cogsSheet(F){
@@ -4222,7 +4222,7 @@ function bsCard(u, B){
   var acts = el("div", "pl-acts"); acts.appendChild(btn("pill soft", L("Print or PDF", "พิมพ์หรือ PDF"), function(){ bsPrint(S); }, "i-receipt")); c.appendChild(acts);
   var pl = $("#b-money .plB"); if (pl && pl.parentNode) pl.parentNode.insertBefore(c, pl.nextSibling);
 }
-var BS_TH = { "Cash at bank": "เงินฝากธนาคาร", "Owed to you (receivables)": "ลูกหนี้การค้า", "Stock on hand": "สินค้าคงเหลือ", "Equipment": "อุปกรณ์", "You owe suppliers (payables)": "เจ้าหนี้การค้า", "VAT to pay": "ภาษีมูลค่าเพิ่มค้างจ่าย", "Withholding tax and SSO to pay": "ภาษีหัก ณ ที่จ่ายและประกันสังคมค้างจ่าย", "Company income tax so far (estimate)": "ภาษีเงินได้นิติบุคคลสะสมถึงวันนี้ (ประมาณการ)" };
+var BS_TH = { "Cash at bank": "เงินฝากธนาคาร", "Owed to you (receivables)": "ลูกหนี้การค้า", "Stock on hand": "สินค้าคงเหลือ", "Equipment": "อุปกรณ์", "You owe suppliers (payables)": "เจ้าหนี้การค้า", "VAT to pay": "ภาษีมูลค่าเพิ่มค้างจ่าย", "Withholding tax and social security to pay": "ภาษีหัก ณ ที่จ่ายและประกันสังคมค้างจ่าย", "Company income tax so far (estimate)": "ภาษีเงินได้นิติบุคคลสะสมถึงวันนี้ (ประมาณการ)" };
 function bsPrint(S){
   var u = me(), th = lang() === "th", rows = [];
   function r(k, en, tl, a, i){ rows.push({ k: k, t: th ? tl : en, a: a, i: i || 0 }); }
@@ -4238,20 +4238,20 @@ function bsPrint(S){
 var FORM_TH = { "PP.30": "ภ.พ.30", "PND.3 / PND.53": "ภ.ง.ด.3 / ภ.ง.ด.53", "PND.1": "ภ.ง.ด.1", "SPS 1-10": "สปส.1-10", "PND.50": "ภ.ง.ด.50", "PND.51": "ภ.ง.ด.51" };
 function formTx(f){ return L(f.form, FORM_TH[f.form] || f.form); }
 function perTx(f){ return f.k === "pnd50" ? L(f.month, String(+f.month + 543)) : monTx(f.month); }
-var TAX_TH = { "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ", "Salary tax withheld": "ภาษีเงินเดือนหัก ณ ที่จ่าย", "Social security, you and your staff": "ประกันสังคม ส่วนของคุณและพนักงาน", "Company income tax, full-year estimate": "ภาษีเงินได้นิติบุคคล ประมาณการทั้งปี" };
+var TAX_TH = { "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ", "Salary tax": "ภาษีเงินเดือน", "Social security": "ประกันสังคม", "Company income tax": "ภาษีเงินได้นิติบุคคล" };
 var ST_L = { estimated: ["Estimated", "ประมาณการ"], confirmed: ["Confirmed", "ยืนยันแล้ว"], filed: ["Filed", "ยื่นแล้ว"], paid: ["Paid", "จ่ายแล้ว"] };
 function stChip(st){ return el("span", "txs " + st, L(ST_L[st][0], ST_L[st][1])); }
 function taxCard(u, B){
   var c = $("#b-money .taxB"); if (!c) return; NIx(c); c.textContent = "";
   var T = taxFilings(u, B), open = T.list.filter(function(f){ return f.st !== "paid" && f.liab; }), due = open.reduce(function(s, f){ return s + f.amt; }, 0);
   var h = el("div", "cardh"); h.appendChild(el("h2", "", L("Taxes", "ภาษี"))); var tt = el("span", "tot num", baht(due)); h.appendChild(tt);
-  h.appendChild(el("div", "sub", L("Still to pay, filings below", "ยอดที่ยังต้องจ่าย ตามแบบด้านล่าง"))); c.appendChild(h);
+  h.appendChild(el("div", "sub", L("Still to pay, each tax below", "ยอดที่ยังต้องจ่าย แยกตามภาษีด้านล่าง"))); c.appendChild(h);
   var steps = el("div", "tx-steps"); ["estimated", "confirmed", "filed", "paid"].forEach(function(s, i){ steps.appendChild(stChip(s)); if (i < 3) steps.appendChild(el("i", "tx-ar")); }); c.appendChild(steps);
   var ul = el("ul", "txl"), paid = T.list.filter(function(f){ return f.st === "paid"; });
   function row(f){
     var li = el("li", "tap"); li.tabIndex = 0; li.setAttribute("role", "button");
-    var tx = el("div"); tx.appendChild(el("b", "", formTx(f) + " · " + perTx(f)));
-    tx.appendChild(el("small", "", L(f.name, TAX_TH[f.name] || f.name) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + nice(f.due), "ครบกำหนด " + dmy(f.due)))));
+    var tx = el("div"), nb = el("b", "", L(f.name, TAX_TH[f.name] || f.name)); nb.appendChild(el("span", "tech", " (" + formTx(f) + ")")); tx.appendChild(nb);
+    tx.appendChild(el("small", "", perTx(f) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + nice(f.due), "ครบกำหนด " + dmy(f.due)))));
     li.appendChild(tx); var r = el("div", "txr"); r.appendChild(el("span", "num", baht(f.amt))); r.appendChild(stChip(f.st)); li.appendChild(r);
     var openIt = function(){ taxSheet(u, f); };
     li.addEventListener("click", openIt); li.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openIt(); } });
@@ -4267,7 +4267,7 @@ function taxCard(u, B){
   }
 }
 function taxSheet(u, f){
-  var b = openGS(formTx(f), L(f.name, TAX_TH[f.name] || f.name), perTx(f) + " · " + baht(f.amt)); NIx(b);
+  var b = openGS(L("Taxes", "ภาษี"), L(f.name, TAX_TH[f.name] || f.name), perTx(f) + " · " + baht(f.amt)); gsTech(formTx(f)); NIx(b);
   var tl = el("div", "tx-tl"), order = ["estimated", "confirmed", "filed", "paid"], at = order.indexOf(f.st);
   var DESC = { estimated: L("Worked out from the books so far. It moves until the month closes.", "คำนวณจากบัญชีถึงตอนนี้ ตัวเลขยังเปลี่ยนได้จนกว่าจะปิดเดือน"), confirmed: L("Month closed. The figure is final and ready for you to approve.", "ปิดเดือนแล้ว ตัวเลขสุดท้ายพร้อมให้คุณอนุมัติ"), filed: L("Sent to the Revenue Department.", "ยื่นต่อกรมสรรพากรแล้ว"), paid: L("The payment is in your bank statement.", "พบรายการจ่ายในรายการเดินบัญชีแล้ว") };
   order.forEach(function(s, i){ var r = el("div", "tx-st" + (i <= at ? " on" : "")); r.appendChild(el("i")); var t = el("div"); t.appendChild(el("b", "", L(ST_L[s][0], ST_L[s][1]))); t.appendChild(el("small", "", DESC[s])); r.appendChild(t); tl.appendChild(r); });
@@ -4887,10 +4887,10 @@ moreTasks = function(u, B, out){
   }
   u.team.forEach(function(p){
     if (p.sso !== "no" && !p.dir && !p.ssoNo && p.start && !p.left){ var due = addDays(p.start, 30);
-      out.push({ k: "sso-in:" + p.id, ic: "i-users", t: "Register " + p.name + " with Social Security", m: "Within 30 days of starting", late: { txt: lateTxt(due), cls: due < t ? "bad" : diffDays(due, t) <= 7 ? "warn" : "" }, btn: "Add number", rank: due < t ? 2 : 4, fn: function(){ go("team"); editPerson(u, p); },
+      out.push({ k: "sso-in:" + p.id, ic: "i-users", t: "Register " + p.name + " with Social Security", m: "Within 30 days of starting (SPS 1-03)", late: { txt: lateTxt(due), cls: due < t ? "bad" : diffDays(due, t) <= 7 ? "warn" : "" }, btn: "Add number", rank: due < t ? 2 : 4, fn: function(){ go("team"); editPerson(u, p); },
         story: { h: p.name + " needs registering with Social Security", p: "Within 30 days of starting, by " + nice(due) + ". Add their social security number when it's done." } }); }
     if (p.left && !u.done["sso-out:" + p.id]){ var ld = day(p.left), due2 = iso(new Date(ld.getFullYear(), ld.getMonth() + 1, 15));
-      out.push({ k: "sso-out:" + p.id, ic: "i-users", t: "Report " + p.name + " leaving to Social Security", m: "Your CPA partner prepares the forms", late: { txt: lateTxt(due2), cls: due2 < t ? "bad" : "" }, btn: "Done", rank: 4, fn: function(){ u.done["sso-out:" + p.id] = Date.now(); save(); refresh(); toast("Marked as reported"); },
+      out.push({ k: "sso-out:" + p.id, ic: "i-users", t: "Report " + p.name + " leaving to Social Security", m: "Your CPA partner prepares the form (SPS 6-09)", late: { txt: lateTxt(due2), cls: due2 < t ? "bad" : "" }, btn: "Done", rank: 4, fn: function(){ u.done["sso-out:" + p.id] = Date.now(); save(); refresh(); toast("Marked as reported"); },
         story: { h: p.name + " is leaving", p: "Report it to Social Security by " + nice(due2) + ". Your CPA partner works out any severance." } }); }
     if (p.foreign && !p.left) [["permitExp", "work permit"], ["visaExp", "visa"]].forEach(function(f){ var ex = p.foreign[f[0]]; if (!ex) return; var left = diffDays(ex, t);
       if (left <= 60 && !u.done["wp:" + p.id + f[0] + ex]) out.push({ k: "wp:" + p.id + f[0] + ex, ic: "i-alert", t: p.name + "'s " + f[1] + " ends " + nice(ex), m: "Renew before it ends", late: { txt: left < 0 ? "Ended" : "In " + left + " days", cls: left <= 7 ? "bad" : left <= 30 ? "warn" : "" }, btn: "Update", rank: left <= 7 ? 2 : 5, fn: function(){ go("team"); editPerson(u, p); },
@@ -4914,7 +4914,7 @@ moreTasks = function(u, B, out){
     "Payroll": "เงินเดือน", "Kitchen helper": "ผู้ช่วยครัว", "Dishwasher": "พนักงานล้างจาน", "Payslip": "สลิปเงินเดือน", "Team": "ทีม", "Staff": "พนักงาน",
     "Pay your staff": "จ่ายเงินเดือนพนักงาน", "Payroll is approved": "อนุมัติเงินเดือนแล้ว", "Download the bank file and upload it in business banking.": "ดาวน์โหลดไฟล์โอนเงินแล้วอัปโหลดในบริการธนาคารธุรกิจ",
     "Pay": "จ่าย", "Done": "เสร็จแล้ว", "Update": "อัปเดต", "Add": "เพิ่ม", "Got it": "รับทราบ", "Add number": "ใส่เลข",
-    "Within 30 days of starting": "ภายใน 30 วันนับจากวันเริ่มงาน", "Your CPA partner prepares the forms": "ผู้สอบบัญชีเตรียมแบบฟอร์มให้",
+    "Within 30 days of starting (SPS 1-03)": "ภายใน 30 วันนับจากวันเริ่มงาน (สปส.1-03)", "Your CPA partner prepares the form (SPS 6-09)": "ผู้สอบบัญชีเตรียมแบบฟอร์มให้ (สปส.6-09)",
     "Renew before it ends": "ต่ออายุก่อนหมด", "Ended": "หมดอายุแล้ว", "From 120 days of work, severance rights begin": "ทำงานครบ 120 วัน เริ่มมีสิทธิ์ได้ค่าชดเชย",
     "Tax uses the standard allowances": "ภาษีคิดจากค่าลดหย่อนพื้นฐาน", "Send the provident fund money": "ส่งเงินเข้ากองทุนสำรองเลี้ยงชีพ", "Staff and company contributions": "เงินสะสมของพนักงานและเงินสมทบของบริษัท",
     "Within 3 working days of pay day": "ภายใน 3 วันทำงานหลังวันจ่ายเงินเดือน", "Marked as reported": "ทำเครื่องหมายว่าแจ้งแล้ว", "Marked as sent": "ทำเครื่องหมายว่าส่งแล้ว"
@@ -5020,7 +5020,7 @@ function openYear(yr){
   b.setAttribute("data-noi18n", "");
   regTable(b, [L("Person", "พนักงาน"), L("Gross", "ค่าจ้างรวม"), L("Tax", "ภาษี"), L("Social sec.", "ประกันสังคม")],
     rows.map(function(r){ return [r.name, r.gross, r.tax, r.sso, L(r.n + (r.n === 1 ? " month" : " months"), r.n + " เดือน")]; }), [tt.gross, tt.tax, tt.sso]);
-  b.appendChild(el("p", "tnote", L("Your CPA partner uses these yearly figures for each person's tax certificate and the yearly returns. Nothing for you to fill in.", "ผู้สอบบัญชีใช้ยอดทั้งปีนี้ออกหนังสือรับรองภาษีของแต่ละคนและยื่นแบบประจำปีให้ คุณไม่ต้องกรอกอะไร")));
+  b.appendChild(el("p", "tnote", L("Your CPA partner uses these yearly figures for each person's tax certificate (50 Tawi) and the yearly salary tax summary (PND.1 Kor). Nothing for you to fill in.", "ผู้สอบบัญชีใช้ยอดทั้งปีนี้ออกหนังสือรับรองภาษีของแต่ละคน (50 ทวิ) และยื่นสรุปภาษีเงินเดือนประจำปี (ภ.ง.ด.1ก) ให้ คุณไม่ต้องกรอกอะไร")));
   b.appendChild(foot(btn("pill soft", L("Download for Excel", "ดาวน์โหลดเป็น Excel"), function(){
     var out = [["Name ชื่อ", "Months เดือน", "Gross pay ค่าจ้างรวม", "Salary tax ภาษีเงินเดือน", "Social security ประกันสังคม", "Provident fund กองทุนสำรองเลี้ยงชีพ", "Net pay รับสุทธิ"]];
     rows.forEach(function(r){ out.push([r.name, r.n, r.gross, r.tax, r.sso, r.pvd, r.net]); }); out.push(["Total รวม", "", tt.gross, tt.tax, tt.sso, tt.pvd, tt.net]); hrSheetOut("payroll-" + yr + "-by-person.xlsx", out);
@@ -5104,7 +5104,7 @@ function payTaxCard(u, root){
   var wrap = el("div", "hrrun");
   list.forEach(function(f){
     var r = el("button", "hrr"); r.type = "button"; var a = el("div", "a");
-    a.appendChild(el("b", "", L(HR_TAXN[f.k][0], HR_TAXN[f.k][1]) + " · " + hrT(f.month)));
+    var nb = el("b", "", L(HR_TAXN[f.k][0], HR_TAXN[f.k][1])); nb.appendChild(el("span", "tech", " (" + techTx(f.form) + ")")); nb.appendChild(document.createTextNode(" · " + hrT(f.month))); a.appendChild(nb);
     a.appendChild(el("small", "", f.st === "paid" ? L("Paid " + nice(f.paidOn), "จ่ายแล้ว " + dates(nice(f.paidOn))) + (H.rcpt && H.rcpt[hrRcptKey(f)] ? L(" · receipt kept", " · เก็บใบเสร็จแล้ว") : "") : L("Pay by " + nice(f.due), "จ่ายภายใน " + dates(nice(f.due)))));
     r.appendChild(a); var rt = el("span", "hrtx"); rt.appendChild(el("span", "num", baht(f.amt))); rt.appendChild(el("span", "txs " + f.st, L(HR_TAXS[f.st][0], HR_TAXS[f.st][1]))); r.appendChild(rt);
     r.addEventListener("click", function(){ openPayTax(f); }); wrap.appendChild(r);
@@ -5119,7 +5119,7 @@ function authRow(u){
 }
 function openPayTax(f){
   var u = me(), H = hrEnsure(u), key = hrRcptKey(f), nm = L(HR_TAXN[f.k][0], HR_TAXN[f.k][1]);
-  var b = openGS(L("Payroll", "เงินเดือน"), nm + " · " + hrT(f.month), baht(f.amt)); b.setAttribute("data-noi18n", "");
+  var b = openGS(L("Payroll", "เงินเดือน"), nm, hrT(f.month) + " · " + baht(f.amt)); gsTech(techTx(f.form)); b.setAttribute("data-noi18n", "");
   var order = ["estimated", "confirmed", "filed", "paid"], at = order.indexOf(f.st), tl = el("div", "tx-tl");
   var DESC = { estimated: f.st === "estimated" ? L("Worked out from this month's pay. It can still change until payroll is approved.", "คิดจากเงินเดือนเดือนนี้ ยังเปลี่ยนได้จนกว่าจะอนุมัติเงินเดือน") : L("Worked out from the month's approved pay.", "คิดจากเงินเดือนที่อนุมัติแล้วของเดือนนั้น"),
     confirmed: L("Final figure. ThuraGirl has prepared the filing and sent it to your CPA partner to check and file.", "ยอดสุดท้าย ธุระเกิร์ลเตรียมเอกสารและส่งให้ผู้สอบบัญชีตรวจและยื่นแล้ว"),
@@ -5166,6 +5166,13 @@ moreTasks = function(u, B, out){
   for (var k in X) if (!TH.hasOwnProperty(k)) TH[k] = X[k];
   RULES.push([/^Pay (salary tax|social security) for (.+)$/, function(m){ return "จ่าย" + (m[1] === "salary tax" ? "ภาษีเงินเดือน" : "ประกันสังคม") + "ของ" + T(m[2]); }], [/^Pay by (.+)$/, function(m){ return "จ่ายภายใน " + dates(m[1]); }]);
 })();
+
+/* plain words first, the technical name as a small bracketed remark (Chet, 30 Nov 2026) */
+function gsTech(code){ $("#gs-t").appendChild(el("span", "tech", " (" + code + ")")); }
+function techTx(form){ return lang() === "th" ? (FORM_TH[form] || form) : form; }
+(function(){ var N = { "Salary tax": "ภาษีเงินเดือน", "Social security": "ประกันสังคม", "Company income tax": "ภาษีเงินได้นิติบุคคล", "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ" }; for (var n in N) if (!TH.hasOwnProperty(n)) TH[n] = N[n];
+  for (var k in FORM_TH){ var a = "(" + k + ")"; if (!TH.hasOwnProperty(a)) TH[a] = "(" + FORM_TH[k] + ")"; }
+  RULES.push([/^File (.+) \((.+)\)$/, function(m){ return "ยื่น" + T(m[1]) + " (" + (FORM_TH[m[2]] || m[2]) + ")"; }]); })();
 /* Chat actions in natural words, English and Thai: make an invoice, pay a bill, run payroll, log leave.
    Questions about amounts ("how much did I pay ...", "จ่ายค่าไฟไปเท่าไหร่") still go to the answers, not to an action. */
 var ASKING = /how much|how many|what did|when did|did i|เท่าไหร่|เท่าไร|กี่|ไหม|มั้ย|หรือยัง|ยังไง|อะไรบ้าง|\?/i;

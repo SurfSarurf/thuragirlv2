@@ -85,7 +85,7 @@ function openYear(yr){
   b.setAttribute("data-noi18n", "");
   regTable(b, [L("Person", "พนักงาน"), L("Gross", "ค่าจ้างรวม"), L("Tax", "ภาษี"), L("Social sec.", "ประกันสังคม")],
     rows.map(function(r){ return [r.name, r.gross, r.tax, r.sso, L(r.n + (r.n === 1 ? " month" : " months"), r.n + " เดือน")]; }), [tt.gross, tt.tax, tt.sso]);
-  b.appendChild(el("p", "tnote", L("Your CPA partner uses these yearly figures for each person's tax certificate and the yearly returns. Nothing for you to fill in.", "ผู้สอบบัญชีใช้ยอดทั้งปีนี้ออกหนังสือรับรองภาษีของแต่ละคนและยื่นแบบประจำปีให้ คุณไม่ต้องกรอกอะไร")));
+  b.appendChild(el("p", "tnote", L("Your CPA partner uses these yearly figures for each person's tax certificate (50 Tawi) and the yearly salary tax summary (PND.1 Kor). Nothing for you to fill in.", "ผู้สอบบัญชีใช้ยอดทั้งปีนี้ออกหนังสือรับรองภาษีของแต่ละคน (50 ทวิ) และยื่นสรุปภาษีเงินเดือนประจำปี (ภ.ง.ด.1ก) ให้ คุณไม่ต้องกรอกอะไร")));
   b.appendChild(foot(btn("pill soft", L("Download for Excel", "ดาวน์โหลดเป็น Excel"), function(){
     var out = [["Name ชื่อ", "Months เดือน", "Gross pay ค่าจ้างรวม", "Salary tax ภาษีเงินเดือน", "Social security ประกันสังคม", "Provident fund กองทุนสำรองเลี้ยงชีพ", "Net pay รับสุทธิ"]];
     rows.forEach(function(r){ out.push([r.name, r.n, r.gross, r.tax, r.sso, r.pvd, r.net]); }); out.push(["Total รวม", "", tt.gross, tt.tax, tt.sso, tt.pvd, tt.net]); hrSheetOut("payroll-" + yr + "-by-person.xlsx", out);
@@ -169,7 +169,7 @@ function payTaxCard(u, root){
   var wrap = el("div", "hrrun");
   list.forEach(function(f){
     var r = el("button", "hrr"); r.type = "button"; var a = el("div", "a");
-    a.appendChild(el("b", "", L(HR_TAXN[f.k][0], HR_TAXN[f.k][1]) + " · " + hrT(f.month)));
+    var nb = el("b", "", L(HR_TAXN[f.k][0], HR_TAXN[f.k][1])); nb.appendChild(el("span", "tech", " (" + techTx(f.form) + ")")); nb.appendChild(document.createTextNode(" · " + hrT(f.month))); a.appendChild(nb);
     a.appendChild(el("small", "", f.st === "paid" ? L("Paid " + nice(f.paidOn), "จ่ายแล้ว " + dates(nice(f.paidOn))) + (H.rcpt && H.rcpt[hrRcptKey(f)] ? L(" · receipt kept", " · เก็บใบเสร็จแล้ว") : "") : L("Pay by " + nice(f.due), "จ่ายภายใน " + dates(nice(f.due)))));
     r.appendChild(a); var rt = el("span", "hrtx"); rt.appendChild(el("span", "num", baht(f.amt))); rt.appendChild(el("span", "txs " + f.st, L(HR_TAXS[f.st][0], HR_TAXS[f.st][1]))); r.appendChild(rt);
     r.addEventListener("click", function(){ openPayTax(f); }); wrap.appendChild(r);
@@ -184,7 +184,7 @@ function authRow(u){
 }
 function openPayTax(f){
   var u = me(), H = hrEnsure(u), key = hrRcptKey(f), nm = L(HR_TAXN[f.k][0], HR_TAXN[f.k][1]);
-  var b = openGS(L("Payroll", "เงินเดือน"), nm + " · " + hrT(f.month), baht(f.amt)); b.setAttribute("data-noi18n", "");
+  var b = openGS(L("Payroll", "เงินเดือน"), nm, hrT(f.month) + " · " + baht(f.amt)); gsTech(techTx(f.form)); b.setAttribute("data-noi18n", "");
   var order = ["estimated", "confirmed", "filed", "paid"], at = order.indexOf(f.st), tl = el("div", "tx-tl");
   var DESC = { estimated: f.st === "estimated" ? L("Worked out from this month's pay. It can still change until payroll is approved.", "คิดจากเงินเดือนเดือนนี้ ยังเปลี่ยนได้จนกว่าจะอนุมัติเงินเดือน") : L("Worked out from the month's approved pay.", "คิดจากเงินเดือนที่อนุมัติแล้วของเดือนนั้น"),
     confirmed: L("Final figure. ThuraGirl has prepared the filing and sent it to your CPA partner to check and file.", "ยอดสุดท้าย ธุระเกิร์ลเตรียมเอกสารและส่งให้ผู้สอบบัญชีตรวจและยื่นแล้ว"),
@@ -231,3 +231,10 @@ moreTasks = function(u, B, out){
   for (var k in X) if (!TH.hasOwnProperty(k)) TH[k] = X[k];
   RULES.push([/^Pay (salary tax|social security) for (.+)$/, function(m){ return "จ่าย" + (m[1] === "salary tax" ? "ภาษีเงินเดือน" : "ประกันสังคม") + "ของ" + T(m[2]); }], [/^Pay by (.+)$/, function(m){ return "จ่ายภายใน " + dates(m[1]); }]);
 })();
+
+/* plain words first, the technical name as a small bracketed remark (Chet, 30 Nov 2026) */
+function gsTech(code){ $("#gs-t").appendChild(el("span", "tech", " (" + code + ")")); }
+function techTx(form){ return lang() === "th" ? (FORM_TH[form] || form) : form; }
+(function(){ var N = { "Salary tax": "ภาษีเงินเดือน", "Social security": "ประกันสังคม", "Company income tax": "ภาษีเงินได้นิติบุคคล", "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ" }; for (var n in N) if (!TH.hasOwnProperty(n)) TH[n] = N[n];
+  for (var k in FORM_TH){ var a = "(" + k + ")"; if (!TH.hasOwnProperty(a)) TH[a] = "(" + FORM_TH[k] + ")"; }
+  RULES.push([/^File (.+) \((.+)\)$/, function(m){ return "ยื่น" + T(m[1]) + " (" + (FORM_TH[m[2]] || m[2]) + ")"; }]); })();
