@@ -54,6 +54,7 @@
   html[lang="th"] .en,html:not([lang="th"]) .th{display:none!important}
   .nw{white-space:nowrap}
   @media (max-width:360px){.nw{white-space:normal}}
+  @media (max-width:360px){.pr .lb .nw{white-space:nowrap}}
   .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none}
@@ -493,6 +494,7 @@
   .pr>*{padding:15px clamp(8px,2vw,24px);display:flex;align-items:center;justify-content:center;text-align:center}
   .pr>.lb{justify-content:flex-start;text-align:left;font-weight:600;font-size:15.5px;line-height:1.4;color:var(--ink2)}
   .pr>b{font:800 18px/1.2 var(--body);font-variant-numeric:tabular-nums}
+  .pr .hn{display:block;margin-top:3px;font-weight:500;font-size:13px;line-height:1.4;color:var(--mute)}
   .pr>:nth-child(3){background:var(--mint)}
   .pr+.pr>*{border-top:1px solid rgba(15,21,20,.08)}
   .pr.hd>:nth-child(3){border-radius:24px 24px 0 0}
@@ -517,6 +519,7 @@
     .pr{grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,.9fr)}
     .pr>*{padding:13px 8px}
     .pr>.lb{font-size:14px;padding-left:10px}
+    .pr .hn{font-size:12px}
     .pr>b{font-size:16px}
     .pr .nm{font-size:21px}
     .pr .for{font-size:12.5px}
