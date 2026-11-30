@@ -6279,7 +6279,7 @@ brain = (function(orig){
         "ไม่ต้องยื่นเองค่ะ ผู้สอบบัญชียื่นให้ ธุระเกิร์ลจะแจ้งให้อนุมัติและจ่าย: " + fs.map(function(f){ return (TAX_TH[f.name] || f.name) + " " + baht(f.amt) + " (ครบกำหนด " + dmy(f.due) + ")"; }).join(", ") + " ดูแต่ละรายการได้ที่หัวข้อภาษีในหน้าการเงินค่ะ");
     }
     if (/what (should|do) i (need to )?do|to-?do|what needs|need(s)? me|anything (for me|i need)|ต้องทำอะไร|มีอะไรต้องทำ|มีอะไรรอ/.test(t)){
-      var ts = tasks(u).slice(0, 3), all = tasks(u).length + laterBills(u).length;
+      var ts = tasks(u).slice(0, 3), all = tasks(u).length + laterBills(u).length + (B.pack && !(u.done || {})["rev:" + B.pack.key] ? 1 : 0);
       if (!ts.length) return L("Nothing needs you right now. Everything is up to date.", "ตอนนี้ไม่มีเรื่องที่ต้องทำค่ะ ทุกอย่างเรียบร้อย");
       return L((all === 1 ? "One thing needs you" : all + " things need you") + ". Start with: " + ts.map(function(x){ return x.t; }).join("; ") + ". They are all under Needs you on Home.",
         "มี " + all + " เรื่องที่รอคุณอยู่ เริ่มจาก: " + ts.map(function(x){ return T(x.t); }).join("; ") + " ดูทั้งหมดได้ที่หัวข้อ \"รอคุณอยู่\" ในหน้าหลักค่ะ");
