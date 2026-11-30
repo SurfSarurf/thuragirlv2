@@ -153,10 +153,14 @@ teamCard = function(u, root){
   c.appendChild(ch); root.appendChild(c);
   if (u.team.length) timeCard(u, root);
 };
+var hrLogAll = false;
 function timeCard(u, root){
   var H = hrEnsure(u), per = hrPeriod(u, payKey()), c = card("Leave and time this month"), list = H.log.filter(function(e){ return e.from >= per[0] && e.from <= per[1]; }).sort(function(a, b){ return a.from < b.from ? -1 : 1; });
   c.appendChild(el("p", "st-p", L("Everyone is counted as working their normal days. Log only what was different: leave, absences, overtime, holiday work.", "ทุกคนนับว่ามาทำงานตามปกติ บันทึกเฉพาะที่ต่างไป เช่น วันลา ขาดงาน โอที หรือทำงานวันหยุด")));
   var rows = el("div", "ob-rows");
+  /* the three latest show; the rest are one tap away */
+  list = list.filter(function(e){ return u.team.some(function(x){ return x.id === e.pid; }); });
+  var all = list.length, few = all > 4 && !hrLogAll; if (few) list = list.slice(-3);
   list.forEach(function(e){
     var p = u.team.filter(function(x){ return x.id === e.pid; })[0]; if (!p) return; var K = hrKind(e.kind);
     var r = el("div", "ob-row"), t = el("div", "tx"), nb = el("b", "", p.name); nb.setAttribute("data-noi18n", ""); t.appendChild(nb);
@@ -165,6 +169,7 @@ function timeCard(u, root){
   });
   if (!list.length) rows.appendChild(el("p", "tnote", L("Nothing logged this month.", "เดือนนี้ยังไม่มีรายการ")));
   c.appendChild(rows);
+  if (all > 4){ var mo = el("button", "alt hr-more", few ? L("See all " + all, "ดูทั้งหมด " + all + " รายการ") : L("Show fewer", "แสดงน้อยลง")); mo.type = "button"; mo.setAttribute("data-noi18n", ""); mo.addEventListener("click", function(){ hrLogAll = few; hrRe(); }); c.appendChild(mo); }
   var ch = el("div", "chips duo"); ch.appendChild(btn("pill soft act", "Log leave or time", function(){ openLog(); })); ch.appendChild(btn("pill soft act", "Upload time clock file", openClock));
   c.appendChild(ch); root.appendChild(c);
 }
@@ -445,7 +450,7 @@ function payCard(u, root){
   c.appendChild(nums);
   var ch = el("div", "chips");
   ch.appendChild(btn("pill acc", paid ? L("See payroll", "ดูเงินเดือน") : ap ? L("Pay your staff", "จ่ายเงินเดือนพนักงาน") : L("Check and approve", "ตรวจและอนุมัติ"), openPayroll));
-  ch.appendChild(btn("pill soft act", L("Log leave or time", "บันทึกวันลาหรือเวลา"), function(){ openLog(); }));
+  /* one action here. Logging leave lives in its own card just below */
   c.appendChild(ch); root.appendChild(c);
 }
 var _hrRenderSettings = renderSettings;

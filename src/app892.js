@@ -87,7 +87,15 @@ function cogsSheet(F){
 function bsCard(u, B){
   var old = $("#m-bs"); if (old) old.remove();
   var S = bsheet(u, B), c = NIx(el("section", "card bsB")); c.id = "m-bs";
-  var h = el("div", "cardh"); h.appendChild(el("h2", "", L("Balance sheet", "งบแสดงฐานะการเงิน"))); h.appendChild(el("div", "sub", L("As of " + niceY(S.asOf), "ณ วันที่ " + dmy(S.asOf)))); c.appendChild(h);
+  /* folded to one line until asked for: most owners want it a few times a year, and the page stays short */
+  var open = !!u.bsOpen, pl0 = $("#b-money .plB");
+  var hb = el("button", "ct-head"); hb.type = "button"; hb.setAttribute("aria-expanded", String(open));
+  var ht = el("div", "ct-ht"); ht.appendChild(el("h2", "", L("Balance sheet", "งบแสดงฐานะการเงิน")));
+  ht.appendChild(el("div", "sub", open ? L("As of " + niceY(S.asOf), "ณ วันที่ " + dmy(S.asOf)) : L("The company has " + baht(S.tA) + " and owes " + baht(S.tL), "บริษัทมี " + baht(S.tA) + " และมีหนี้ " + baht(S.tL))));
+  hb.appendChild(ht); hb.insertAdjacentHTML("beforeend", '<svg class="i ct-chev"><use href="#i-chev"/></svg>');
+  hb.addEventListener("click", function(){ u.bsOpen = !open; save(); bsCard(u, B); });
+  c.appendChild(hb); c.classList.toggle("open", open);
+  if (!open){ if (pl0 && pl0.parentNode) pl0.parentNode.insertBefore(c, pl0.nextSibling); return; }
   /* one bar: what you own, split into what you owe and what is yours */
   var bar = el("div", "bs-bar"), tot = Math.max(1, S.tA), a = el("i", "owe"), e = el("i", "eq");
   a.style.width = Math.min(100, S.tL / tot * 100) + "%"; e.style.width = Math.max(0, 100 - S.tL / tot * 100) + "%"; bar.appendChild(a); bar.appendChild(e); c.appendChild(bar);

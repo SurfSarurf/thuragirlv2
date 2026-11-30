@@ -22,7 +22,7 @@ function showTab(){
   teamDot(u);
   if (tab === "register") renderRegister();
   paintSync(u);
-  briefStrip(u); if (tab === "home" && wasBrief) briefTuck();
+  briefStrip(u); var tb = $("#b-tbrief"); if (tb) tb.classList.remove("tuck"); if (tab === "home" && wasBrief) briefTuck();
   var cs = chips(); $$("#b-sug button").forEach(function(b, i){ b.textContent = cs[i]; });
   var key = db.session + ":" + tab + ":" + (u.hasData ? 1 : 0);
   if (key !== lastKey){ closeAll(); play(); window.scrollTo(0, 0); }

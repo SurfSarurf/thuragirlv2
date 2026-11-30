@@ -309,7 +309,7 @@ function showTab(){
   teamDot(u);
   if (tab === "register") renderRegister();
   paintSync(u);
-  briefStrip(u); if (tab === "home" && wasBrief) briefTuck();
+  briefStrip(u); var tb = $("#b-tbrief"); if (tb) tb.classList.remove("tuck"); if (tab === "home" && wasBrief) briefTuck();
   var cs = chips(); $$("#b-sug button").forEach(function(b, i){ b.textContent = cs[i]; });
   var key = db.session + ":" + tab + ":" + (u.hasData ? 1 : 0);
   if (key !== lastKey){ closeAll(); play(); window.scrollTo(0, 0); }
@@ -4075,7 +4075,13 @@ function briefStrip(u){
   s.setAttribute("aria-label", tx.textContent);
 }
 /* coming back from the brief, the page folds itself into the strip */
-function briefTuck(){ var s = $("#b-tbrief"); if (!s || calm) return; s.classList.remove("tuck"); void s.offsetWidth; s.classList.add("tuck"); }
+/* the class comes off as soon as the move ends. Left on, the browser would replay it every time Home is shown again */
+function briefTuck(){
+  var s = $("#b-tbrief"); if (!s || calm) return;
+  s.classList.remove("tuck"); void s.offsetWidth; s.classList.add("tuck");
+  var off = function(){ s.classList.remove("tuck"); s.removeEventListener("animationend", off); s.removeEventListener("animationcancel", off); clearTimeout(t); };
+  var t = setTimeout(off, 700); s.addEventListener("animationend", off); s.addEventListener("animationcancel", off);
+}
 
 /* yesterday and before: a row of dates, tap one to see that day's list and numbers. Read-only */
 function pastBriefs(u, wrap){
@@ -4205,7 +4211,15 @@ function cogsSheet(F){
 function bsCard(u, B){
   var old = $("#m-bs"); if (old) old.remove();
   var S = bsheet(u, B), c = NIx(el("section", "card bsB")); c.id = "m-bs";
-  var h = el("div", "cardh"); h.appendChild(el("h2", "", L("Balance sheet", "งบแสดงฐานะการเงิน"))); h.appendChild(el("div", "sub", L("As of " + niceY(S.asOf), "ณ วันที่ " + dmy(S.asOf)))); c.appendChild(h);
+  /* folded to one line until asked for: most owners want it a few times a year, and the page stays short */
+  var open = !!u.bsOpen, pl0 = $("#b-money .plB");
+  var hb = el("button", "ct-head"); hb.type = "button"; hb.setAttribute("aria-expanded", String(open));
+  var ht = el("div", "ct-ht"); ht.appendChild(el("h2", "", L("Balance sheet", "งบแสดงฐานะการเงิน")));
+  ht.appendChild(el("div", "sub", open ? L("As of " + niceY(S.asOf), "ณ วันที่ " + dmy(S.asOf)) : L("The company has " + baht(S.tA) + " and owes " + baht(S.tL), "บริษัทมี " + baht(S.tA) + " และมีหนี้ " + baht(S.tL))));
+  hb.appendChild(ht); hb.insertAdjacentHTML("beforeend", '<svg class="i ct-chev"><use href="#i-chev"/></svg>');
+  hb.addEventListener("click", function(){ u.bsOpen = !open; save(); bsCard(u, B); });
+  c.appendChild(hb); c.classList.toggle("open", open);
+  if (!open){ if (pl0 && pl0.parentNode) pl0.parentNode.insertBefore(c, pl0.nextSibling); return; }
   /* one bar: what you own, split into what you owe and what is yours */
   var bar = el("div", "bs-bar"), tot = Math.max(1, S.tA), a = el("i", "owe"), e = el("i", "eq");
   a.style.width = Math.min(100, S.tL / tot * 100) + "%"; e.style.width = Math.max(0, 100 - S.tL / tot * 100) + "%"; bar.appendChild(a); bar.appendChild(e); c.appendChild(bar);
@@ -4563,10 +4577,14 @@ teamCard = function(u, root){
   c.appendChild(ch); root.appendChild(c);
   if (u.team.length) timeCard(u, root);
 };
+var hrLogAll = false;
 function timeCard(u, root){
   var H = hrEnsure(u), per = hrPeriod(u, payKey()), c = card("Leave and time this month"), list = H.log.filter(function(e){ return e.from >= per[0] && e.from <= per[1]; }).sort(function(a, b){ return a.from < b.from ? -1 : 1; });
   c.appendChild(el("p", "st-p", L("Everyone is counted as working their normal days. Log only what was different: leave, absences, overtime, holiday work.", "ทุกคนนับว่ามาทำงานตามปกติ บันทึกเฉพาะที่ต่างไป เช่น วันลา ขาดงาน โอที หรือทำงานวันหยุด")));
   var rows = el("div", "ob-rows");
+  /* the three latest show; the rest are one tap away */
+  list = list.filter(function(e){ return u.team.some(function(x){ return x.id === e.pid; }); });
+  var all = list.length, few = all > 4 && !hrLogAll; if (few) list = list.slice(-3);
   list.forEach(function(e){
     var p = u.team.filter(function(x){ return x.id === e.pid; })[0]; if (!p) return; var K = hrKind(e.kind);
     var r = el("div", "ob-row"), t = el("div", "tx"), nb = el("b", "", p.name); nb.setAttribute("data-noi18n", ""); t.appendChild(nb);
@@ -4575,6 +4593,7 @@ function timeCard(u, root){
   });
   if (!list.length) rows.appendChild(el("p", "tnote", L("Nothing logged this month.", "เดือนนี้ยังไม่มีรายการ")));
   c.appendChild(rows);
+  if (all > 4){ var mo = el("button", "alt hr-more", few ? L("See all " + all, "ดูทั้งหมด " + all + " รายการ") : L("Show fewer", "แสดงน้อยลง")); mo.type = "button"; mo.setAttribute("data-noi18n", ""); mo.addEventListener("click", function(){ hrLogAll = few; hrRe(); }); c.appendChild(mo); }
   var ch = el("div", "chips duo"); ch.appendChild(btn("pill soft act", "Log leave or time", function(){ openLog(); })); ch.appendChild(btn("pill soft act", "Upload time clock file", openClock));
   c.appendChild(ch); root.appendChild(c);
 }
@@ -4855,7 +4874,7 @@ function payCard(u, root){
   c.appendChild(nums);
   var ch = el("div", "chips");
   ch.appendChild(btn("pill acc", paid ? L("See payroll", "ดูเงินเดือน") : ap ? L("Pay your staff", "จ่ายเงินเดือนพนักงาน") : L("Check and approve", "ตรวจและอนุมัติ"), openPayroll));
-  ch.appendChild(btn("pill soft act", L("Log leave or time", "บันทึกวันลาหรือเวลา"), function(){ openLog(); }));
+  /* one action here. Logging leave lives in its own card just below */
   c.appendChild(ch); root.appendChild(c);
 }
 var _hrRenderSettings = renderSettings;

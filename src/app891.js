@@ -67,7 +67,13 @@ function briefStrip(u){
   s.setAttribute("aria-label", tx.textContent);
 }
 /* coming back from the brief, the page folds itself into the strip */
-function briefTuck(){ var s = $("#b-tbrief"); if (!s || calm) return; s.classList.remove("tuck"); void s.offsetWidth; s.classList.add("tuck"); }
+/* the class comes off as soon as the move ends. Left on, the browser would replay it every time Home is shown again */
+function briefTuck(){
+  var s = $("#b-tbrief"); if (!s || calm) return;
+  s.classList.remove("tuck"); void s.offsetWidth; s.classList.add("tuck");
+  var off = function(){ s.classList.remove("tuck"); s.removeEventListener("animationend", off); s.removeEventListener("animationcancel", off); clearTimeout(t); };
+  var t = setTimeout(off, 700); s.addEventListener("animationend", off); s.addEventListener("animationcancel", off);
+}
 
 /* yesterday and before: a row of dates, tap one to see that day's list and numbers. Read-only */
 function pastBriefs(u, wrap){
