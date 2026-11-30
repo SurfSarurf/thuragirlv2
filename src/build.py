@@ -100,7 +100,7 @@ write("assets/app.js", "".join(read(n) for n in sorted(os.listdir(HERE)) if re.m
 os.makedirs(os.path.join(ROOT, "assets", "vendor"), exist_ok=True)
 for n in os.listdir(os.path.join(HERE, "vendor")): shutil.copy(os.path.join(HERE, "vendor", n), os.path.join(ROOT, "assets", "vendor", n))
 shutil.copy(os.path.join(HERE, "favicon.svg"), os.path.join(ROOT, "assets", "favicon.svg"))
-# home screen app: mascot icon on the teal gradient (drawn in app-icon.svg, rendered to icons/) and the web app manifest
+# home screen app: mascot icon on soft mint (drawn in app-icon.svg, rendered to icons/) and the web app manifest
 os.makedirs(os.path.join(ROOT, "assets", "icons"), exist_ok=True)
 for n in os.listdir(os.path.join(HERE, "icons")): shutil.copy(os.path.join(HERE, "icons", n), os.path.join(ROOT, "assets", "icons", n))
 write("assets/app.webmanifest", json.dumps({"name": "ThuraGirl", "short_name": "ThuraGirl", "start_url": "../dashboard/", "scope": "../", "display": "standalone", "background_color": "#FBFBF9", "theme_color": "#FBFBF9", "icons": [{"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}, indent=1) + "\n")
