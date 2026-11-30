@@ -3785,7 +3785,7 @@ function paintSync(u){
     var pg = $(id); if (!pg) return;
     var ep = $(".emptyP", pg);
     // no data yet: the card sits inside the empty state, under its line, in place of the upload button
-    if (!u.hasData && ep){ var pp = $("p", ep); ep.insertBefore(syncCard(u), pp ? pp.nextSibling : ep.firstChild); $$(".js-upload", ep).forEach(function(x){ x.hidden = true; }); }
+    if (!u.hasData && ep){ var pp = $("p", ep); ep.insertBefore(syncMini(u), pp ? pp.nextSibling : ep.firstChild); $$(".js-upload, .js-sample", ep).forEach(function(x){ x.hidden = true; }); }
     else pg.insertBefore(syncMini(u), pg.firstChild);
   });
   // a gentle reminder, once a day, from the day after sign-up
@@ -5597,7 +5597,7 @@ var MIG_ITEMS = {
     ["tax", "Latest VAT return, tax withheld from you, and past losses (ภ.พ.30, 50 ทวิ, losses carried forward)", "แบบ VAT ล่าสุด ภาษีที่ถูกหักไว้ และขาดทุนปีก่อน (ภ.พ.30, 50 ทวิ, ขาดทุนสะสมยกมา)"],
     ["pay", "Staff pay so far this year, and any loans between directors and the company (payroll totals, director loans)", "ยอดจ่ายพนักงานปีนี้ และเงินกู้ระหว่างกรรมการกับบริษัท (ยอดเงินเดือนสะสม, สัญญาเงินกู้กรรมการ)"]],
   flow: [["tb", "All account balances (Trial balance report)", "ยอดคงเหลือทุกบัญชี (รายงานงบทดลอง)"], ["gl", "Full list of entries (General ledger report)", "รายการทั้งหมด (รายงานบัญชีแยกประเภท)"], ["open", "Unpaid invoices and unpaid bills", "ใบแจ้งหนี้และบิลที่ยังไม่ได้ชำระ"], ["fa", "Equipment list (fixed assets)", "รายการอุปกรณ์ (ทะเบียนทรัพย์สิน)"]],
-  filed: [["fs", "Financial statements you filed, or I use the copy held by DBD", "งบการเงินที่ยื่นแล้ว หรือใช้ฉบับจากกรมพัฒน์ฯ"], ["ar", "Your list of customers who still owe you", "รายการลูกค้าที่ยังค้างจ่าย"], ["ap", "Your list of suppliers you still owe", "รายการซัพพลายเออร์ที่ยังค้างจ่าย"]]
+  filed: [["fs", "Financial statements you filed, or I use the copy held by the Department of Business Development (DBD)", "งบการเงินที่ยื่นแล้ว หรือใช้ฉบับจากกรมพัฒน์ฯ"], ["ar", "Your list of customers who still owe you", "รายการลูกค้าที่ยังค้างจ่าย"], ["ap", "Your list of suppliers you still owe", "รายการซัพพลายเออร์ที่ยังค้างจ่าย"]]
 };
 /* plain words first, the technical term after it as a small bracketed remark (Chet, 30 Nov 2026) */
 function techSmall(root){
@@ -5737,7 +5737,7 @@ function openMig(moreOpen){
     var cd = el("details", "mgd"); cd.appendChild(el("summary", "", L("What gets checked", "ตรวจอะไรบ้าง")));
     var ck = el("div", "mgi");
     [L("The bank balance matches your bank statement", "ยอดเงินในบัญชีตรงกับสเตทเมนต์"), L("Each list adds up to its total", "รายการย่อยรวมแล้วตรงกับยอดรวม"), L("VAT and tax withheld match the last returns filed (ภ.พ.30, ภ.ง.ด.3, ภ.ง.ด.53)", "VAT และภาษีหัก ณ ที่จ่ายตรงกับแบบที่ยื่นล่าสุด (ภ.พ.30, ภ.ง.ด.3, ภ.ง.ด.53)"),
-     L("Totals match what was filed with DBD", "ยอดรวมตรงกับงบที่ยื่นกรมพัฒน์ฯ"), L("Nothing is left unexplained", "ไม่มียอดที่อธิบายไม่ได้")].forEach(function(c){ var r = el("div", "mgi-r"); r.innerHTML = "<i></i>"; var t = el("div", "tx"); t.appendChild(el("b", "", c)); r.appendChild(t); ck.appendChild(r); });
+     L("Totals match what was filed with the Department of Business Development (DBD)", "ยอดรวมตรงกับงบที่ยื่นกรมพัฒน์ฯ"), L("Nothing is left unexplained", "ไม่มียอดที่อธิบายไม่ได้")].forEach(function(c){ var r = el("div", "mgi-r"); r.innerHTML = "<i></i>"; var t = el("div", "tx"); t.appendChild(el("b", "", c)); r.appendChild(t); ck.appendChild(r); });
     cd.appendChild(techSmall(ck)); b.appendChild(cd);
     b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
     var tb = el("button", "alt", L("Test build: show me the auditor confirming", "รุ่นทดสอบ: ดูตอนผู้สอบบัญชียืนยันแล้ว")); tb.type = "button";
@@ -5979,10 +5979,11 @@ var setupAsk = false, calmNote = true;
 function setupGuess(u){ var st = prof(u).staff, known = !!(u.company && DBDDEMO[u.company.taxid]); return { vat: known ? "Yes" : "", sso: st === "none" ? "No" : st ? "Yes" : "" }; }
 /* the same two questions wherever they show (setup, Settings): plain words, the official name in small brackets */
 vatRows = function(u, again){
-  var r = el("div", "ob-rows"); r.setAttribute("data-noi18n", "");
+  var r = el("div", "ob-rows");
   r.appendChild(qrow(L("Is the company registered for VAT? (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้วใช่ไหม (ภ.พ.20)"), u.setup.vat === "Check" ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้ว"), ["Yes", "No"], u.setup.vat, function(v){ u.setup.vat = v; save(); again(); }));
   r.appendChild(qrow(L("Do you pay social security for staff? (SSO)", "จ่ายประกันสังคมให้พนักงานอยู่ใช่ไหม (สปส.)"), u.setup.sso === "Check" ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if you have staff on a salary.", "ถ้ามีพนักงานประจำ ปกติคือจ่ายอยู่"), ["Yes", "No"], u.setup.sso, function(v){ u.setup.sso = v; save(); again(); }));
-  return techSmall(r);
+  techSmall(r); $$(".tx", r).forEach(function(t){ t.setAttribute("data-noi18n", ""); });
+  return r;
 };
 var renderSetup0 = renderSetup;
 renderSetup = function(){
@@ -5992,9 +5993,9 @@ renderSetup = function(){
   sub.textContent = n ? L("Two quick things, then your company is set.", "อีกแค่ 2 เรื่องสั้น ๆ บริษัทของคุณก็พร้อมค่ะ") : L("All done. You can change these in Settings.", "เรียบร้อยแล้ว เปลี่ยนได้ในการตั้งค่าค่ะ");
   var answered = !!(u.setup.vat && u.setup.sso), g = setupGuess(u), found = !answered && g.vat && g.sso && !setupAsk;
   if (n) sub.textContent = found ? L("I checked what I could. Confirm it and add your company certificate, then your company is set.", "ธุระเกิร์ลตรวจให้แล้วเท่าที่ทำได้ ยืนยันข้อมูล แล้วเพิ่มหนังสือรับรองบริษัท บริษัทของคุณก็พร้อมค่ะ") : sub.textContent;
-  var s1 = stSec(found ? L("What ThuraGirl found", "สิ่งที่ธุระเกิร์ลตรวจพบ") : L("Tax and staff", "ภาษีและพนักงาน"), "", answered); s1.setAttribute("data-noi18n", "");
+  var s1 = stSec(found ? L("What ThuraGirl found", "สิ่งที่ธุระเกิร์ลตรวจพบ") : L("Tax and staff", "ภาษีและพนักงาน"), "", answered);
   if (found){
-    var w = el("div", "mgi stF");
+    var w = el("div", "mgi stF"); w.setAttribute("data-noi18n", "");
     [[g.vat === "Yes" ? L("Your company is registered for VAT (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้ว (ภ.พ.20)") : L("Your company is not registered for VAT (ภ.พ.20)", "บริษัทยังไม่ได้จดทะเบียน VAT (ภ.พ.20)"), L("From the Revenue Department's list.", "ตรวจจากรายชื่อของกรมสรรพากร")],
      [g.sso === "Yes" ? L("You pay social security for your staff (SSO)", "บริษัทจ่ายประกันสังคมให้พนักงาน (สปส.)") : L("No social security to pay yet (SSO)", "ยังไม่ต้องจ่ายประกันสังคม (สปส.)"), g.sso === "Yes" ? L("Because you told me you have staff.", "เพราะคุณบอกว่ามีพนักงาน") : L("Because you told me you have no staff.", "เพราะคุณบอกว่าไม่มีพนักงาน")]].forEach(function(x){
       var r0 = el("div", "mgi-r num"); r0.innerHTML = '<i><svg class="i"><use href="#i-check"/></svg></i>'; var t = el("div", "tx"); t.appendChild(el("b", "", x[0])); t.appendChild(el("span", "", x[1])); r0.appendChild(t); w.appendChild(r0);
@@ -6002,12 +6003,12 @@ renderSetup = function(){
     s1.appendChild(techSmall(w));
     var ok = btn("pill acc stF-ok", L("Yes, that's right", "ใช่ ถูกต้อง"), function(){ u.setup.vat = g.vat; u.setup.sso = g.sso; save(); again(); });
     var no = el("button", "alt stF-no", L("Something is different", "มีบางอย่างไม่ตรง")); no.type = "button"; no.addEventListener("click", function(){ setupAsk = true; again(); });
-    var acts = el("div", "stF-a"); acts.appendChild(ok); acts.appendChild(no); s1.appendChild(acts);
-    if (calmNote) s1.appendChild(el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "รุ่นทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")));
+    var acts = el("div", "stF-a"); acts.setAttribute("data-noi18n", ""); acts.appendChild(ok); acts.appendChild(no); s1.appendChild(acts);
+    var tn = el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "รุ่นทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")); tn.setAttribute("data-noi18n", ""); s1.appendChild(tn);
   } else {
     s1.appendChild(vatRows(u, again));
     if (!answered){
-      var ns = el("button", "alt stF-no", L("Not sure? Leave it to ThuraGirl. I check and tell you.", "ไม่แน่ใจใช่ไหม ปล่อยให้ธุระเกิร์ลตรวจให้ แล้วจะแจ้งผลค่ะ")); ns.type = "button";
+      var ns = el("button", "alt stF-no", L("Not sure? Leave it to ThuraGirl. I check and tell you.", "ไม่แน่ใจใช่ไหม ปล่อยให้ธุระเกิร์ลตรวจให้ แล้วจะแจ้งผลค่ะ")); ns.type = "button"; ns.setAttribute("data-noi18n", "");
       ns.addEventListener("click", function(){ u.setup.vat = u.setup.vat || g.vat || "Check"; u.setup.sso = u.setup.sso || g.sso || "Check"; save(); again(); toast(L("Left with me. I check and tell you.", "ธุระเกิร์ลรับไปตรวจให้ แล้วจะแจ้งผลนะคะ")); });
       s1.appendChild(ns);
     }
@@ -6096,10 +6097,24 @@ var recordsCard0 = recordsCard;
 recordsCard = function(u, root){
   recordsCard0(u, root); var c = root.lastElementChild, R = u.path === "new" ? null : u.records;
   /* stays open while there is something to do: nothing pulled yet, or lines still to confirm */
+  if (c) dbdPlain(c);
   if (!c || !R || R.miss || !R.ok) return;
   var d = (R.directors || []).length, h = (R.holders || []).length;
   foldCard(c, "recs", L(d + (d === 1 ? " director" : " directors") + " · " + h + (h === 1 ? " shareholder" : " shareholders"), "กรรมการ " + d + " คน · ผู้ถือหุ้น " + h + " คน"));
 };
+
+/* English: owners see the department's name first, "DBD" after it in brackets. Buttons stay short. (Thai already says the department's Thai name.) */
+function dbdPlain(root){
+  if (L("e", "t") !== "e") return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) if (/\bDBD\b/.test(n.nodeValue) && !/\(DBD\)/.test(n.nodeValue)) list.push(n);
+  list.forEach(function(n){
+    var inBtn = n.parentNode.closest && n.parentNode.closest("button");
+    if (inBtn){ n.nodeValue = n.nodeValue.replace(/ from DBD\b/, ""); inBtn.setAttribute("data-noi18n", ""); return; }
+    var p = n.parentNode; if (p && p.setAttribute) p.setAttribute("data-noi18n", "");
+    n.nodeValue = n.nodeValue.replace(/\bDBD\b/, "the Department of Business Development (DBD)").replace(/^the D/, "The D");
+  });
+}
 /* ── Audit pass, 30 Nov 2026: small fixes found while walking every screen. Kept in one place so they are easy to review. ── */
 (function(){
   var add = {

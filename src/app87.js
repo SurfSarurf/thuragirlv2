@@ -57,7 +57,7 @@ function paintSync(u){
     var pg = $(id); if (!pg) return;
     var ep = $(".emptyP", pg);
     // no data yet: the card sits inside the empty state, under its line, in place of the upload button
-    if (!u.hasData && ep){ var pp = $("p", ep); ep.insertBefore(syncCard(u), pp ? pp.nextSibling : ep.firstChild); $$(".js-upload", ep).forEach(function(x){ x.hidden = true; }); }
+    if (!u.hasData && ep){ var pp = $("p", ep); ep.insertBefore(syncMini(u), pp ? pp.nextSibling : ep.firstChild); $$(".js-upload, .js-sample", ep).forEach(function(x){ x.hidden = true; }); }
     else pg.insertBefore(syncMini(u), pg.firstChild);
   });
   // a gentle reminder, once a day, from the day after sign-up
