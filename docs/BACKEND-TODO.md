@@ -128,7 +128,15 @@ General rules for the real build:
 - Statement parsing and categorising logic can be reused as a reference or kept client-side for preview.
 - Deadline rules and the auditor checklist structure match the brief from the auditor review.
 
-## HR and payroll (src/app893.js, added 29 Nov 2026, pending Chet's approval)
+## HR and payroll (src/app893.js and src/app8931.js, approved by Chet 29 and 30 Nov 2026)
 
 **Today:** all in `localStorage`. `u.team[]` holds the full staff record (id, name, role, type `monthly|daily|hourly`, rate, allow, start, idno, dob, bank, acct, sso, ssoNo, pvd, ly01 file name, foreign {nat, permit, permitExp, visaExp}, left). `u.hr.set` holds pay day, cut-off, annual leave days, holidays, provident fund rates and the payroll bank. `u.hr.log[]` holds leave, absence and overtime entries. `u.hr.run[ym]` holds bonus, deductions, days and hours per person, plus approved and paid times. `hrSlip()` is the reference calculation for one person's month.
 **Needs:** tables `employees` (encrypted ID numbers), `employee_files` (confidential class, never sent to the AI model), `leave_entries`, `time_entries` (clock file imports), `pay_settings`, `payroll_inputs`, `payroll_runs` and `payslips`; bank file writers in each bank's real layout (KBank, SCB, Bangkok Bank, Krungsri, Krungthai, ttb); provident fund manager file; ID card OCR inside our own AWS account. The calculation moves to bible rules with golden tests (overtime 1.5/1/2/3, leave pay limits, maternity 60 of 120 days, minimum wage check, provident fund) and stays research until the CPA review.
+
+**Round 2 (30 Nov 2026, specbook 19.1):** the owner sees plain words only; form names, file layouts and tax or social security flags stay with ThuraGirl and the CPA partner.
+- `u.hr.run[ym].snap` is the approved month kept as approved (rows of gross, sso, tax, pvd, pvdEr, ded, net). **Needs:** immutable `payroll_runs` and `payslips` after approval, corrections as a new adjusting run, year queries by employee.
+- `u.hr.set.payDay` is 1 to 31 or `last`. **Needs:** one date rule with tests for short months and holidays.
+- Monthly sheet (`monthSheetOut`, `monthSheetIn`) and staff sheet (`openImport`): real Excel files read in the browser. **Needs:** `POST .../payroll-inputs/import` and `POST .../employees/import` with row validation and a preview. `run.comm`, `run.dil`, `run.svc` are commission, diligence allowance and service charge (social security treatment waits for CPA item C-32).
+- Payroll taxes card (`payTaxCard`, `openPayTax`) reads `taxFilings()`; the receipt is stored in `u.hr.rcpt` as proof only. **Needs:** PND.1 and สปส.1-10 filing files on the auditor desk, `filings.filed_by / filed_ref / receipt_file_id`, payment matched from the statement to the payroll liability.
+- `u.hr.set.cpaAuth` is the owner's one-time filing permission. **Needs:** `companies.cpa_filing_authority`; what is legally required is CPA item C-31.
+- Pilot weeks 7 to 10: 50 ทวิ and PND.1 ก from the year's snapshots; benefit item list with treatment set in the bible registry.
