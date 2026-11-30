@@ -41,7 +41,9 @@ function finFold(){
     : L("Sales " + baht(F.rev) + ", costs " + baht(F.exp) + ", loss " + baht(-profit), "ขาย " + baht(F.rev) + " ค่าใช้จ่าย " + baht(F.exp) + " ขาดทุน " + baht(-profit)));
   finFoldTax();
 }
-var _sRenderMoney = renderMoney; renderMoney = function(){ _sRenderMoney(); finFold(); };
+/* a page that redraws itself (See all, Show fewer, a fold, a saved change) stays where the person was reading */
+function keepY(fn){ var y = window.scrollY || 0; fn(); if (y > 0 && Math.abs((window.scrollY || 0) - y) > 1) window.scrollTo(0, y); }
+var _sRenderMoney = renderMoney; renderMoney = function(){ keepY(function(){ _sRenderMoney(); finFold(); }); };
 var _sChCard = chCard; chCard = function(u){ _sChCard(u); if (tab === "money") finFold(); };
 var _sTaxCard = taxCard; taxCard = function(u, B){ _sTaxCard(u, B); finFoldTax(); };
 
@@ -61,13 +63,16 @@ function teamFold(){
     var need = rows.filter(function(r){ return $$(".hrtag", r).some(function(t){ return t.classList.contains("warn") || t.textContent !== wp; }); });
     if (rows.length > 5){
       var few = !hrStaffAll, show = need.length ? need : rows.slice(0, 3);
-      if (few) rows.forEach(function(r){ r.hidden = show.indexOf(r) < 0; });
+      var spaint = function(){ rows.forEach(function(r){ r.hidden = !hrStaffAll && show.indexOf(r) < 0; }); };
+      spaint();
       var box = r0.parentNode, note = el("p", "st-p hr-staffnote", need.length
         ? L(need.length + (need.length === 1 ? " person still needs" : " people still need") + " something from you. The other " + (rows.length - need.length) + " are all set.", "มี " + need.length + " คนที่ยังขาดข้อมูล อีก " + (rows.length - need.length) + " คนเรียบร้อยแล้ว")
         : L("Everyone is all set.", "ทุกคนเรียบร้อยแล้ว")); note.setAttribute("data-noi18n", "");
       box.parentNode.insertBefore(note, box);
       var mo = el("button", "alt hr-more hr-staffmore", few ? L("See all " + rows.length + " people", "ดูทั้งหมด " + rows.length + " คน") : L("Show fewer", "แสดงน้อยลง")); mo.type = "button"; mo.setAttribute("data-noi18n", "");
-      mo.addEventListener("click", function(){ hrStaffAll = few; hrRe(); }); box.parentNode.insertBefore(mo, box.nextSibling);
+      /* opens and closes in place: the page is not redrawn, so it does not move */
+      mo.setAttribute("aria-expanded", String(!few));
+      mo.addEventListener("click", function(){ var y = mo.getBoundingClientRect().top; hrStaffAll = !hrStaffAll; spaint(); mo.textContent = hrStaffAll ? L("Show fewer", "แสดงน้อยลง") : L("See all " + rows.length + " people", "ดูทั้งหมด " + rows.length + " คน"); mo.setAttribute("aria-expanded", String(hrStaffAll)); if (!hrStaffAll) window.scrollBy(0, mo.getBoundingClientRect().top - y); }); box.parentNode.insertBefore(mo, box.nextSibling);
     }
   }
   $$(".setc", root).forEach(function(c){
@@ -83,5 +88,9 @@ function teamFold(){
     }
   });
 }
-var _sRenderTeam = renderTeam; renderTeam = function(){ _sRenderTeam(); teamFold(); };
+var _sRenderTeam = renderTeam; renderTeam = function(){ keepY(function(){ _sRenderTeam(); teamFold(); }); };
+if (typeof renderSettings === "function"){ var _sRenderSettings = renderSettings; renderSettings = function(){ var a = arguments, t = this; keepY(function(){ _sRenderSettings.apply(t, a); }); }; }
 
+
+/* the installed app (added to the home screen, or the iOS / Android shell) is marked so the phone logo can be the icon alone */
+try { if (navigator.standalone === true || window.Capacitor || (window.matchMedia && matchMedia("(display-mode: standalone)").matches)) document.documentElement.classList.add("tg-app"); } catch (e) {}

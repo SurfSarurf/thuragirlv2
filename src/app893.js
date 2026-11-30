@@ -160,16 +160,19 @@ function timeCard(u, root){
   var rows = el("div", "ob-rows");
   /* the three latest show; the rest are one tap away */
   list = list.filter(function(e){ return u.team.some(function(x){ return x.id === e.pid; }); });
-  var all = list.length, few = all > 4 && !hrLogAll; if (few) list = list.slice(-3);
+  var all = list.length, few = all > 4 && !hrLogAll;
   list.forEach(function(e){
     var p = u.team.filter(function(x){ return x.id === e.pid; })[0]; if (!p) return; var K = hrKind(e.kind);
     var r = el("div", "ob-row"), t = el("div", "tx"), nb = el("b", "", p.name); nb.setAttribute("data-noi18n", ""); t.appendChild(nb);
     t.appendChild(el("span", "", hrT(K[1]) + " · " + (K[2] === "hours" ? L(e.hours + " h", e.hours + " ชม.") : L(e.days + (e.days == 1 ? " day" : " days"), e.days + " วัน")) + " · " + (lang() === "th" ? dates(nice(e.from)) : nice(e.from)) + (e.note ? " · " + hrT(e.note) : "")));
     r.appendChild(t); r.appendChild(btn("pill soft act", "Remove", function(){ H.log = H.log.filter(function(x){ return x !== e; }); save(); hrRe(); })); rows.appendChild(r);
   });
+  /* opens and closes in place: the page is not redrawn, so it does not move */
+  var lr = [].slice.call(rows.children), lpaint = function(){ var f = all > 4 && !hrLogAll; lr.forEach(function(r, i){ r.hidden = f && i < lr.length - 3; }); };
+  lpaint();
   if (!list.length) rows.appendChild(el("p", "tnote", L("Nothing logged this month.", "เดือนนี้ยังไม่มีรายการ")));
   c.appendChild(rows);
-  if (all > 4){ var mo = el("button", "alt hr-more", few ? L("See all " + all, "ดูทั้งหมด " + all + " รายการ") : L("Show fewer", "แสดงน้อยลง")); mo.type = "button"; mo.setAttribute("data-noi18n", ""); mo.addEventListener("click", function(){ hrLogAll = few; hrRe(); }); c.appendChild(mo); }
+  if (all > 4){ var mo = el("button", "alt hr-more", few ? L("See all " + all, "ดูทั้งหมด " + all + " รายการ") : L("Show fewer", "แสดงน้อยลง")); mo.type = "button"; mo.setAttribute("data-noi18n", ""); mo.addEventListener("click", function(){ var y = mo.getBoundingClientRect().top; hrLogAll = !hrLogAll; lpaint(); mo.textContent = hrLogAll ? L("Show fewer", "แสดงน้อยลง") : L("See all " + all, "ดูทั้งหมด " + all + " รายการ"); mo.setAttribute("aria-expanded", String(hrLogAll)); if (!hrLogAll) window.scrollBy(0, mo.getBoundingClientRect().top - y); }); mo.setAttribute("aria-expanded", String(!few)); c.appendChild(mo); }
   var ch = el("div", "chips duo"); ch.appendChild(btn("pill soft act", "Log leave or time", function(){ openLog(); })); ch.appendChild(btn("pill soft act", "Upload time clock file", openClock));
   c.appendChild(ch); root.appendChild(c);
 }
