@@ -219,7 +219,7 @@ var _hr2MoreTasks = moreTasks;
 moreTasks = function(u, B, out){
   _hr2MoreTasks(u, B, out);
   if (!(u.team || []).length) return; var H = hrEnsure(u);
-  if (!H.set.cpaAuth && hrMonths(u).length) out.push({ k: "cpa-auth", ic: "i-doc", t: "Let your CPA partner file your payroll taxes", m: "A one-time permission", late: { txt: "Takes a minute", cls: "" }, btn: "Open", rank: 5, fn: function(){ go("team"); },
+  if (!H.set.cpaAuth && hrMonths(u).length) out.push({ k: "cpa-auth", ic: "i-doc", t: "Let your CPA partner file your payroll taxes", m: "A one-time permission", late: { txt: "Takes a minute", cls: "" }, btn: "Open", rank: 5, fn: function(){ var uu = me(); uu.fold = uu.fold || {}; uu.fold.paytax = 1; save(); go("team"); },
     story: { h: "One permission for your CPA partner", p: "So they can file salary tax and social security in your company's name. You still approve and pay." } });
   hrTaxList(u).forEach(function(f){ if (f.st !== "filed") return; var t = today();
     out.push({ k: "ptax:" + hrRcptKey(f), ic: "i-pay", t: "Pay " + HR_TAXN[f.k][0].toLowerCase() + " for " + f.month, m: "Filed for you by your CPA partner", amt: f.amt, late: { txt: f.due < t ? lateTxt(f.due) : "Pay by " + nice(f.due), cls: f.due < t ? "bad" : diffDays(f.due, t) <= 3 ? "warn" : "" }, btn: "See", rank: f.due < t ? 2 : 4, fn: function(){ go("team"); openPayTax(f); } }); });
