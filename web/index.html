@@ -57,6 +57,7 @@
   html[lang="th"] .en,html:not([lang="th"]) .th{display:none!important}
   .nw{white-space:nowrap}
   @media (max-width:360px){.nw{white-space:normal}}
+  @media (max-width:360px){.pr .lb .nw{white-space:nowrap}}
   .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none}
@@ -496,6 +497,7 @@
   .pr>*{padding:15px clamp(8px,2vw,24px);display:flex;align-items:center;justify-content:center;text-align:center}
   .pr>.lb{justify-content:flex-start;text-align:left;font-weight:600;font-size:15.5px;line-height:1.4;color:var(--ink2)}
   .pr>b{font:800 18px/1.2 var(--body);font-variant-numeric:tabular-nums}
+  .pr .hn{display:block;margin-top:3px;font-weight:500;font-size:13px;line-height:1.4;color:var(--mute)}
   .pr>:nth-child(3){background:var(--mint)}
   .pr+.pr>*{border-top:1px solid rgba(15,21,20,.08)}
   .pr.hd>:nth-child(3){border-radius:24px 24px 0 0}
@@ -520,6 +522,7 @@
     .pr{grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,.9fr)}
     .pr>*{padding:13px 8px}
     .pr>.lb{font-size:14px;padding-left:10px}
+    .pr .hn{font-size:12px}
     .pr>b{font-size:16px}
     .pr .nm{font-size:21px}
     .pr .for{font-size:12.5px}
@@ -1006,7 +1009,7 @@
           <div class="pc"><h3 class="nm">Pro</h3><p class="for"><span class="en">For growing teams</span><span class="th">สำหรับธุรกิจที่กำลังโต</span></p><div class="amt"><b>฿3,999</b><span><span class="en">/ month</span><span class="th">/ เดือน</span></span></div><a class="btn btn-ink" href="#early" data-early="Pro"><span class="en">Get early access</span><span class="th">สมัครใช้ก่อนใคร</span></a></div>
         </div>
         <div class="pr"><span class="lb"><span class="en">Documents a month</span><span class="th">เอกสารต่อเดือน</span></span><b>200</b><b>1,000</b></div>
-        <div class="pr"><span class="lb"><span class="en">Bank and platform lines*</span><span class="th">รายการธนาคารและแพลตฟอร์ม*</span></span><b>500</b><b>3,000</b></div>
+        <div class="pr"><span class="lb"><span class="en">Bank and <span class="nw">sales-app</span> transactions*<small class="hn">Each line on your bank statement or your Grab, Shopee or LINE MAN payout report.</small></span><span class="th">รายการ<span class="nw">เงินเข้าออก</span><span class="nw">จากธนาคาร</span><span class="nw">และแอปขาย*</span><small class="hn">ทุกบรรทัดใน<span class="nw">สเตทเมนต์</span>ธนาคาร <span class="nw">หรือรายงาน</span><span class="nw">ยอดโอน</span>จาก Grab, Shopee, <span class="nw">LINE MAN</span></small></span></span><b>500</b><b>3,000</b></div>
         <div class="pr"><span class="lb"><span class="en">Chat messages*</span><span class="th">ข้อความแชท*</span></span><b>300</b><b>1,500</b></div>
         <div class="pr"><span class="lb"><span class="en">Sign-ins*</span><span class="th">ผู้ใช้*</span></span><b>3</b><b>10</b></div>
         <div class="pr lastlim"><span class="lb"><span class="en">Staff on payroll*</span><span class="th">พนักงานในระบบเงินเดือน*</span></span><b>10</b><b>50</b></div>
