@@ -3703,6 +3703,7 @@ function syncSteps(u){
   var c = u.setup.conn || {}, has = function(ks){ return ks.some(function(k){ return !!c[k]; }); };
   return [
     { k: "bank", on: !!(u.banks || []).length, ic: "i-pay", t: L("Connect your bank", "เชื่อมต่อบัญชีธนาคาร"), m: L("So I can see money in and out", "ธุระเกิร์ลจะได้เห็นเงินเข้าและออก"), b: L("Connect", "เชื่อมต่อ"), fn: function(){ openUpload(); } },
+    setupRow(u),
     booksRow(u, has(BOOKS_K)),
     migStep(u),
     { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("Optional. POS and delivery apps", "ไม่บังคับ แอป POS และเดลิเวอรี"), b: L("Add", "เพิ่ม"), fn: function(){ openConnect(false); } }
@@ -3711,7 +3712,7 @@ function syncSteps(u){
 function syncDone(u){ return syncSteps(u).every(function(x){ return x.on || x.k === "sales"; }); }
 function syncHead(u, nx){
   if (!nx || nx.k === "mig") return migHead(u);
-  return nx.k === "bank" ? L("Connect your bank to get started", "เชื่อมต่อธนาคารเพื่อเริ่มต้น") : nx.k === "books" ? L("Next: " + nx.t.charAt(0).toLowerCase() + nx.t.slice(1), "ต่อไป: " + nx.t) : L("Add your sales apps", "เพิ่มแอปขาย");
+  return nx.k === "bank" ? L("Connect your bank to get started", "เชื่อมต่อธนาคารเพื่อเริ่มต้น") : nx.k === "setup" ? L("Next: finish setting up your company", "ต่อไป: ตั้งค่าบริษัทให้เสร็จ") : nx.k === "books" ? L("Next: " + nx.t.charAt(0).toLowerCase() + nx.t.slice(1), "ต่อไป: " + nx.t) : L("Add your sales apps", "เพิ่มแอปขาย");
 }
 function syncCard(u){
   var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, c = el("section", "gsB"); c.setAttribute("data-noi18n", "");
@@ -3733,6 +3734,7 @@ function syncCard(u){
     ul.appendChild(r);
   });
   c.appendChild(ul);
+  if (!u.hasData && !u.demo){ var sm = el("button", "alt gsB-try", L("Just looking? Try it with sample data", "แค่อยากลองดู? ลองใช้ข้อมูลตัวอย่าง")); sm.type = "button"; sm.addEventListener("click", function(){ var x = $("#b-home .emptyB .js-sample") || $(".js-sample"); if (x) x.click(); }); c.appendChild(sm); }
   return c;
 }
 function paintSync(u){
@@ -3750,7 +3752,7 @@ function paintSync(u){
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
-  if (Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can start on your books.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
+  if (!(u.banks || []).length && Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can start on your books.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
 }
 /* ── sales by channel: one donut on Finance, custom charts from chat ── */
 var CHANNELS = [
@@ -5534,6 +5536,8 @@ function openPreinc(){
 }
 function paintNotices(u){
   u = u || me(); $$(".ntB").forEach(function(n){ n.remove(); }); if (!u || gated(u)) return;
+  /* one thing at a time: while a get-started step is waiting on the owner, nothing else asks for a decision */
+  var nx = syncSteps(u).filter(function(x){ return !x.on && x.k !== "sales"; })[0]; if (nx && !nx.wait) return;
   var N = notices(u).slice(0, 2), home = $("#b-home"); if (!N.length || !home) return;
   var c = el("section", "ntB"); c.setAttribute("data-noi18n", "");
   c.appendChild(el("span", "gsB-k", L("ThuraGirl noticed", "ธุระเกิร์ลสังเกตเห็น")));
@@ -5625,14 +5629,24 @@ function booksRow(u, on){
   if (on && u.mig && u.mig.autoBooks) return null;
   return { k: "books", on: on, ic: "i-doc", t: nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Choose who does your accounts", "เลือกว่าใครทำบัญชี"), m: booksHint(u), b: nm ? L("Connect", "เชื่อมต่อ") : L("Choose", "เลือก"), fn: function(){ openConnect(false); } };
 }
-/* the welcome block under the get-started card: one way in, so it stops repeating the upload and connect buttons */
-var paintEmpty0 = paintEmpty;
-paintEmpty = function(u){
-  paintEmpty0(u);
-  var e = $("#b-home .emptyB"); if (!e || gated(u) || syncDone(u)) return;
-  $$(".js-upload, .js-conn", e).forEach(function(x){ x.hidden = true; });
-  var p = $("p", e); if (p){ p.setAttribute("data-noi18n", ""); p.textContent = L("Your dashboard fills in once your bank is connected. Want a look first?", "แดชบอร์ดจะมีข้อมูลเมื่อเชื่อมต่อธนาคารแล้ว อยากดูตัวอย่างก่อนไหมคะ"); }
+/* company setup (VAT, social security, verification) is a step in the same card, so Home has one action card, not three */
+function setupRow(u){
+  if (u.path !== "have") return null;
+  var n = setupLeft(u);
+  return { k: "setup", on: n === 0, ic: "i-set", t: L("Finish setting up your company", "ตั้งค่าบริษัทให้เสร็จ"), m: n === 1 ? L("1 quick thing left", "เหลืออีก 1 เรื่องสั้น ๆ") : L(n + " quick things left", "เหลืออีก " + n + " เรื่องสั้น ๆ"), b: L("Set up", "ตั้งค่า"), fn: function(){ openSetup(); } };
+}
+function oneCard(u){ return !!u && !gated(u) && !syncDone(u); }
+/* while the get-started card is on Home it is the only call to action: the welcome strip, the welcome block and the Needs you setup row all step aside */
+var paintSetup0 = paintSetup;
+paintSetup = function(){
+  paintSetup0();
+  var u = me(), on = oneCard(u), home = $("#b-home"); if (!home) return;
+  home.classList.toggle("onecard", on); home.classList.toggle("onecard-empty", on && !u.hasData);
+  if (gated(u)){ var wg = $("#b-wel-go"); if (wg) wg.hidden = true; }
+  if (on){ var row = $("#b-setuprow"); if (row) row.hidden = true; $("#b-wel").hidden = true; if (u.welcome){ u.welcome = false; save(); } }
 };
+var paintSync1 = paintSync;
+paintSync = function(u){ u = u || me(); paintSync1(u); if (!u) return; var was = $("#b-home") && $("#b-home").classList.contains("onecard"); paintSetup(); if (was !== oneCard(u)){ try { setCount(); } catch (e) {} } };
 /* no pop-up right after sign-up while the get-started card is on Home: it asks the same thing */
 var maybeConnect0 = maybeConnect;
 maybeConnect = function(u){ if (u && u.justIn && !gated(u) && !syncDone(u)){ delete u.justIn; save(); return; } maybeConnect0(u); };

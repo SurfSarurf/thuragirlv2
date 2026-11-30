@@ -2170,5 +2170,11 @@ html.night .ntB{box-shadow:0 0 0 1px var(--m-line)}
 .mgBar .gsB-bar{height:6px;border-radius:6px;background:var(--m-soft);overflow:hidden}
 .mgBar .gsB-bar i{display:block;height:100%;background:var(--m-accent);border-radius:6px}
 #gs .mgx{margin-top:14px}
+/* one action card on Home while getting started */
+#b-home.onecard .emptyB,#b-home.onecard #b-wel,#b-home.onecard #b-setuprow{display:none!important}
+#b-home.onecard-empty .needB{display:none!important}
+.gsB .gsB-try{justify-self:start;background:none;border:0;padding:4px 0;margin:0;font:600 13.5px var(--font-display);color:var(--m-hint);cursor:pointer;text-align:left}
+html.night .gsB .gsB-try{color:#8ED9D0}
+.gsB .gsB-try:focus-visible{outline:2px solid var(--m-accent);outline-offset:2px;border-radius:6px}
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
