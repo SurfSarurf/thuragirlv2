@@ -131,17 +131,20 @@ function perTx(f){ return f.k === "pnd50" ? L(f.month, String(+f.month + 543)) :
 var TAX_TH = { "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ", "Salary tax": "ภาษีเงินเดือน", "Social security": "ประกันสังคม", "Company income tax": "ภาษีเงินได้นิติบุคคล" };
 var ST_L = { estimated: ["Estimated", "ประมาณการ"], confirmed: ["Confirmed", "ยืนยันแล้ว"], filed: ["Filed", "ยื่นแล้ว"], paid: ["Paid", "จ่ายแล้ว"] };
 function stChip(st){ return el("span", "txs " + st, L(ST_L[st][0], ST_L[st][1])); }
+/* a due date in another year says the year */
+function dueTx(d){ var y = day(d).getFullYear(), other = y !== day(today()).getFullYear(); return lang() === "th" ? dmy(d) + (other ? " " + (y + 543) : "") : other ? niceY(d) : nice(d); }
 function taxCard(u, B){
   var c = $("#b-money .taxB"); if (!c) return; NIx(c); c.textContent = "";
   var T = taxFilings(u, B), open = T.list.filter(function(f){ return f.st !== "paid" && f.liab; }), due = open.reduce(function(s, f){ return s + f.amt; }, 0);
   var h = el("div", "cardh"); h.appendChild(el("h2", "", L("Taxes", "ภาษี"))); var tt = el("span", "tot num", baht(due)); h.appendChild(tt);
-  h.appendChild(el("div", "sub", L("Still to pay, each tax below", "ยอดที่ยังต้องจ่าย แยกตามภาษีด้านล่าง"))); c.appendChild(h);
+  var later = T.list.some(function(f){ return f.st !== "paid" && !f.liab; });
+  h.appendChild(el("div", "sub", later ? L("Still to pay in the coming weeks. Company income tax is a full-year estimate and is due later, so it is not in this total.", "ยอดที่ต้องจ่ายในช่วงนี้ ภาษีเงินได้นิติบุคคลเป็นประมาณการทั้งปีและครบกำหนดภายหลัง จึงยังไม่รวมในยอดนี้") : L("Still to pay, each tax below", "ยอดที่ยังต้องจ่าย แยกตามภาษีด้านล่าง"))); c.appendChild(h);
   var steps = el("div", "tx-steps"); ["estimated", "confirmed", "filed", "paid"].forEach(function(s, i){ steps.appendChild(stChip(s)); if (i < 3) steps.appendChild(el("i", "tx-ar")); }); c.appendChild(steps);
   var ul = el("ul", "txl"), _r = ul.setAttribute("role", "group"), paid = T.list.filter(function(f){ return f.st === "paid"; });
   function row(f){
     var li = el("li", "tap"); li.tabIndex = 0; li.setAttribute("role", "button");
     var tx = el("div"), nb = el("b", "", L(f.name, TAX_TH[f.name] || f.name)); nb.appendChild(el("span", "tech", " (" + formTx(f) + ")")); tx.appendChild(nb);
-    tx.appendChild(el("small", "", perTx(f) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + nice(f.due), "ครบกำหนด " + dmy(f.due)))));
+    tx.appendChild(el("small", "", perTx(f) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + dueTx(f.due), "ครบกำหนด " + dueTx(f.due)))));
     li.appendChild(tx); var r = el("div", "txr"); r.appendChild(el("span", "num", baht(f.amt))); r.appendChild(stChip(f.st)); li.appendChild(r);
     var openIt = function(){ taxSheet(u, f); };
     li.addEventListener("click", openIt); li.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openIt(); } });

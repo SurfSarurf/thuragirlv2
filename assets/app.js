@@ -2213,7 +2213,7 @@ function moreTasks(u, B, out){
   if (u.records && u.records.src === "dbd" && !u.records.ok) out.push({ k: "recs", ic: "i-doc", t: "Check your company records", m: u.records.miss ? "The Department of Business Development (DBD) didn't find them. Add them in Settings" : "Directors and shareholders from the Department of Business Development (DBD)", late: { txt: "Takes a minute", cls: "" }, btn: "Check", rank: 5, fn: function(){ setTab = "company"; go("settings"); } });
   if ((u.team || []).length && day(t).getDate() >= 18 && !u.done["pay:" + payKey()]){
     var R = payRun(u), pd = payDay();
-    out.push({ k: "pay:" + payKey(), ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd <= t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: openPayroll,
+    out.push({ k: "pay:" + payKey(), ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd < t ? "bad" : pd === t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: openPayroll,
       story: { h: "Payroll is ready for your yes", p: baht(R.net) + " to " + R.rows.length + " people on " + nice(pd) + ", after SSO and tax." } });
   }
 }
@@ -4293,17 +4293,20 @@ function perTx(f){ return f.k === "pnd50" ? L(f.month, String(+f.month + 543)) :
 var TAX_TH = { "VAT": "ภาษีมูลค่าเพิ่ม", "Withholding tax on rent and services": "ภาษีหัก ณ ที่จ่าย ค่าเช่าและค่าบริการ", "Salary tax": "ภาษีเงินเดือน", "Social security": "ประกันสังคม", "Company income tax": "ภาษีเงินได้นิติบุคคล" };
 var ST_L = { estimated: ["Estimated", "ประมาณการ"], confirmed: ["Confirmed", "ยืนยันแล้ว"], filed: ["Filed", "ยื่นแล้ว"], paid: ["Paid", "จ่ายแล้ว"] };
 function stChip(st){ return el("span", "txs " + st, L(ST_L[st][0], ST_L[st][1])); }
+/* a due date in another year says the year */
+function dueTx(d){ var y = day(d).getFullYear(), other = y !== day(today()).getFullYear(); return lang() === "th" ? dmy(d) + (other ? " " + (y + 543) : "") : other ? niceY(d) : nice(d); }
 function taxCard(u, B){
   var c = $("#b-money .taxB"); if (!c) return; NIx(c); c.textContent = "";
   var T = taxFilings(u, B), open = T.list.filter(function(f){ return f.st !== "paid" && f.liab; }), due = open.reduce(function(s, f){ return s + f.amt; }, 0);
   var h = el("div", "cardh"); h.appendChild(el("h2", "", L("Taxes", "ภาษี"))); var tt = el("span", "tot num", baht(due)); h.appendChild(tt);
-  h.appendChild(el("div", "sub", L("Still to pay, each tax below", "ยอดที่ยังต้องจ่าย แยกตามภาษีด้านล่าง"))); c.appendChild(h);
+  var later = T.list.some(function(f){ return f.st !== "paid" && !f.liab; });
+  h.appendChild(el("div", "sub", later ? L("Still to pay in the coming weeks. Company income tax is a full-year estimate and is due later, so it is not in this total.", "ยอดที่ต้องจ่ายในช่วงนี้ ภาษีเงินได้นิติบุคคลเป็นประมาณการทั้งปีและครบกำหนดภายหลัง จึงยังไม่รวมในยอดนี้") : L("Still to pay, each tax below", "ยอดที่ยังต้องจ่าย แยกตามภาษีด้านล่าง"))); c.appendChild(h);
   var steps = el("div", "tx-steps"); ["estimated", "confirmed", "filed", "paid"].forEach(function(s, i){ steps.appendChild(stChip(s)); if (i < 3) steps.appendChild(el("i", "tx-ar")); }); c.appendChild(steps);
   var ul = el("ul", "txl"), _r = ul.setAttribute("role", "group"), paid = T.list.filter(function(f){ return f.st === "paid"; });
   function row(f){
     var li = el("li", "tap"); li.tabIndex = 0; li.setAttribute("role", "button");
     var tx = el("div"), nb = el("b", "", L(f.name, TAX_TH[f.name] || f.name)); nb.appendChild(el("span", "tech", " (" + formTx(f) + ")")); tx.appendChild(nb);
-    tx.appendChild(el("small", "", perTx(f) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + nice(f.due), "ครบกำหนด " + dmy(f.due)))));
+    tx.appendChild(el("small", "", perTx(f) + " · " + (f.st === "paid" ? L("paid " + nice(f.paidOn), "จ่ายแล้ว " + dmy(f.paidOn)) : L("due " + dueTx(f.due), "ครบกำหนด " + dueTx(f.due)))));
     li.appendChild(tx); var r = el("div", "txr"); r.appendChild(el("span", "num", baht(f.amt))); r.appendChild(stChip(f.st)); li.appendChild(r);
     var openIt = function(){ taxSheet(u, f); };
     li.addEventListener("click", openIt); li.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openIt(); } });
@@ -4936,7 +4939,7 @@ moreTasks = function(u, B, out){
   var H = hrEnsure(u), t = today(), ym = payKey(), pd = payDay(), k = "pay:" + ym;
   if (diffDays(pd, t) <= 5 && !u.done[k]){
     var R = payRun(u, ym);
-    out.push({ k: k, ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd <= t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: hrOpenRun,
+    out.push({ k: k, ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd < t ? "bad" : pd === t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: hrOpenRun,
       story: { h: "Payroll is ready for your yes", p: baht(R.net) + " to " + R.rows.length + " people on " + nice(pd) + ", after social security and tax." } });
   } else if (u.done[k] && !hrRun(u, ym).paid){
     out.push({ k: "paid:" + ym, ic: "i-pay", t: "Pay your staff", m: "Bank file ready for " + H.set.bank, amt: payRun(u, ym).net, late: { txt: pd < t ? lateTxt(pd) : "Pay day " + nice(pd), cls: pd < t ? "bad" : "warn" }, btn: "Pay", rank: 2, fn: hrOpenRun,
@@ -5211,7 +5214,7 @@ var _hr2MoreTasks = moreTasks;
 moreTasks = function(u, B, out){
   _hr2MoreTasks(u, B, out);
   if (!(u.team || []).length) return; var H = hrEnsure(u);
-  if (!H.set.cpaAuth && hrMonths(u).length) out.push({ k: "cpa-auth", ic: "i-doc", t: "Let your CPA partner file your payroll taxes", m: "A one-time permission", late: { txt: "Takes a minute", cls: "" }, btn: "Open", rank: 5, fn: function(){ go("team"); },
+  if (!H.set.cpaAuth && hrMonths(u).length) out.push({ k: "cpa-auth", ic: "i-doc", t: "Let your CPA partner file your payroll taxes", m: "A one-time permission", late: { txt: "Takes a minute", cls: "" }, btn: "Open", rank: 5, fn: function(){ var uu = me(); uu.fold = uu.fold || {}; uu.fold.paytax = 1; save(); go("team"); },
     story: { h: "One permission for your CPA partner", p: "So they can file salary tax and social security in your company's name. You still approve and pay." } });
   hrTaxList(u).forEach(function(f){ if (f.st !== "filed") return; var t = today();
     out.push({ k: "ptax:" + hrRcptKey(f), ic: "i-pay", t: "Pay " + HR_TAXN[f.k][0].toLowerCase() + " for " + f.month, m: "Filed for you by your CPA partner", amt: f.amt, late: { txt: f.due < t ? lateTxt(f.due) : "Pay by " + nice(f.due), cls: f.due < t ? "bad" : diffDays(f.due, t) <= 3 ? "warn" : "" }, btn: "See", rank: f.due < t ? 2 : 4, fn: function(){ go("team"); openPayTax(f); } }); });
@@ -6338,6 +6341,93 @@ startDemo = (function(orig){
   };
 })(startDemo);
 (function(){ try { var d = me(); if (d && d.demo && d.sample && d.demoDay !== today() && !Object.keys(d.cos || {}).length) startDemo(); } catch (e) {} })();
+/* ── Simplicity: an owner should not need to know accounting to read a page.
+   Each long card folds to one line that says, in plain words, what it would tell you. One tap opens the full detail.
+   Nothing is taken away; what is open stays open for that person. ── */
+function foldOn(k){ var u = me(); return !!(u && u.fold && u.fold[k]); }
+function foldCard(c, key, title, sum){
+  if (!c) return;
+  var old = c.querySelector(":scope > .fold-h"); if (old) old.remove();
+  var hb = el("button", "ct-head fold-h"); hb.type = "button"; hb.setAttribute("data-noi18n", "");
+  var ht = el("div", "ct-ht"); ht.appendChild(el("h2", "", title)); ht.appendChild(el("div", "sub", sum || ""));
+  hb.appendChild(ht); hb.insertAdjacentHTML("beforeend", '<svg class="i ct-chev"><use href="#i-chev"/></svg>');
+  function set(o){ c.classList.toggle("open", o); hb.setAttribute("aria-expanded", String(o)); }
+  hb.addEventListener("click", function(){
+    var u = me(); u.fold = u.fold || {}; var o = !u.fold[key]; u.fold[key] = o ? 1 : 0; save(); set(o);
+    if (o){ try { glSync(); } catch (e) {} }
+  });
+  c.insertBefore(hb, c.firstChild); c.classList.add("fcard"); set(foldOn(key));
+}
+
+/* Finance: profit, cash, who owes whom. Then the statements, each as one plain line */
+function finFoldTax(){
+  var u = me(), B = u && books(u), c = $("#b-money .taxB"); if (!B || !c) return;
+  var open = []; try { open = taxFilings(u, B).list.filter(function(f){ return f.st !== "paid" && f.liab; }); } catch (e) {}
+  var due = open.reduce(function(s, f){ return s + f.amt; }, 0), sum;
+  if (!open.length) sum = L("Nothing to pay right now", "ตอนนี้ไม่มีภาษีที่ต้องจ่าย");
+  else {
+    var first = open.map(function(f){ return f.due; }).sort()[0], nx = open.filter(function(f){ return f.due === first; }).reduce(function(s, f){ return s + f.amt; }, 0);
+    sum = L("Keep " + baht(due) + " aside. Next: " + baht(nx) + " by " + nice(first), "กันเงินไว้ " + baht(due) + " งวดถัดไป " + baht(nx) + " ภายใน " + dates(nice(first)));
+  }
+  foldCard(c, "tax", L("Taxes", "ภาษี"), sum);
+}
+function finFold(){
+  var u = me(), B = u && u.hasData && books(u), pg = $("#b-money"); if (!B || !pg) return;
+  var F = B.fin[per], pl = $(".plB", pg), ch = $("#m-chan"), profit = F.rev - F.exp;
+  if (ch && pl && pl.parentNode && ch.nextElementSibling !== pl) pl.parentNode.insertBefore(ch, pl);
+  if (ch){
+    var top = $(".chrow .chn", ch), pc = $(".chrow .chv small", ch);
+    foldCard(ch, "chan", L("Sales by channel", "ยอดขายตามช่องทาง"), top && pc ? L(top.textContent + " brings in the most, " + pc.textContent, top.textContent + " ทำยอดได้มากที่สุด " + pc.textContent) : L("No sales yet in this period", "ช่วงนี้ยังไม่มียอดขาย"));
+  }
+  if (pl) foldCard(pl, "pl", T_("Profit and loss"), profit >= 0
+    ? L("Sales " + baht(F.rev) + ", costs " + baht(F.exp) + ", profit " + baht(profit), "ขาย " + baht(F.rev) + " ค่าใช้จ่าย " + baht(F.exp) + " กำไร " + baht(profit))
+    : L("Sales " + baht(F.rev) + ", costs " + baht(F.exp) + ", loss " + baht(-profit), "ขาย " + baht(F.rev) + " ค่าใช้จ่าย " + baht(F.exp) + " ขาดทุน " + baht(-profit)));
+  finFoldTax();
+}
+var _sRenderMoney = renderMoney; renderMoney = function(){ _sRenderMoney(); finFold(); };
+var _sChCard = chCard; chCard = function(u){ _sChCard(u); if (tab === "money") finFold(); };
+var _sTaxCard = taxCard; taxCard = function(u, B){ _sTaxCard(u, B); finFoldTax(); };
+
+/* Team: the pay to approve first. People who still need something show; everyone else is one tap away */
+var hrAdds = false, hrStaffAll = false;
+function teamFold(){
+  var u = me(), root = $("#b-team"); if (!u || !root || !u.team || !u.team.length) return;
+  var pay = $(".hrpay", root), tl = pay && $(".hrtiles", pay);
+  if (tl && !$(".hr-adds", pay)){
+    var ab = el("button", "alt hr-adds", ""); ab.type = "button"; ab.setAttribute("data-noi18n", "");
+    var paint = function(){ pay.classList.toggle("adds", hrAdds); ab.textContent = hrAdds ? L("Hide how it adds up", "ซ่อนที่มาของยอดนี้") : L("See how it adds up", "ดูที่มาของยอดนี้"); ab.setAttribute("aria-expanded", String(hrAdds)); };
+    ab.addEventListener("click", function(){ hrAdds = !hrAdds; paint(); }); pay.insertBefore(ab, tl); paint();
+  }
+  var r0 = $(".ob-row.tm", root), sc = r0 && r0.closest(".setc");
+  if (sc && !$(".hr-staffmore", sc)){
+    var rows = $$(".ob-row.tm", sc), wp = L("Work permit", "ใบอนุญาตทำงาน");
+    var need = rows.filter(function(r){ return $$(".hrtag", r).some(function(t){ return t.classList.contains("warn") || t.textContent !== wp; }); });
+    if (rows.length > 5){
+      var few = !hrStaffAll, show = need.length ? need : rows.slice(0, 3);
+      if (few) rows.forEach(function(r){ r.hidden = show.indexOf(r) < 0; });
+      var box = r0.parentNode, note = el("p", "st-p hr-staffnote", need.length
+        ? L(need.length + (need.length === 1 ? " person still needs" : " people still need") + " something from you. The other " + (rows.length - need.length) + " are all set.", "มี " + need.length + " คนที่ยังขาดข้อมูล อีก " + (rows.length - need.length) + " คนเรียบร้อยแล้ว")
+        : L("Everyone is all set.", "ทุกคนเรียบร้อยแล้ว")); note.setAttribute("data-noi18n", "");
+      box.parentNode.insertBefore(note, box);
+      var mo = el("button", "alt hr-more hr-staffmore", few ? L("See all " + rows.length + " people", "ดูทั้งหมด " + rows.length + " คน") : L("Show fewer", "แสดงน้อยลง")); mo.type = "button"; mo.setAttribute("data-noi18n", "");
+      mo.addEventListener("click", function(){ hrStaffAll = few; hrRe(); }); box.parentNode.insertBefore(mo, box.nextSibling);
+    }
+  }
+  $$(".setc", root).forEach(function(c){
+    var h = c.querySelector(":scope > h2"); if (!h) return; var t = h.textContent.trim();
+    if (t === L("Tax and social security on pay", "ภาษีและประกันสังคมจากเงินเดือน")){
+      var un = []; try { un = hrTaxList(u).filter(function(f){ return f.st !== "paid"; }); } catch (e) {}
+      var sum = L("All paid", "จ่ายครบแล้ว");
+      if (un.length){ var first = un.map(function(f){ return f.due; }).sort()[0], amt = un.filter(function(f){ return f.due === first; }).reduce(function(s, f){ return s + f.amt; }, 0); sum = L("Next: " + baht(amt) + " by " + nice(first), "งวดถัดไป " + baht(amt) + " ภายใน " + dates(nice(first))); }
+      foldCard(c, "paytax", t, sum);
+    } else if (t === L("Past payroll", "เงินเดือนย้อนหลัง")){
+      var r = $(".hrr", c); if (!r) return; var b = $("b", r), n = $(".num", r);
+      foldCard(c, "payhist", t, (b ? b.textContent : "") + (n ? " · " + n.textContent : ""));
+    }
+  });
+}
+var _sRenderTeam = renderTeam; renderTeam = function(){ _sRenderTeam(); teamFold(); };
+
 
 /* ── start ── */
 buildSpark();

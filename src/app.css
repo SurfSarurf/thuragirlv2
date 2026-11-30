@@ -1507,5 +1507,30 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 .popB>.me[hidden]+.tgm{padding-right:26px}
 /* audit pass: an empty list showed as a grey bar (Team with no staff yet) */
 .ob-rows:empty{display:none}
+<<<<<<< HEAD
 /* audit pass: company initials sat 2px left of centre in the round button on phones */
 #b-co.co{justify-content:center}
+=======
+/* folded cards: one plain line, the whole card on tap */
+.fcard:not(.open) > :not(.fold-h){display:none!important}
+.fcard.open > .fold-h .sub{display:none}
+.fcard.open > .cardh h2,.setc.fcard.open > h2{display:none}
+.fcard.open > .fold-h .ct-chev{transform:rotate(180deg)}
+.fcard.open > .fold-h{margin-bottom:6px}
+.fcard > .fold-h .sub{overflow-wrap:anywhere}
+.setc > .fold-h{padding-left:0;padding-right:0}
+.ob-row[hidden]{display:none!important}
+.hrpay:not(.adds) .hrtiles{display:none}
+.hr-adds{justify-self:start;margin:0}
+.hr-staffnote{margin:0}
+.setc > .fold-h h2{font-size:17px;font-weight:800;letter-spacing:-.015em;line-height:1.25;margin:0}
+.fcard > .fold-h h2{font-size:17px}
+.chanB > .fold-h{margin-left:0;margin-right:0}
+
+/* ── Phone (Chet, 30 Nov): the top-left logo is the icon alone. Wider screens keep the wordmark. Nothing else in the look changes ── */
+@container stage (max-width:600px){ #b-logo span{display:none} }
+
+/* audit, 30 Nov: nothing cut off in the Home strip on the narrowest phones; comfortable tap height for small links and the period switch */
+@container stage (max-width:374px){ .tb-tx small{white-space:normal;overflow:visible;text-overflow:clip} }
+@container stage (max-width:600px){ .lnk,.mb-more{min-height:40px} .per button{min-height:36px} }
+>>>>>>> origin/main
