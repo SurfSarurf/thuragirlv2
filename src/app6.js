@@ -92,7 +92,7 @@ function pkCreate(u, done){
     if (!c) return;
     u.passkeys = (u.passkeys || []).concat([{ id: b64u(c.rawId), at: Date.now(), on: pkName() }]); save();
     toast(L("Passkey added. Next time, sign in with " + (/iPhone|iPad|Mac/.test(pkName()) ? "Face ID or Touch ID" : "your device") + ".", "เพิ่มพาสคีย์แล้ว\nครั้งหน้าเข้าสู่ระบบด้วย" + (/iPhone|iPad|Mac/.test(pkName()) ? " Face ID หรือ Touch ID " : "อุปกรณ์นี้") + "ได้เลยค่ะ")); if (done) done();
-  }).catch(function(e){ if (e && e.name !== "NotAllowedError" && e.name !== "AbortError") toast(L("The passkey was not added: ", "เพิ่มพาสคีย์ไม่สำเร็จ: ") + (e.message || e.name)); });
+  }).catch(function(e){ if (e && e.name !== "NotAllowedError" && e.name !== "AbortError") toast(L("The passkey was not added. This device or browser may not support it. Your password still works.", "เพิ่มพาสคีย์ไม่สำเร็จ อุปกรณ์หรือเบราว์เซอร์นี้อาจยังไม่รองรับ ยังเข้าสู่ระบบด้วยรหัสผ่านได้ตามเดิมค่ะ")); });
 }
 function pkSignIn(err){
   if (!pkOk()) return;

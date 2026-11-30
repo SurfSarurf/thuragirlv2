@@ -9,6 +9,10 @@
   TH["Mark as paid"] = "บันทึกว่าจ่ายแล้ว"; TH["Printable invoice"] = "พิมพ์ใบแจ้งหนี้"; TH["Mark as unpaid"] = "ยกเลิกว่าจ่ายแล้ว"; TH["Send invoice"] = "ส่งใบแจ้งหนี้";
   TH["Check your company records"] = "ตรวจข้อมูลบริษัท"; TH["Takes a minute"] = "ใช้เวลาไม่นาน"; TH["Check"] = "ตรวจ";
   TH["Directors and shareholders from DBD"] = "กรรมการและผู้ถือหุ้นจากกรมพัฒน์ฯ"; TH["DBD didn't find them. Add them in Settings"] = "กรมพัฒน์ฯ ไม่พบข้อมูล เพิ่มเองได้ในตั้งค่า";
+  TH["Connections"] = "การเชื่อมต่อ"; TH["Connect your apps"] = "เชื่อมต่อแอปของคุณ"; TH["Connected"] = "เชื่อมต่อแล้ว";
+  TH["Directors, shareholders, capital and signing rules. I pull them from DBD with your tax ID, and you check them."] = "กรรมการ ผู้ถือหุ้น ทุนจดทะเบียน และอำนาจลงนาม ธุระเกิร์ลดึงจากกรมพัฒน์ฯ ด้วยเลขผู้เสียภาษี แล้วให้คุณตรวจค่ะ";
+  TH["Pull my records from DBD"] = "ดึงข้อมูลจากกรมพัฒน์ฯ";
+  TH["Test build: only the demo tax ID 0105561023456 returns records. The live app asks DBD for every company."] = "เวอร์ชันทดสอบ: มีข้อมูลเฉพาะเลขผู้เสียภาษีตัวอย่าง 0105561023456 แอปจริงจะดึงจากกรมพัฒน์ฯ ได้ทุกบริษัท";
   TH["Tap again to erase everything"] = "แตะอีกครั้งเพื่อลบทั้งหมด"; TH["You confirmed these just now."] = "ยืนยันข้อมูลเมื่อสักครู่";
   RULES.unshift([/^(฿[\d,]+)\. A photo or PDF of the receipt or tax invoice\.$/, "$1 รูปถ่ายหรือ PDF ของใบเสร็จหรือใบกำกับภาษี"]);
   RULES.unshift(
@@ -173,7 +177,7 @@ brain = (function(orig){
         "ไม่ต้องยื่นเองค่ะ ผู้สอบบัญชียื่นให้ ธุระเกิร์ลจะแจ้งให้อนุมัติและจ่าย: " + fs.map(function(f){ return (TAX_TH[f.name] || f.name) + " " + baht(f.amt) + " (ครบกำหนด " + dmy(f.due) + ")"; }).join(", ") + " ดูแต่ละรายการได้ที่หัวข้อภาษีในหน้าการเงินค่ะ");
     }
     if (/what (should|do) i (need to )?do|to-?do|what needs|need(s)? me|anything (for me|i need)|ต้องทำอะไร|มีอะไรต้องทำ|มีอะไรรอ/.test(t)){
-      var ts = tasks(u).slice(0, 3), all = tasks(u).length;
+      var ts = tasks(u).slice(0, 3), all = tasks(u).length + laterBills(u).length;
       if (!ts.length) return L("Nothing needs you right now. Everything is up to date.", "ตอนนี้ไม่มีเรื่องที่ต้องทำค่ะ ทุกอย่างเรียบร้อย");
       return L((all === 1 ? "One thing needs you" : all + " things need you") + ". Start with: " + ts.map(function(x){ return x.t; }).join("; ") + ". They are all under Needs you on Home.",
         "มี " + all + " เรื่องที่รอคุณอยู่ เริ่มจาก: " + ts.map(function(x){ return T(x.t); }).join("; ") + " ดูทั้งหมดได้ที่หัวข้อ \"รอคุณอยู่\" ในหน้าหลักค่ะ");
