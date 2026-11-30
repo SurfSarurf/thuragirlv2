@@ -1525,3 +1525,7 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 
 /* ── Phone (Chet, 30 Nov): the top-left logo is the icon alone. Wider screens keep the wordmark. Nothing else in the look changes ── */
 @container stage (max-width:600px){ #b-logo span{display:none} }
+
+/* audit, 30 Nov: nothing cut off in the Home strip on the narrowest phones; comfortable tap height for small links and the period switch */
+@container stage (max-width:374px){ .tb-tx small{white-space:normal;overflow:visible;text-overflow:clip} }
+@container stage (max-width:600px){ .lnk,.mb-more{min-height:40px} .per button{min-height:36px} }

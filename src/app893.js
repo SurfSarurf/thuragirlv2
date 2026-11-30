@@ -474,7 +474,7 @@ moreTasks = function(u, B, out){
   var H = hrEnsure(u), t = today(), ym = payKey(), pd = payDay(), k = "pay:" + ym;
   if (diffDays(pd, t) <= 5 && !u.done[k]){
     var R = payRun(u, ym);
-    out.push({ k: k, ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd <= t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: hrOpenRun,
+    out.push({ k: k, ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd < t ? "bad" : pd === t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: hrOpenRun,
       story: { h: "Payroll is ready for your yes", p: baht(R.net) + " to " + R.rows.length + " people on " + nice(pd) + ", after social security and tax." } });
   } else if (u.done[k] && !hrRun(u, ym).paid){
     out.push({ k: "paid:" + ym, ic: "i-pay", t: "Pay your staff", m: "Bank file ready for " + H.set.bank, amt: payRun(u, ym).net, late: { txt: pd < t ? lateTxt(pd) : "Pay day " + nice(pd), cls: pd < t ? "bad" : "warn" }, btn: "Pay", rank: 2, fn: hrOpenRun,
