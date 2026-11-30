@@ -452,7 +452,7 @@ function renderUpload(){
   body.appendChild(drop);
   var g = el("div", "fgrid"), okBtn, needClose = up.parsed && !up.parsed.hasBal;
   var sync = function(){ if (okBtn) okBtn.disabled = !(up.parsed && up.bank && /^\d{4,15}$/.test(up.acct) && (!needClose || isFinite(num(up.close)))); };
-  g.appendChild(fld("Bank", up.bank, { options: [["", "Choose a bank"]].concat(BANKS.map(function(b){ return [b, b]; })), on: function(v){ up.bank = v; sync(); } }));
+  g.appendChild(fld("Bank", up.bank, { options: [["", "Choose a bank"]].concat(BANKS.map(function(b){ return [b, lang() === "th" ? T(b) : b]; })), on: function(v){ up.bank = v; sync(); } }));
   g.appendChild(fld("Account number", up.acct, { mode: "numeric", max: 15, ph: "Digits only", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); up.acct = inp.value; sync(); return up.acct && up.acct.length < 4 ? "At least the last 4 digits" : ""; } }));
   if (needClose) g.appendChild(fld("Balance at the end of this statement", up.close, { wide: 1, prefix: "฿", mode: "decimal", ph: "The file has no balance column", on: function(v, inp){ inp.value = v.replace(/[^\d.\-]/g, ""); up.close = inp.value; sync(); } }));
   body.appendChild(g);
@@ -1960,7 +1960,7 @@ function pkCreate(u, done){
     if (!c) return;
     u.passkeys = (u.passkeys || []).concat([{ id: b64u(c.rawId), at: Date.now(), on: pkName() }]); save();
     toast(L("Passkey added. Next time, sign in with " + (/iPhone|iPad|Mac/.test(pkName()) ? "Face ID or Touch ID" : "your device") + ".", "เพิ่มพาสคีย์แล้ว\nครั้งหน้าเข้าสู่ระบบด้วย" + (/iPhone|iPad|Mac/.test(pkName()) ? " Face ID หรือ Touch ID " : "อุปกรณ์นี้") + "ได้เลยค่ะ")); if (done) done();
-  }).catch(function(e){ if (e && e.name !== "NotAllowedError" && e.name !== "AbortError") toast(L("The passkey was not added: ", "เพิ่มพาสคีย์ไม่สำเร็จ: ") + (e.message || e.name)); });
+  }).catch(function(e){ if (e && e.name !== "NotAllowedError" && e.name !== "AbortError") toast(L("The passkey was not added. This device or browser may not support it. Your password still works.", "เพิ่มพาสคีย์ไม่สำเร็จ อุปกรณ์หรือเบราว์เซอร์นี้อาจยังไม่รองรับ ยังเข้าสู่ระบบด้วยรหัสผ่านได้ตามเดิมค่ะ")); });
 }
 function pkSignIn(err){
   if (!pkOk()) return;
@@ -6126,6 +6126,10 @@ function dbdPlain(root){
   TH["Mark as paid"] = "บันทึกว่าจ่ายแล้ว"; TH["Printable invoice"] = "พิมพ์ใบแจ้งหนี้"; TH["Mark as unpaid"] = "ยกเลิกว่าจ่ายแล้ว"; TH["Send invoice"] = "ส่งใบแจ้งหนี้";
   TH["Check your company records"] = "ตรวจข้อมูลบริษัท"; TH["Takes a minute"] = "ใช้เวลาไม่นาน"; TH["Check"] = "ตรวจ";
   TH["Directors and shareholders from DBD"] = "กรรมการและผู้ถือหุ้นจากกรมพัฒน์ฯ"; TH["DBD didn't find them. Add them in Settings"] = "กรมพัฒน์ฯ ไม่พบข้อมูล เพิ่มเองได้ในตั้งค่า";
+  TH["Connections"] = "การเชื่อมต่อ"; TH["Connect your apps"] = "เชื่อมต่อแอปของคุณ"; TH["Connected"] = "เชื่อมต่อแล้ว";
+  TH["Directors, shareholders, capital and signing rules. I pull them from DBD with your tax ID, and you check them."] = "กรรมการ ผู้ถือหุ้น ทุนจดทะเบียน และอำนาจลงนาม ธุระเกิร์ลดึงจากกรมพัฒน์ฯ ด้วยเลขผู้เสียภาษี แล้วให้คุณตรวจค่ะ";
+  TH["Pull my records from DBD"] = "ดึงข้อมูลจากกรมพัฒน์ฯ";
+  TH["Test build: only the demo tax ID 0105561023456 returns records. The live app asks DBD for every company."] = "เวอร์ชันทดสอบ: มีข้อมูลเฉพาะเลขผู้เสียภาษีตัวอย่าง 0105561023456 แอปจริงจะดึงจากกรมพัฒน์ฯ ได้ทุกบริษัท";
   TH["Tap again to erase everything"] = "แตะอีกครั้งเพื่อลบทั้งหมด"; TH["You confirmed these just now."] = "ยืนยันข้อมูลเมื่อสักครู่";
   RULES.unshift([/^(฿[\d,]+)\. A photo or PDF of the receipt or tax invoice\.$/, "$1 รูปถ่ายหรือ PDF ของใบเสร็จหรือใบกำกับภาษี"]);
   RULES.unshift(
@@ -6221,6 +6225,99 @@ plDrill = (function(orig){ return function(name, F, inc){
 function dbdTh(o){ return typeof o === "string" && o.indexOf("DBD") >= 0 && /[\u0E00-\u0E7F]/.test(o) ? o.replace(/ ?\bDBD\b/g, function(m, i){ return (i === 0 ? "" : "") + "กรมพัฒน์ฯ"; }) : o; }
 L = (function(orig){ return function(en, th){ return dbdTh(orig(en, th)); }; })(L);
 T = (function(orig){ return function(s){ return dbdTh(orig(s)); }; })(T);
+
+/* Keyboard: Tab stays inside an open sheet instead of wandering to the page behind it */
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Tab") return;
+  var open = $$(".shB, .kyc").filter(function(d){ return !d.hidden && getComputedStyle(d).display !== "none"; });
+  if (!open.length) return;
+  var d = open[open.length - 1];
+  var f = $$('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', d).filter(function(x){ return x.offsetParent !== null; });
+  if (!f.length) return;
+  var first = f[0], last = f[f.length - 1], a = document.activeElement;
+  if (!d.contains(a)){ e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (e.shiftKey && a === first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && a === last){ e.preventDefault(); first.focus(); }
+});
+
+/* Each page names itself in the browser tab and to screen readers */
+function pageTitle(){
+  if (!/\/dashboard\//.test(location.pathname)) return;
+  var h = (location.hash || "").replace(/^#\/?/, "").split("/")[0];
+  var N = { "": ["Home", "หน้าหลัก"], money: ["Finance", "การเงิน"], brief: ["Morning Brief", "สรุปยามเช้า"], team: ["Team and payroll", "ทีมและเงินเดือน"], settings: ["Settings", "ตั้งค่า"], register: ["Register your company", "จดทะเบียนบริษัท"] }[h];
+  if (N) document.title = L(N[0], N[1]) + " · ThuraGirl";
+}
+window.addEventListener("hashchange", function(){ setTimeout(pageTitle, 0); });
+setTimeout(pageTitle, 0);
+
+/* Chat: everyday owner questions the test build used to miss or answer with the wrong topic
+   (VAT asked, bills answered; social security "not found"; "what is PND.1"; "what do I do today"). */
+var GLOSS = [
+  [/pnd\.? ?1\b|ภ\.?ง\.?ด\.? ?1(?!\d)|salary tax|ภาษีเงินเดือน/, "Salary tax (PND.1) is the income tax you hold back from staff pay each month and send to the Revenue Department by the 15th of the next month. I work it out in each pay run and your CPA partner files it.", "ภาษีเงินเดือน (ภ.ง.ด.1) คือภาษีเงินได้ที่บริษัทหักจากเงินเดือนพนักงานทุกเดือน แล้วนำส่งกรมสรรพากรภายในวันที่ 15 ของเดือนถัดไป ธุระเกิร์ลคำนวณให้ในรอบจ่ายเงินเดือน และผู้สอบบัญชียื่นให้ค่ะ"],
+  [/pnd\.? ?(3|53)\b|ภ\.?ง\.?ด\.? ?(3|53)|withholding|หัก ณ ที่จ่าย/, "Withholding tax (PND.3 / PND.53) is a small part of a payment, such as 5% of rent or 3% of a service fee, that you keep back when you pay a supplier and send to the Revenue Department by the 15th of the next month. The supplier gets a certificate and uses it as tax already paid.", "ภาษีหัก ณ ที่จ่าย (ภ.ง.ด.3 / ภ.ง.ด.53) คือเงินส่วนหนึ่งที่บริษัทหักไว้เมื่อจ่ายค่าเช่าหรือค่าบริการ เช่น ค่าเช่า 5% ค่าบริการ 3% แล้วนำส่งกรมสรรพากรภายในวันที่ 15 ของเดือนถัดไป ผู้รับเงินได้หนังสือรับรองไว้ใช้เป็นภาษีที่จ่ายแล้วค่ะ"],
+  [/pp\.? ?30|ภ\.?พ\.? ?30|\bvat\b|ภาษีมูลค่าเพิ่ม/, "VAT (PP.30) is the 7% you add to your sales, minus the 7% you paid on purchases with a full tax invoice. The difference goes to the Revenue Department each month, by the 23rd when filed online.", "ภาษีมูลค่าเพิ่ม (ภ.พ.30) คือ VAT 7% ที่เก็บจากยอดขาย หักด้วย VAT 7% ที่จ่ายไปตอนซื้อของซึ่งมีใบกำกับภาษีเต็มรูป ส่วนต่างนำส่งกรมสรรพากรทุกเดือน ภายในวันที่ 23 เมื่อยื่นออนไลน์ค่ะ"],
+  [/social security|\bsso\b|ประกันสังคม/, "Social security is 5% of each employee's pay, up to a monthly cap, taken from their pay, and the company adds the same amount. Both parts go to the Social Security Office by the 15th of the next month.", "ประกันสังคมคือเงินสมทบ 5% ของค่าจ้างพนักงานแต่ละคน (มีเพดานต่อเดือน) หักจากเงินเดือน และบริษัทสมทบเพิ่มในจำนวนเท่ากัน นำส่งสำนักงานประกันสังคมภายในวันที่ 15 ของเดือนถัดไปค่ะ"],
+  [/provident fund|กองทุนสำรองเลี้ยงชีพ/, "A provident fund is a savings plan for staff. The employee puts in part of their pay each month and the company adds its share. It is optional for the company.", "กองทุนสำรองเลี้ยงชีพคือเงินออมของพนักงาน พนักงานสะสมจากเงินเดือนทุกเดือน และบริษัทสมทบเพิ่มให้ บริษัทเลือกได้ว่าจะมีหรือไม่มีค่ะ"],
+  [/pnd\.? ?5[01]|ภ\.?ง\.?ด\.? ?5[01]|company (income )?tax|corporate tax|ภาษีนิติบุคคล|ภาษีเงินได้นิติบุคคล/, "Company income tax (PND.50) is the yearly tax on the company's profit, due within 150 days after the year ends. A half-year estimate (PND.51) is due by the end of August. Your CPA partner prepares both.", "ภาษีเงินได้นิติบุคคล (ภ.ง.ด.50) คือภาษีประจำปีจากกำไรของบริษัท ยื่นภายใน 150 วันหลังสิ้นปีบัญชี และมีประมาณการครึ่งปี (ภ.ง.ด.51) ยื่นภายในสิ้นเดือนสิงหาคม ผู้สอบบัญชีจัดทำให้ทั้งสองแบบค่ะ"]
+];
+brain = (function(orig){
+  function fl(u, k){ try { var B = books(u); return taxFilings(u, B).list.filter(function(f){ return f.k === k && f.st !== "paid"; })[0]; } catch (e) { return null; } }
+  function dueTx(d){ return L(nice(d), dmy(d)); }
+  function pre(q){
+    var u = me(), t = q.toLowerCase(), B = books(u); if (!u) return null;
+    var what = /what is|what's|what are|what does|explain|meaning of|คืออะไร|หมายถึง|อธิบาย|คือ(ภาษี)?อะไร/.test(t);
+    if (what){ for (var i = 0; i < GLOSS.length; i++) if (GLOSS[i][0].test(t)) return L(GLOSS[i][1], GLOSS[i][2]); }
+    if (!B) return null;
+    var th = /[฀-๿]/.test(q);
+    if (/ใครค้าง|ลูกค้าค้าง|ค้างรับ|ใครยังไม่จ่าย/.test(t)) return orig("who owes me");
+    if (/(ต้นทุน|ค่าใช้จ่าย|รายจ่าย).*(สูง|มาก|เยอะ|ใหญ่)|เงินไปไหน|จ่ายอะไรไป/.test(t)) return orig("where did the money go");
+    if (/\bvat\b|pp\.? ?30|ภาษีมูลค่าเพิ่ม|ภ\.?พ\.? ?30/.test(t) && !/set aside|กันเงิน/.test(t)){
+      if (u.setup && u.setup.vat === "No") return L("Your company is not registered for VAT, so there is none to pay.", "บริษัทยังไม่ได้จดทะเบียน VAT จึงไม่มียอดต้องจ่ายค่ะ");
+      var v = fl(u, "vat"); if (v) return L("VAT for " + v.month + " is " + baht(v.amt) + " so far: " + baht(v.out) + " on your sales minus " + baht(v.in) + " on your purchases. It is due on " + dueTx(v.due) + ". The figure moves until the month closes.",
+        "VAT เดือน" + monTx(v.month) + " ถึงตอนนี้ " + baht(v.amt) + " มาจากภาษีขาย " + baht(v.out) + " หักภาษีซื้อ " + baht(v.in) + " ครบกำหนดจ่าย " + dueTx(v.due) + " ตัวเลขยังเปลี่ยนได้จนกว่าจะปิดเดือนค่ะ");
+    }
+    if (/social security|\bsso\b|ประกันสังคม/.test(t)){
+      var s = fl(u, "sso"); if (s) return L("Social security for " + s.month + " is " + baht(s.amt) + ": half comes out of staff pay and the company adds the same. It is due on " + dueTx(s.due) + ".",
+        "ประกันสังคมเดือน" + monTx(s.month) + " " + baht(s.amt) + " ครึ่งหนึ่งหักจากเงินเดือนพนักงาน อีกครึ่งบริษัทสมทบ ครบกำหนดจ่าย " + dueTx(s.due) + " ค่ะ");
+    }
+    if (/salary tax|pnd\.? ?1\b|ภาษีเงินเดือน|ภ\.?ง\.?ด\.? ?1(?!\d)/.test(t)){
+      var p1 = fl(u, "pnd1"); if (p1) return L("Salary tax for " + p1.month + " is " + baht(p1.amt) + ", held back from staff pay. It is due on " + dueTx(p1.due) + ".", "ภาษีเงินเดือนเดือน" + monTx(p1.month) + " " + baht(p1.amt) + " หักจากเงินเดือนพนักงานแล้ว ครบกำหนดจ่าย " + dueTx(p1.due) + " ค่ะ");
+    }
+    if (/payroll|pay day|payday|when.*(pay|salar)|salar(y|ies).*(when|how much)|เงินเดือน.*(วันไหน|เมื่อไหร่|เท่าไหร่|เท่าไร)|วันจ่ายเงินเดือน|จ่ายเงินเดือน/.test(t) && (u.team || []).length){
+      var R = payRun(u), A = day(today()), pd = hrPayDate(u, A.getFullYear(), A.getMonth()), n = R.rows.length;
+      return L("Pay day is " + nice(pd) + ". This month's payroll is " + baht(R.net) + " to " + n + (n === 1 ? " person" : " people") + ", after " + baht(R.sso) + " social security and " + baht(R.tax) + " salary tax. Total pay before deductions is " + baht(R.gross) + ". Open Team and payroll to review and approve it.",
+        "วันจ่ายเงินเดือนคือ " + dmy(pd) + " เดือนนี้จ่ายสุทธิ " + baht(R.net) + " ให้พนักงาน " + n + " คน หลังหักประกันสังคม " + baht(R.sso) + " และภาษีเงินเดือน " + baht(R.tax) + " รวมค่าจ้างก่อนหัก " + baht(R.gross) + " ตรวจและอนุมัติได้ที่หน้าทีมและเงินเดือนค่ะ");
+    }
+    if (/to file|file anything|filing|deadline|due.*tax|tax.*due|ต้องยื่น|ยื่นภาษี|ยื่นอะไร|กำหนดยื่น|ภาษี.*ครบกำหนด/.test(t)){
+      var fs = taxFilings(u, B).list.filter(function(f){ return f.st !== "paid" && f.k !== "pnd50"; }).sort(function(a, b){ return a.due < b.due ? -1 : 1; }).slice(0, 4);
+      if (fs.length) return L("You do not file anything yourself. Your CPA partner files these for you, and I ask you to approve and pay: " + fs.map(function(f){ return f.name + " " + baht(f.amt) + " (due " + nice(f.due) + ")"; }).join(", ") + ". See each one under Taxes in Finance.",
+        "ไม่ต้องยื่นเองค่ะ ผู้สอบบัญชียื่นให้ ธุระเกิร์ลจะแจ้งให้อนุมัติและจ่าย: " + fs.map(function(f){ return (TAX_TH[f.name] || f.name) + " " + baht(f.amt) + " (ครบกำหนด " + dmy(f.due) + ")"; }).join(", ") + " ดูแต่ละรายการได้ที่หัวข้อภาษีในหน้าการเงินค่ะ");
+    }
+    if (/what (should|do) i (need to )?do|to-?do|what needs|need(s)? me|anything (for me|i need)|ต้องทำอะไร|มีอะไรต้องทำ|มีอะไรรอ/.test(t)){
+      var ts = tasks(u).slice(0, 3), all = tasks(u).length + laterBills(u).length + (B.pack && !(u.done || {})["rev:" + B.pack.key] ? 1 : 0);
+      if (!ts.length) return L("Nothing needs you right now. Everything is up to date.", "ตอนนี้ไม่มีเรื่องที่ต้องทำค่ะ ทุกอย่างเรียบร้อย");
+      return L((all === 1 ? "One thing needs you" : all + " things need you") + ". Start with: " + ts.map(function(x){ return x.t; }).join("; ") + ". They are all under Needs you on Home.",
+        "มี " + all + " เรื่องที่รอคุณอยู่ เริ่มจาก: " + ts.map(function(x){ return T(x.t); }).join("; ") + " ดูทั้งหมดได้ที่หัวข้อ \"รอคุณอยู่\" ในหน้าหลักค่ะ");
+    }
+    var hire = /afford|can i hire|should i hire|จ้าง.*(ไหว|ได้ไหม|เพิ่ม)|ไหวไหม/.test(t), amt = (t.replace(/,/g, "").match(/(\d{4,7})/) || [])[1];
+    if (hire && amt){
+      amt = +amt; var sso = u.setup && u.setup.sso === "No" ? 0 : Math.min(Math.round(amt * 0.05), 875), cost = amt + sso, F = B.fin.mtd, kept = F.rev - F.exp, after = kept - cost, mo = F.exp ? B.cash / F.exp : 0;
+      return L("A new hire at " + baht(amt) + " a month costs the company about " + baht(cost) + " with social security. Profit this month so far is " + baht(kept) + ", so it would be about " + baht(after) + " after that pay. " + (after > 0 ? "The business can carry it" : "It would turn this month into a loss") + ", and cash of " + baht(B.cash) + " covers about " + mo.toFixed(1) + " months of costs. This is a guide from this month's figures, not a forecast.",
+        "จ้างเพิ่มที่เดือนละ " + baht(amt) + " บริษัทมีต้นทุนราว " + baht(cost) + " รวมประกันสังคมส่วนของบริษัท กำไรเดือนนี้ถึงตอนนี้ " + baht(kept) + " หลังจ่ายค่าจ้างนี้จะเหลือราว " + baht(after) + " " + (after > 0 ? "ธุรกิจรับไหว" : "เดือนนี้จะกลายเป็นขาดทุน") + " และเงินสด " + baht(B.cash) + " รองรับค่าใช้จ่ายได้ราว " + mo.toFixed(1) + " เดือน ตัวเลขนี้เป็นแนวทางจากเดือนนี้ ยังไม่ใช่ประมาณการล่วงหน้าค่ะ");
+    }
+    if (/why.*(profit|margin)|profit.*(down|up|drop|fell|lower|higher)|ทำไมกำไร|กำไร.*(ลด|เพิ่ม|ตก|น้อยลง)/.test(t)){
+      var F2 = B.fin.mtd, A2 = day(B.asOf), pa = iso(new Date(A2.getFullYear(), A2.getMonth() - 1, 1)), pe = iso(new Date(A2.getFullYear(), A2.getMonth() - 1, A2.getDate()));
+      var cur = span(u, F2.from, B.asOf), prv = span(u, pa, pe), keys = {}; Object.keys(cur.cats).concat(Object.keys(prv.cats)).forEach(function(c){ keys[c] = 1; });
+      var ds = Object.keys(keys).map(function(c){ var d = (cur.cats[c] || 0) - (prv.cats[c] || 0); return { c: c, d: d, hit: isIncCat(c) ? d : -d }; }).filter(function(x){ return Math.abs(x.d) >= 1; });
+      var dk = cur.kept - prv.kept, down = dk < 0; ds.sort(function(a, b){ return down ? a.hit - b.hit : b.hit - a.hit; }); ds = ds.filter(function(x){ return down ? x.hit < 0 : x.hit > 0; }).slice(0, 3);
+      if (!prv.n) return null;
+      return L("Profit is " + baht(cur.kept) + " this month so far, " + (down ? "down " : "up ") + baht(Math.abs(dk)) + " on the same days last month. The main reasons: " + ds.map(function(x){ return x.c.toLowerCase() + " " + (x.d > 0 ? "up " : "down ") + baht(Math.abs(x.d)); }).join(", ") + ".",
+        "กำไรเดือนนี้ถึงตอนนี้ " + baht(cur.kept) + " " + (down ? "ลดลง " : "เพิ่มขึ้น ") + baht(Math.abs(dk)) + " เทียบกับช่วงวันเดียวกันของเดือนก่อน สาเหตุหลัก: " + ds.map(function(x){ return T(x.c) + " " + (x.d > 0 ? "เพิ่มขึ้น " : "ลดลง ") + baht(Math.abs(x.d)); }).join(", ") + " ค่ะ");
+    }
+    return null;
+  }
+  return function(q){ var a = null; try { a = pre(q); } catch (e) { a = null; } return a || orig(q); };
+})(brain);
 
 /* ── start ── */
 buildSpark();
