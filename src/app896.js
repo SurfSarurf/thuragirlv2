@@ -118,7 +118,7 @@ var MIG_ITEMS = {
     ["fs", "Last year's financial statements and company tax return (audited statements, ภ.ง.ด.50)", "งบการเงินและแบบภาษีนิติบุคคลปีที่แล้ว (งบที่ตรวจสอบแล้ว, ภ.ง.ด.50)"],
     ["ar", "Customers who still owe you, invoice by invoice (accounts receivable)", "ลูกค้าที่ยังค้างจ่าย แยกตามใบแจ้งหนี้ (ลูกหนี้การค้า)"],
     ["ap", "Suppliers you still owe, bill by bill (accounts payable)", "ซัพพลายเออร์ที่ยังค้างจ่าย แยกตามบิล (เจ้าหนี้การค้า)"],
-    ["fa", "Equipment the company owns, with cost and wear so far (fixed asset register)", "อุปกรณ์ที่บริษัทเป็นเจ้าของ พร้อมราคาทุนและค่าเสื่อม (ทะเบียนทรัพย์สิน)"],
+    ["fa", "Equipment the company owns, with cost and depreciation to date (fixed asset register)", "อุปกรณ์ที่บริษัทเป็นเจ้าของ พร้อมราคาทุนและค่าเสื่อม (ทะเบียนทรัพย์สิน)"],
     ["tax", "Latest VAT return, tax withheld from you, and past losses (ภ.พ.30, 50 ทวิ, losses carried forward)", "แบบ VAT ล่าสุด ภาษีที่ถูกหักไว้ และขาดทุนปีก่อน (ภ.พ.30, 50 ทวิ, ขาดทุนสะสมยกมา)"],
     ["pay", "Staff pay so far this year, and any loans between directors and the company (payroll totals, director loans)", "ยอดจ่ายพนักงานปีนี้ และเงินกู้ระหว่างกรรมการกับบริษัท (ยอดเงินเดือนสะสม, สัญญาเงินกู้กรรมการ)"]],
   flow: [["tb", "All account balances (Trial balance report)", "ยอดคงเหลือทุกบัญชี (รายงานงบทดลอง)"], ["gl", "Full list of entries (General ledger report)", "รายการทั้งหมด (รายงานบัญชีแยกประเภท)"], ["open", "Unpaid invoices and unpaid bills", "ใบแจ้งหนี้และบิลที่ยังไม่ได้ชำระ"], ["fa", "Equipment list (fixed assets)", "รายการอุปกรณ์ (ทะเบียนทรัพย์สิน)"]],
@@ -360,7 +360,7 @@ function notices(u){
   [["market", /SHOPEE|LAZADA|TIKTOK/i, "Shopee, Lazada or TikTok Shop", L("online marketplaces", "มาร์เก็ตเพลส")], ["delivery", /GRAB|LINE ?MAN|WONGNAI|FOODPANDA|ROBINHOOD/i, "a delivery app", L("delivery apps", "แอปเดลิเวอรี")]].forEach(function(c){
     if (p.where.indexOf(c[0]) < 0 && !seen[c[0]] && has(c[1], 1)) out.push({ k: c[0], t: L("Money came in from " + c[2] + ".", c[0] === "market" ? "มีเงินเข้าจาก Shopee, Lazada หรือ TikTok Shop" : "มีเงินเข้าจากแอปเดลิเวอรี"), m: L("Add " + c[3] + " as a sales channel? Their fees and payouts then get their own lines.", "เพิ่ม" + c[3] + "เป็นช่องทางขายไหม ค่าธรรมเนียมและยอดโอนจะแยกบรรทัดให้"), y: L("Add it", "เพิ่ม"), n: L("Not ours", "ไม่ใช่ของร้าน"), yes: function(){ p.where.push(c[0]); p.touched = true; } });
   });
-  if (!seen.rent && !p.rent && has(/RENT|ค่าเช่า/i, -1)) out.push({ k: "rent", t: L("You pay rent every month.", "มีการจ่ายค่าเช่าทุกเดือน"), m: L("Want a reminder each month to hold back tax on it and send the landlord the certificate? (withholding tax, 50 ทวิ)", "ให้เตือนทุกเดือนเรื่องหักภาษีจากค่าเช่า และส่งหนังสือรับรองให้ผู้ให้เช่าไหม (ภาษีหัก ณ ที่จ่าย, 50 ทวิ)"), y: L("Remind me", "เตือนด้วย"), n: L("No need", "ไม่ต้อง"), yes: function(){ p.rent = true; } });
+  if (!seen.rent && !p.rent && has(/RENT|ค่าเช่า/i, -1)) out.push({ k: "rent", t: L("You pay rent every month.", "มีการจ่ายค่าเช่าทุกเดือน"), m: L("Want a reminder each month to deduct tax from it and send the landlord the certificate? (withholding tax, 50 ทวิ)", "ให้เตือนทุกเดือนเรื่องหักภาษีจากค่าเช่า และส่งหนังสือรับรองให้ผู้ให้เช่าไหม (ภาษีหัก ณ ที่จ่าย, 50 ทวิ)"), y: L("Remind me", "เตือนด้วย"), n: L("No need", "ไม่ต้อง"), yes: function(){ p.rent = true; } });
   if (!seen.staff && p.staff === "none" && has(/SALARY|PAYROLL|เงินเดือน/i, -1)) out.push({ k: "staff", t: L("It looks like you pay salaries.", "ดูเหมือนมีการจ่ายเงินเดือน"), m: L("Turn on payroll, so pay slips, tax and social security are worked out for you?", "เปิดใช้เงินเดือนไหม สลิป ภาษี และประกันสังคมจะคำนวณให้"), y: L("Turn on", "เปิดใช้"), n: L("Not yet", "ยังก่อน"), yes: function(){ p.staff = "monthly"; p.touched = true; } });
   return out;
 }
@@ -516,7 +516,7 @@ renderSetup = function(){
   var n = setupLeft(u), sub = $("#st-sub"); sub.setAttribute("data-noi18n", "");
   sub.textContent = n ? L("Two quick things, then your company is set.", "อีกแค่ 2 เรื่องสั้น ๆ บริษัทของคุณก็พร้อมค่ะ") : L("All done. You can change these in Settings.", "เรียบร้อยแล้ว เปลี่ยนได้ในการตั้งค่าค่ะ");
   var answered = !!(u.setup.vat && u.setup.sso), g = setupGuess(u), found = !answered && g.vat && g.sso && !setupAsk;
-  if (n) sub.textContent = found ? L("I checked what I could. One tap and one photo, then your company is set.", "ธุระเกิร์ลตรวจให้แล้วเท่าที่ทำได้ แตะยืนยัน 1 ครั้ง กับรูปอีก 1 รูป บริษัทของคุณก็พร้อมค่ะ") : sub.textContent;
+  if (n) sub.textContent = found ? L("I checked what I could. Confirm it and add your company certificate, then your company is set.", "ธุระเกิร์ลตรวจให้แล้วเท่าที่ทำได้ ยืนยันข้อมูล แล้วเพิ่มหนังสือรับรองบริษัท บริษัทของคุณก็พร้อมค่ะ") : sub.textContent;
   var s1 = stSec(found ? L("What ThuraGirl found", "สิ่งที่ธุระเกิร์ลตรวจพบ") : L("Tax and staff", "ภาษีและพนักงาน"), "", answered); s1.setAttribute("data-noi18n", "");
   if (found){
     var w = el("div", "mgi stF");
@@ -538,10 +538,9 @@ renderSetup = function(){
     }
   }
   b.appendChild(s1);
-  var s3 = stSec(L("Show the company is yours", "ยืนยันว่าเป็นบริษัทของคุณ"), "", !!u.setup.verify), vb = verifyBlock(u, again);
+  /* Chet, 30 Nov: the original certificate wording was already good. Kept as it was. */
+  var s3 = stSec("Verify your company", "", !!u.setup.verify), vb = verifyBlock(u, again);
   while (vb.firstChild) s3.appendChild(vb.firstChild);
-  var p = $(".st-p", s3); if (p){ p.setAttribute("data-noi18n", ""); p.textContent = L("One photo of your company certificate (from DBD). It stops anyone else opening your company here.", "ถ่ายรูปหนังสือรับรองบริษัท 1 รูป (จากกรมพัฒน์ฯ) เพื่อไม่ให้คนอื่นเปิดบริษัทของคุณที่นี่ได้"); }
-  var vbn = $(".pill", s3); if (vbn && !u.setup.verify){ vbn.setAttribute("data-noi18n", ""); vbn.lastChild.nodeValue = L("Add the photo", "เพิ่มรูป"); }
   b.appendChild(s3);
 };
 
