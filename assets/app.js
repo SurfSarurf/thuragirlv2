@@ -1989,7 +1989,7 @@ function securityCard(u, root){
 /* ── apps to connect ── */
 var APPS = [
   ["Banks", "Your money in and out", [["kbank", "KB", "K-Bank"], ["scb", "SC", "SCB"], ["bbl", "BB", "Bangkok Bank"], ["bay", "KS", "Krungsri"], ["ktb", "KT", "Krungthai"], ["ttb", "TT", "ttb"]]],
-  ["Accounting", "Books you already keep", [["flow", "FA", "FlowAccount"], ["peak", "PK", "PEAK"]]],
+  ["Accounting", "If you already use one", [["flow", "FA", "FlowAccount"], ["peak", "PK", "PEAK"]]],
   ["Point of sale", "Card, cash and QR sales", [["loyverse", "LV", "Loyverse POS"], ["ocha", "OC", "Ocha"], ["foodstory", "FS", "FoodStory"], ["wongnai", "WN", "Wongnai POS"]]],
   ["Delivery and marketplaces", "Payouts and fees", [["grab", "GF", "GrabFood"], ["lineman", "LM", "LINE MAN"], ["shopee", "SH", "Shopee"], ["lazada", "LZ", "Lazada"], ["tiktok", "TS", "TikTok Shop"]]],
   ["Messaging", "Send receipts from chat", [["line", "LN", "LINE"]]]
@@ -2020,12 +2020,12 @@ function connList(u, again, compact){
       /* no accounting software: ThuraGirl keeps the books instead of syncing */
       var tgOn = !!u.setup.conn.tgbooks, tb = el("button", "app tgb" + (tgOn ? " on" : "")); tb.type = "button"; tb.setAttribute("aria-pressed", String(tgOn));
       tb.innerHTML = '<span class="ob-av ic"><svg class="i"><use href="#i-doc"/></svg></span>';
-      var tt = el("span", "tx"); tt.appendChild(el("b", "", tgOn ? "ThuraGirl keeps your books" : "No accounting software?")); tt.appendChild(el("small", "", tgOn ? "Nothing to sync. I do it for you." : "Let ThuraGirl keep your books instead")); tb.appendChild(tt);
+      var tt = el("span", "tx"); tt.appendChild(el("b", "", tgOn ? "ThuraGirl does your accounts" : "No accounting app?")); tt.appendChild(el("small", "", tgOn ? "Nothing to connect. I do it for you." : "Let ThuraGirl do your accounts instead")); tb.appendChild(tt);
       if (tgOn) tb.insertAdjacentHTML("beforeend", '<svg class="i ck"><use href="#i-check"/></svg>');
       tb.addEventListener("click", function(){
         if (tgOn) delete u.setup.conn.tgbooks; else { u.setup.conn.tgbooks = Date.now(); ["flow", "peak"].forEach(function(k){ delete u.setup.conn[k]; }); }
         save(); if (again) again(); var gsd2 = $("#gs"); if (gsd2 && !gsd2.hidden) gsd2.setAttribute("data-dirty", "1"); paintSync(u);
-        if (!tgOn) toast(L("Done. I keep your books, so there is nothing to sync.", "เรียบร้อย ธุระเกิร์ลดูแลบัญชีให้เอง ไม่ต้องเชื่อมต่อโปรแกรมใด"));
+        if (!tgOn) toast(L("Done. I do your accounts, so there is nothing to connect.", "เรียบร้อย ธุระเกิร์ลดูแลบัญชีให้เอง ไม่ต้องเชื่อมต่อโปรแกรมใด"));
       });
       list.appendChild(tb);
     }
@@ -3706,7 +3706,7 @@ function syncSteps(u){
     setupRow(u),
     booksRow(u, has(BOOKS_K)),
     migStep(u),
-    { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("Optional. POS and delivery apps", "ไม่บังคับ แอป POS และเดลิเวอรี"), b: L("Add", "เพิ่ม"), fn: function(){ openConnect(false); } }
+    { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("Optional. POS and delivery apps", "ไม่บังคับ แอป POS และเดลิเวอรี"), b: L("Add", "เพิ่ม"), fn: function(){ openApps("sales"); } }
   ].filter(Boolean);
 }
 function syncDone(u){ return syncSteps(u).every(function(x){ return x.on || x.k === "sales"; }); }
@@ -3716,7 +3716,7 @@ function syncHead(u, nx){
 }
 function syncCard(u){
   var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, c = el("section", "gsB"); c.setAttribute("data-noi18n", "");
-  var old = Date.now() - (u.created || Date.now()) > 864e5;
+  var old = Date.now() - coBorn(u) > 864e5;
   var h = el("div", "gsB-h"), tx = el("div", "tx");
   tx.appendChild(el("span", "gsB-k", (old ? L("Reminder", "เตือนความจำ") + " · " : "") + L("Get started · " + n + " of " + S.length, "เริ่มต้นใช้งาน · " + n + " จาก " + S.length)));
   var nx = S.filter(function(x){ return !x.on && x.k !== "sales"; })[0];
@@ -3752,7 +3752,7 @@ function paintSync(u){
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
-  if (!(u.banks || []).length && Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can get started.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
+  if (!(u.banks || []).length && Date.now() - coBorn(u) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can get started.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
 }
 /* ── sales by channel: one donut on Finance, custom charts from chat ── */
 var CHANNELS = [
@@ -5188,6 +5188,8 @@ function topicReply(tp, q){
   var add = {
     "What kind of business?": "ธุรกิจของคุณเป็นแบบไหน",
     "I register one for you with DBD. Free on the annual plan.": "ธุระเกิร์ลจดทะเบียนกับกรมพัฒน์ฯ ให้ ฟรีเมื่อสมัครแบบรายปี",
+    "If you already use one": "ถ้าใช้อยู่แล้ว", "ThuraGirl does your accounts": "ธุระเกิร์ลทำบัญชีให้คุณ", "No accounting app?": "ไม่มีโปรแกรมบัญชี?",
+    "Nothing to connect. I do it for you.": "ไม่ต้องเชื่อมต่ออะไร ธุระเกิร์ลทำให้เอง", "Let ThuraGirl do your accounts instead": "ให้ธุระเกิร์ลทำบัญชีให้แทน",
     "So I know what to look out for. Pick the closest one.": "ธุระเกิร์ลจะได้รู้ว่าต้องดูแลเรื่องไหนบ้าง เลือกแบบที่ใกล้เคียงที่สุดได้เลยค่ะ"
   };
   for (var k in add) if (!TH[k]) TH[k] = add[k];
@@ -5610,16 +5612,98 @@ function openSwitch(name){
 var companyCard0 = companyCard;
 companyCard = function(u, root){ companyCard0(u, root); try { if (u.path === "have" || (u.company && u.company.type)) profCard(u, root); booksCard(u, root); } catch (e) {} };
 
-/* the upload sheet says how far back to go, and why the earlier year helps */
+/* ── the three screens behind the get-started card, made to be followed one small step at a time ── */
+/* a company added later has its own age, so its card does not say "Reminder" on day one */
+function coBorn(u){ var t = u.created || Date.now(), c = u.cur && /^c[0-9a-z]+$/.test(u.cur) ? parseInt(u.cur.slice(1), 36) : 0; return c > t && c <= Date.now() ? c : t; }
+
+/* 1. Connect your bank: pick the bank, see where to get the file, add it */
+var BANK_APP = { "K-Bank": "K PLUS, K BIZ", "SCB": "SCB EASY, SCB Business Anywhere", "Bangkok Bank": "Bualuang mBanking, Bualuang iBanking", "Krungsri": "KMA krungsri, Krungsri Biz Online", "Krungthai": "Krungthai NEXT, Krungthai Business", "ttb": "ttb touch, ttb business one" };
+function upStep(n, t){ var h = el("div", "upS"); h.appendChild(el("i", "", String(n))); h.appendChild(el("b", "", t)); return h; }
 var renderUpload0 = renderUpload;
 renderUpload = function(){
   renderUpload0();
-  var u = me(), body = $("#up-body"); if (!u || !body || !migOn(u) || $(".upH", body)) return;
-  var s = migStart(u), t = today(), from = s.d <= t ? s.d : t.slice(0, 8) + "01", h = el("div", "upH"); h.setAttribute("data-noi18n", "");
-  h.appendChild(el("b", "", L("Every company bank account, from " + migDate(from) + " to today", "ทุกบัญชีธนาคารของบริษัท ตั้งแต่ " + migDate(from) + " ถึงวันนี้")));
-  h.appendChild(el("span", "", L("Have the 12 months before too? Add them, and ThuraGirl learns your regular bills and suppliers faster. Optional.", "มีย้อนหลังอีก 12 เดือนไหม เพิ่มมาด้วยได้ ธุระเกิร์ลจะรู้จักบิลประจำและซัพพลายเออร์ของคุณเร็วขึ้น ไม่บังคับค่ะ")));
-  body.insertBefore(h, body.firstChild);
+  var u = me(), body = $("#up-body"); if (!u || !body) return;
+  var T = $("#up-t"), S = T && T.parentNode && $(".shB-sub", T.parentNode), K = T && T.parentNode && $(".shB-k", T.parentNode);
+  [T, S, K].forEach(function(n){ if (n) n.setAttribute("data-noi18n", ""); });
+  if (K) K.textContent = L("Your bank", "ธนาคารของคุณ");
+  if (T) T.textContent = L("Connect your bank", "เชื่อมต่อบัญชีธนาคาร");
+  if (S) S.textContent = L("ThuraGirl reads your bank statement to see money in and out. Three small steps.", "ธุระเกิร์ลอ่านสเตทเมนต์เพื่อดูเงินเข้าและออก ทำแค่ 3 ขั้นตอนสั้น ๆ ค่ะ");
+  var drop = $(".drop", body), g = $(".fgrid", body), er = $(".ferrB", body), f = $(".shB-f", body), note = $(".tnote", body); if (!drop || !g || !f) return;
+  var flds = [].slice.call(g.children), bankF = flds[0], acctF = flds[1], hasFile = !!up.file, picked = !!up.bank;
+  body.textContent = ""; body.classList.add("upG");
+  /* step 1 */
+  body.appendChild(upStep(1, L("Which bank?", "ธนาคารไหน")));
+  var chips = el("div", "pfc upBanks"); chips.setAttribute("role", "group"); chips.setAttribute("data-noi18n", "");
+  BANKS.forEach(function(b){
+    var c = el("button", "", b === "Other" ? L("Other", "อื่น ๆ") : b); c.type = "button"; c.setAttribute("aria-pressed", String(up.bank === b));
+    c.addEventListener("click", function(){ up.bank = b; renderUpload(); }); chips.appendChild(c);
+  });
+  body.appendChild(chips);
+  if (bankF) bankF.style.display = "none";
+  if (picked || hasFile){
+    /* step 2 */
+    var s = migOn(u) ? migStart(u) : null, t = today(), from = s ? (s.d <= t ? s.d : t.slice(0, 8) + "01") : "";
+    var s2 = upStep(2, L("Get the statement file", "ดาวน์โหลดไฟล์สเตทเมนต์")); s2.setAttribute("data-noi18n", ""); body.appendChild(s2);
+    var app = BANK_APP[up.bank], how = el("div", "upH"); how.setAttribute("data-noi18n", "");
+    how.appendChild(el("span", "", L("In your bank's app or business website" + (app ? " (" + app + ")" : "") + ", open Statement, choose " + (from ? migDate(from) + " to today" : "the dates you want") + ", and save it as Excel or CSV.",
+      "ในแอปหรือเว็บไซต์ธุรกิจของธนาคาร" + (app ? " (" + app + ")" : "") + " เปิดเมนูรายการเดินบัญชี (Statement) เลือกช่วง" + (from ? "ตั้งแต่ " + migDate(from) + " ถึงวันนี้" : "วันที่ที่ต้องการ") + " แล้วบันทึกเป็นไฟล์ Excel หรือ CSV")));
+    if (from) how.appendChild(el("small", "", L("Have the 12 months before too? Add them later and ThuraGirl learns your regular bills faster. Optional.", "มีย้อนหลังอีก 12 เดือนไหม เพิ่มทีหลังได้ ธุระเกิร์ลจะรู้จักบิลประจำของคุณเร็วขึ้น ไม่บังคับค่ะ")));
+    body.appendChild(how);
+    /* step 3 */
+    var s3 = upStep(3, L("Add it here", "เพิ่มไฟล์ที่นี่")); s3.setAttribute("data-noi18n", ""); body.appendChild(s3);
+    body.appendChild(drop);
+    if (acctF && !up.parsed) acctF.style.display = "none";
+    if (flds.length > 2 || up.parsed) body.appendChild(g); else { g.style.display = "none"; body.appendChild(g); }
+    if (er) body.appendChild(er);
+  }
+  body.appendChild(f);
+  var samp = $(".pill.soft", f), okb = $(".pill.acc", f);
+  if (samp){ samp.setAttribute("data-noi18n", ""); samp.textContent = L("Try a sample file", "ลองใช้ไฟล์ตัวอย่าง"); }
+  if (okb){ okb.setAttribute("data-noi18n", ""); okb.textContent = L("Done", "เสร็จ"); if (!picked && !hasFile) okb.style.display = "none"; }
+  if (note){ note.setAttribute("data-noi18n", ""); note.textContent = L("Test build: the file is read in your browser and is not sent anywhere. PDF statements are not read yet.", "รุ่นทดสอบ: ไฟล์ถูกอ่านในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปที่ใด และยังอ่านสเตทเมนต์แบบ PDF ไม่ได้ค่ะ"); body.appendChild(note); }
 };
+
+/* 2. Company setup: two plain questions and one photo. Connections are their own steps on the card. */
+var setupLeft0 = setupLeft;
+setupLeft = function(u){ return u.path === "have" ? (u.setup.vat && u.setup.sso ? 0 : 1) + (u.setup.verify ? 0 : 1) : setupLeft0(u); };
+var renderSetup0 = renderSetup;
+renderSetup = function(){
+  var u = me(); if (!u || u.path !== "have") return renderSetup0();
+  var b = $("#st-body"), again = function(){ renderSetup(); paintSetup(); setCount(); paintSync(u); }; b.textContent = "";
+  var n = setupLeft(u), sub = $("#st-sub"); sub.setAttribute("data-noi18n", "");
+  sub.textContent = n ? L("Two quick things, then your company is set.", "อีกแค่ 2 เรื่องสั้น ๆ บริษัทของคุณก็พร้อมค่ะ") : L("All done. You can change these in Settings.", "เรียบร้อยแล้ว เปลี่ยนได้ในการตั้งค่าค่ะ");
+  var s1 = stSec(L("Tax and staff", "ภาษีและพนักงาน"), "", !!(u.setup.vat && u.setup.sso)), r = el("div", "ob-rows");
+  r.appendChild(qrow(L("Is the company registered for VAT?", "บริษัทจดทะเบียน VAT แล้วหรือยัง"), L("Yes if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้ว"), ["Yes", "No"], u.setup.vat, function(v){ u.setup.vat = v; save(); again(); }));
+  r.appendChild(qrow(L("Do you pay social security for staff?", "จ่ายประกันสังคมให้พนักงานอยู่ไหม"), L("Yes if you have staff on a salary.", "ถ้ามีพนักงานประจำ ปกติคือจ่ายอยู่"), ["Yes", "No"], u.setup.sso, function(v){ u.setup.sso = v; save(); again(); }));
+  s1.appendChild(r); b.appendChild(s1);
+  var s3 = stSec(L("Show the company is yours", "ยืนยันว่าเป็นบริษัทของคุณ"), "", !!u.setup.verify), vb = verifyBlock(u, again);
+  while (vb.firstChild) s3.appendChild(vb.firstChild);
+  var p = $(".st-p", s3); if (p){ p.setAttribute("data-noi18n", ""); p.textContent = L("One photo of your company certificate. It stops anyone else opening your company here.", "ถ่ายรูปหนังสือรับรองบริษัท 1 รูป เพื่อไม่ให้คนอื่นเปิดบริษัทของคุณที่นี่ได้"); }
+  var vbn = $(".pill", s3); if (vbn && !u.setup.verify){ vbn.setAttribute("data-noi18n", ""); vbn.lastChild.nodeValue = L("Add the photo", "เพิ่มรูป"); }
+  b.appendChild(s3);
+};
+
+/* 3. Apps: each step shows only the apps that belong to it */
+var connFocus = null, connList0 = connList;
+connList = function(u, again, compact){
+  var w = connList0(u, again, compact); if (!connFocus) return w;
+  var secs = $$(".apps-g", w), off = gated(u) ? 1 : 0;
+  secs.forEach(function(s, i){ if (connFocus.indexOf(i + off) < 0) s.remove(); });
+  return w;
+};
+function openApps(kind){
+  var u = me(), k = u.mig && u.mig.books, nm = k === "flow" ? "FlowAccount" : k === "peak" ? "PEAK" : "", p = prof(u);
+  var groups = kind === "books" ? [1] : (p.where.indexOf("shop") < 0 && (p.where.indexOf("delivery") >= 0 || p.where.indexOf("market") >= 0) ? [3] : p.where.length && p.where.indexOf("delivery") < 0 && p.where.indexOf("market") < 0 ? [2] : [2, 3]);
+  var b = kind === "books"
+    ? openGS(L("Your accounts", "บัญชีของคุณ"), nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Who does your accounts?", "ใครทำบัญชีให้คุณ"), nm ? L("ThuraGirl adds everything to your " + nm + " for you.", "ธุระเกิร์ลบันทึกทุกรายการลง " + nm + " ของคุณให้เอง") : L("Let ThuraGirl do them, or connect the app you already use.", "ให้ธุระเกิร์ลทำให้ หรือเชื่อมต่อโปรแกรมที่ใช้อยู่"))
+    : openGS(L("Optional", "ไม่บังคับ"), L("Add your sales apps", "เพิ่มแอปขาย"), L("Tap the ones you sell through. ThuraGirl reads your sales and their fees from them.", "แตะแอปที่คุณใช้ขาย ธุระเกิร์ลจะอ่านยอดขายและค่าธรรมเนียมจากแอปให้"));
+  var holder = el("div"); b.appendChild(holder);
+  var paint = function(){ holder.textContent = ""; connFocus = groups; try { holder.appendChild(connList(u, paint, true)); } finally { connFocus = null; } };
+  paint();
+  b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), function(){ closeGS(); refresh(); })));
+  var all = el("button", "alt", kind === "books" ? L("See every app", "ดูแอปทั้งหมด") : L("Mine is not here. See every app", "ไม่มีแอปของฉัน ดูแอปทั้งหมด")); all.type = "button"; all.setAttribute("data-noi18n", "");
+  all.addEventListener("click", function(){ openConnect(false); }); b.appendChild(all);
+}
 /* the "Sync your books" step speaks to what the owner said at sign-up */
 function booksHint(u){
   var k = u.mig && u.mig.books;
@@ -5630,7 +5714,7 @@ function booksHint(u){
 function booksRow(u, on){
   var k = u.mig && u.mig.books, nm = k === "flow" ? "FlowAccount" : k === "peak" ? "PEAK" : "";
   if (on && u.mig && u.mig.autoBooks) return null;
-  return { k: "books", on: on, ic: "i-doc", t: nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Choose who does your accounts", "เลือกว่าใครทำบัญชี"), m: booksHint(u), b: nm ? L("Connect", "เชื่อมต่อ") : L("Choose", "เลือก"), fn: function(){ openConnect(false); } };
+  return { k: "books", on: on, ic: "i-doc", t: nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Choose who does your accounts", "เลือกว่าใครทำบัญชี"), m: booksHint(u), b: nm ? L("Connect", "เชื่อมต่อ") : L("Choose", "เลือก"), fn: function(){ openApps("books"); } };
 }
 /* company setup (VAT, social security, verification) is a step in the same card, so Home has one action card, not three */
 function setupRow(u){

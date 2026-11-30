@@ -7,7 +7,7 @@ function syncSteps(u){
     setupRow(u),
     booksRow(u, has(BOOKS_K)),
     migStep(u),
-    { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("Optional. POS and delivery apps", "ไม่บังคับ แอป POS และเดลิเวอรี"), b: L("Add", "เพิ่ม"), fn: function(){ openConnect(false); } }
+    { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("Optional. POS and delivery apps", "ไม่บังคับ แอป POS และเดลิเวอรี"), b: L("Add", "เพิ่ม"), fn: function(){ openApps("sales"); } }
   ].filter(Boolean);
 }
 function syncDone(u){ return syncSteps(u).every(function(x){ return x.on || x.k === "sales"; }); }
@@ -17,7 +17,7 @@ function syncHead(u, nx){
 }
 function syncCard(u){
   var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, c = el("section", "gsB"); c.setAttribute("data-noi18n", "");
-  var old = Date.now() - (u.created || Date.now()) > 864e5;
+  var old = Date.now() - coBorn(u) > 864e5;
   var h = el("div", "gsB-h"), tx = el("div", "tx");
   tx.appendChild(el("span", "gsB-k", (old ? L("Reminder", "เตือนความจำ") + " · " : "") + L("Get started · " + n + " of " + S.length, "เริ่มต้นใช้งาน · " + n + " จาก " + S.length)));
   var nx = S.filter(function(x){ return !x.on && x.k !== "sales"; })[0];
@@ -53,5 +53,5 @@ function paintSync(u){
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
-  if (!(u.banks || []).length && Date.now() - (u.created || Date.now()) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can get started.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
+  if (!(u.banks || []).length && Date.now() - coBorn(u) > 864e5 && u.syncNag !== dk){ u.syncNag = dk; save(); setTimeout(function(){ toast(L("Reminder: connect your bank and I can get started.", "เตือนความจำ: เชื่อมต่อธนาคาร แล้วธุระเกิร์ลจะเริ่มทำบัญชีให้")); }, 1200); }
 }

@@ -10,6 +10,8 @@
   var add = {
     "What kind of business?": "ธุรกิจของคุณเป็นแบบไหน",
     "I register one for you with DBD. Free on the annual plan.": "ธุระเกิร์ลจดทะเบียนกับกรมพัฒน์ฯ ให้ ฟรีเมื่อสมัครแบบรายปี",
+    "If you already use one": "ถ้าใช้อยู่แล้ว", "ThuraGirl does your accounts": "ธุระเกิร์ลทำบัญชีให้คุณ", "No accounting app?": "ไม่มีโปรแกรมบัญชี?",
+    "Nothing to connect. I do it for you.": "ไม่ต้องเชื่อมต่ออะไร ธุระเกิร์ลทำให้เอง", "Let ThuraGirl do your accounts instead": "ให้ธุระเกิร์ลทำบัญชีให้แทน",
     "So I know what to look out for. Pick the closest one.": "ธุระเกิร์ลจะได้รู้ว่าต้องดูแลเรื่องไหนบ้าง เลือกแบบที่ใกล้เคียงที่สุดได้เลยค่ะ"
   };
   for (var k in add) if (!TH[k]) TH[k] = add[k];
@@ -112,13 +114,24 @@ function obStep(key, u, x){
 
 /* ── starting figures ── */
 var MIG_ITEMS = {
-  firm: [["tb", "Closing trial balance and ledger", "งบทดลองและบัญชีแยกประเภท ณ วันปิดบัญชี"], ["fs", "Audited financial statements and annual tax return (ภ.ง.ด.50)", "งบการเงินที่ตรวจสอบแล้ว และแบบ ภ.ง.ด.50"],
-    ["ar", "Unpaid customer invoices, by invoice", "ใบแจ้งหนี้ที่ลูกค้ายังไม่จ่าย แยกตามใบ"], ["ap", "Unpaid supplier bills, by bill", "บิลซัพพลายเออร์ที่ยังไม่จ่าย แยกตามใบ"],
-    ["fa", "Equipment list with cost and wear to date", "ทะเบียนทรัพย์สิน พร้อมราคาทุนและค่าเสื่อมสะสม"], ["tax", "Latest ภ.พ.30, withholding certificates received, tax losses carried forward", "ภ.พ.30 ล่าสุด หนังสือรับรองหัก ณ ที่จ่ายที่ได้รับ และขาดทุนสะสมยกมา"],
-    ["pay", "Staff pay totals for this year and any director loan agreements", "ยอดเงินเดือนพนักงานสะสมปีนี้ และสัญญาเงินกู้กรรมการ (ถ้ามี)"]],
-  flow: [["tb", "Trial balance report", "รายงานงบทดลอง"], ["gl", "General ledger report", "รายงานบัญชีแยกประเภท"], ["open", "Unpaid invoices and unpaid bills", "ใบแจ้งหนี้และบิลที่ยังไม่ได้ชำระ"], ["fa", "Equipment list", "ทะเบียนทรัพย์สิน"]],
-  filed: [["fs", "Audited financial statements you filed (or I use DBD's copy)", "งบการเงินที่ยื่นแล้ว (หรือใช้ฉบับจากกรมพัฒน์ฯ)"], ["ar", "Your list of unpaid customer invoices", "รายการใบแจ้งหนี้ที่ลูกค้ายังไม่จ่าย"], ["ap", "Your list of unpaid supplier bills", "รายการบิลซัพพลายเออร์ที่ยังไม่จ่าย"]]
+  firm: [["tb", "All account balances at year end, with the full list of entries (trial balance and general ledger)", "ยอดคงเหลือทุกบัญชี ณ วันปิดบัญชี พร้อมรายการทั้งหมด (งบทดลองและบัญชีแยกประเภท)"],
+    ["fs", "Last year's financial statements and company tax return (audited statements, ภ.ง.ด.50)", "งบการเงินและแบบภาษีนิติบุคคลปีที่แล้ว (งบที่ตรวจสอบแล้ว, ภ.ง.ด.50)"],
+    ["ar", "Customers who still owe you, invoice by invoice (accounts receivable)", "ลูกค้าที่ยังค้างจ่าย แยกตามใบแจ้งหนี้ (ลูกหนี้การค้า)"],
+    ["ap", "Suppliers you still owe, bill by bill (accounts payable)", "ซัพพลายเออร์ที่ยังค้างจ่าย แยกตามบิล (เจ้าหนี้การค้า)"],
+    ["fa", "Equipment the company owns, with cost and wear so far (fixed asset register)", "อุปกรณ์ที่บริษัทเป็นเจ้าของ พร้อมราคาทุนและค่าเสื่อม (ทะเบียนทรัพย์สิน)"],
+    ["tax", "Latest VAT return, tax withheld from you, and past losses (ภ.พ.30, 50 ทวิ, losses carried forward)", "แบบ VAT ล่าสุด ภาษีที่ถูกหักไว้ และขาดทุนปีก่อน (ภ.พ.30, 50 ทวิ, ขาดทุนสะสมยกมา)"],
+    ["pay", "Staff pay so far this year, and any loans between directors and the company (payroll totals, director loans)", "ยอดจ่ายพนักงานปีนี้ และเงินกู้ระหว่างกรรมการกับบริษัท (ยอดเงินเดือนสะสม, สัญญาเงินกู้กรรมการ)"]],
+  flow: [["tb", "All account balances (Trial balance report)", "ยอดคงเหลือทุกบัญชี (รายงานงบทดลอง)"], ["gl", "Full list of entries (General ledger report)", "รายการทั้งหมด (รายงานบัญชีแยกประเภท)"], ["open", "Unpaid invoices and unpaid bills", "ใบแจ้งหนี้และบิลที่ยังไม่ได้ชำระ"], ["fa", "Equipment list (fixed assets)", "รายการอุปกรณ์ (ทะเบียนทรัพย์สิน)"]],
+  filed: [["fs", "Financial statements you filed, or I use the copy held by DBD", "งบการเงินที่ยื่นแล้ว หรือใช้ฉบับจากกรมพัฒน์ฯ"], ["ar", "Your list of customers who still owe you", "รายการลูกค้าที่ยังค้างจ่าย"], ["ap", "Your list of suppliers you still owe", "รายการซัพพลายเออร์ที่ยังค้างจ่าย"]]
 };
+/* plain words first, the technical term after it as a small bracketed remark (Chet, 30 Nov 2026) */
+function techSmall(root){
+  $$("b", root).forEach(function(b){
+    if (b.children.length) return; var m = /^(.*\S)\s*\(([^()]+)\)$/.exec(b.textContent || ""); if (!m) return;
+    b.textContent = m[1] + " "; b.appendChild(el("small", "tkr", "(" + m[2] + ")"));
+  });
+  return root;
+}
 function mig(u){
   if (!u.mig) u.mig = { books: "", items: {}, name: "", contact: "", sentAt: 0, reminded: 0, filed: false, okAt: 0, redo: false };
   if (!u.mig.items) u.mig.items = {};
@@ -129,7 +142,7 @@ function mig(u){
 /* the ready-made demo company has nothing to bring over; a company added from the demo sign-in does */
 function migOn(u){ return u.path === "have" && !(u.demo && u.sample); }
 function migKind(u){ var m = mig(u), c = u.setup.conn || {}; return m.filed ? "filed" : (m.books === "peak" || (!m.books && c.peak)) ? "peak" : (m.books === "flow" || (!m.books && c.flow)) ? "flow" : "firm"; }
-function migList(u){ var k = migKind(u), l = MIG_ITEMS[k === "peak" ? "flow" : k].slice(); if (k === "firm" && prof(u).stock === "yes") l.splice(5, 0, ["stock", "Stock list with quantities and cost", "รายการสต็อก พร้อมจำนวนและราคาทุน"]); return l; }
+function migList(u){ var k = migKind(u), l = MIG_ITEMS[k === "peak" ? "flow" : k].slice(); if (k === "firm" && prof(u).stock === "yes") l.splice(5, 0, ["stock", "Stock on hand, with quantities and cost (inventory list)", "สินค้าคงเหลือ พร้อมจำนวนและราคาทุน (รายการสินค้าคงคลัง)"]); return l; }
 function migGot(u){ var m = mig(u); return migList(u).filter(function(i){ return m.items[i[0]]; }).length; }
 function migDone(u){ return !migOn(u) || !!mig(u).okAt; }
 /* where ThuraGirl's books begin. Software books that are up to date: next month. Books closed once a year by a firm: this year if it is still early, next year if nine months have gone. */
@@ -211,11 +224,11 @@ function migReady(u){
   w.appendChild(el("span", "mgx-k mgr-k", L("What works now", "ใช้อะไรได้แล้วบ้าง")));
   [[L("Cash and bank", "เงินสดและธนาคาร"), bank, bank ? L("Ready", "พร้อมใช้") : L("Connect your bank", "เชื่อมต่อธนาคารก่อน")],
    [L("Bills and invoices", "บิลและใบแจ้งหนี้"), true, L("Ready", "พร้อมใช้")],
-   [L("Monthly taxes", "ภาษีรายเดือน"), bank, bank ? L("Ready from the first full month", "พร้อมตั้งแต่เดือนแรกที่ครบเดือน") : L("Needs your bank", "ต้องเชื่อมต่อธนาคารก่อน")],
-   [L("What you own and owe", "ทรัพย์สินและหนี้สิน"), ok, ok ? L("Ready", "พร้อมใช้") : L("After the check", "หลังตรวจเสร็จ")]].forEach(function(r){
+   [L("Monthly taxes (VAT, withholding tax)", "ภาษีรายเดือน (VAT, ภาษีหัก ณ ที่จ่าย)"), bank, bank ? L("Ready from the first full month", "พร้อมตั้งแต่เดือนแรกที่ครบเดือน") : L("Needs your bank", "ต้องเชื่อมต่อธนาคารก่อน")],
+   [L("What you own and owe (balance sheet)", "ทรัพย์สินและหนี้สิน (งบแสดงฐานะการเงิน)"), ok, ok ? L("Ready", "พร้อมใช้") : L("After the check", "หลังตรวจเสร็จ")]].forEach(function(r){
     var d = el("div", "mgr-r" + (r[1] ? " on" : "")); d.innerHTML = '<i>' + (r[1] ? CHECK : "") + "</i>"; d.appendChild(el("b", "", r[0])); d.appendChild(el("span", "", r[2])); w.appendChild(d);
   });
-  return w;
+  return techSmall(w);
 }
 function migItems(u, canAdd){
   var m = mig(u), w = el("div", "mgi");
@@ -230,7 +243,7 @@ function migItems(u, canAdd){
     }
     w.appendChild(r);
   });
-  return w;
+  return techSmall(w);
 }
 var migKeepOpen = false;
 function openMig(moreOpen){
@@ -248,9 +261,9 @@ function openMig(moreOpen){
     b.appendChild(migReady(u));
     var cd = el("details", "mgd"); cd.appendChild(el("summary", "", L("What gets checked", "ตรวจอะไรบ้าง")));
     var ck = el("div", "mgi");
-    [L("The bank balance matches your bank statement", "ยอดเงินในบัญชีตรงกับสเตทเมนต์"), L("Each list adds up to its total", "รายการย่อยรวมแล้วตรงกับยอดรวม"), L("VAT and withholding tax match the last returns filed", "ภาษีมูลค่าเพิ่มและภาษีหัก ณ ที่จ่ายตรงกับแบบที่ยื่นล่าสุด"),
+    [L("The bank balance matches your bank statement", "ยอดเงินในบัญชีตรงกับสเตทเมนต์"), L("Each list adds up to its total", "รายการย่อยรวมแล้วตรงกับยอดรวม"), L("VAT and tax withheld match the last returns filed (ภ.พ.30, ภ.ง.ด.3, ภ.ง.ด.53)", "VAT และภาษีหัก ณ ที่จ่ายตรงกับแบบที่ยื่นล่าสุด (ภ.พ.30, ภ.ง.ด.3, ภ.ง.ด.53)"),
      L("Totals match what was filed with DBD", "ยอดรวมตรงกับงบที่ยื่นกรมพัฒน์ฯ"), L("Nothing is left unexplained", "ไม่มียอดที่อธิบายไม่ได้")].forEach(function(c){ var r = el("div", "mgi-r"); r.innerHTML = "<i></i>"; var t = el("div", "tx"); t.appendChild(el("b", "", c)); r.appendChild(t); ck.appendChild(r); });
-    cd.appendChild(ck); b.appendChild(cd);
+    cd.appendChild(techSmall(ck)); b.appendChild(cd);
     b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
     var tb = el("button", "alt", L("Test build: show me the auditor confirming", "รุ่นทดสอบ: ดูตอนผู้สอบบัญชียืนยันแล้ว")); tb.type = "button";
     tb.addEventListener("click", function(){ m.okAt = Date.now(); save(); paintAll(); openMig(); toast(L("Your numbers are confirmed. Everything is on.", "ยืนยันตัวเลขบัญชีแล้ว\nเปิดใช้ได้ครบทุกอย่างค่ะ")); });
@@ -347,7 +360,7 @@ function notices(u){
   [["market", /SHOPEE|LAZADA|TIKTOK/i, "Shopee, Lazada or TikTok Shop", L("online marketplaces", "มาร์เก็ตเพลส")], ["delivery", /GRAB|LINE ?MAN|WONGNAI|FOODPANDA|ROBINHOOD/i, "a delivery app", L("delivery apps", "แอปเดลิเวอรี")]].forEach(function(c){
     if (p.where.indexOf(c[0]) < 0 && !seen[c[0]] && has(c[1], 1)) out.push({ k: c[0], t: L("Money came in from " + c[2] + ".", c[0] === "market" ? "มีเงินเข้าจาก Shopee, Lazada หรือ TikTok Shop" : "มีเงินเข้าจากแอปเดลิเวอรี"), m: L("Add " + c[3] + " as a sales channel? Their fees and payouts then get their own lines.", "เพิ่ม" + c[3] + "เป็นช่องทางขายไหม ค่าธรรมเนียมและยอดโอนจะแยกบรรทัดให้"), y: L("Add it", "เพิ่ม"), n: L("Not ours", "ไม่ใช่ของร้าน"), yes: function(){ p.where.push(c[0]); p.touched = true; } });
   });
-  if (!seen.rent && !p.rent && has(/RENT|ค่าเช่า/i, -1)) out.push({ k: "rent", t: L("You pay rent every month.", "มีการจ่ายค่าเช่าทุกเดือน"), m: L("Want a reminder each month to withhold tax on it and send the landlord the certificate?", "ให้เตือนทุกเดือนเรื่องหักภาษี ณ ที่จ่าย และส่งหนังสือรับรองให้ผู้ให้เช่าไหม"), y: L("Remind me", "เตือนด้วย"), n: L("No need", "ไม่ต้อง"), yes: function(){ p.rent = true; } });
+  if (!seen.rent && !p.rent && has(/RENT|ค่าเช่า/i, -1)) out.push({ k: "rent", t: L("You pay rent every month.", "มีการจ่ายค่าเช่าทุกเดือน"), m: L("Want a reminder each month to hold back tax on it and send the landlord the certificate? (withholding tax, 50 ทวิ)", "ให้เตือนทุกเดือนเรื่องหักภาษีจากค่าเช่า และส่งหนังสือรับรองให้ผู้ให้เช่าไหม (ภาษีหัก ณ ที่จ่าย, 50 ทวิ)"), y: L("Remind me", "เตือนด้วย"), n: L("No need", "ไม่ต้อง"), yes: function(){ p.rent = true; } });
   if (!seen.staff && p.staff === "none" && has(/SALARY|PAYROLL|เงินเดือน/i, -1)) out.push({ k: "staff", t: L("It looks like you pay salaries.", "ดูเหมือนมีการจ่ายเงินเดือน"), m: L("Turn on payroll, so pay slips, tax and social security are worked out for you?", "เปิดใช้เงินเดือนไหม สลิป ภาษี และประกันสังคมจะคำนวณให้"), y: L("Turn on", "เปิดใช้"), n: L("Not yet", "ยังก่อน"), yes: function(){ p.staff = "monthly"; p.touched = true; } });
   return out;
 }
@@ -432,16 +445,98 @@ function openSwitch(name){
 var companyCard0 = companyCard;
 companyCard = function(u, root){ companyCard0(u, root); try { if (u.path === "have" || (u.company && u.company.type)) profCard(u, root); booksCard(u, root); } catch (e) {} };
 
-/* the upload sheet says how far back to go, and why the earlier year helps */
+/* ── the three screens behind the get-started card, made to be followed one small step at a time ── */
+/* a company added later has its own age, so its card does not say "Reminder" on day one */
+function coBorn(u){ var t = u.created || Date.now(), c = u.cur && /^c[0-9a-z]+$/.test(u.cur) ? parseInt(u.cur.slice(1), 36) : 0; return c > t && c <= Date.now() ? c : t; }
+
+/* 1. Connect your bank: pick the bank, see where to get the file, add it */
+var BANK_APP = { "K-Bank": "K PLUS, K BIZ", "SCB": "SCB EASY, SCB Business Anywhere", "Bangkok Bank": "Bualuang mBanking, Bualuang iBanking", "Krungsri": "KMA krungsri, Krungsri Biz Online", "Krungthai": "Krungthai NEXT, Krungthai Business", "ttb": "ttb touch, ttb business one" };
+function upStep(n, t){ var h = el("div", "upS"); h.appendChild(el("i", "", String(n))); h.appendChild(el("b", "", t)); return h; }
 var renderUpload0 = renderUpload;
 renderUpload = function(){
   renderUpload0();
-  var u = me(), body = $("#up-body"); if (!u || !body || !migOn(u) || $(".upH", body)) return;
-  var s = migStart(u), t = today(), from = s.d <= t ? s.d : t.slice(0, 8) + "01", h = el("div", "upH"); h.setAttribute("data-noi18n", "");
-  h.appendChild(el("b", "", L("Every company bank account, from " + migDate(from) + " to today", "ทุกบัญชีธนาคารของบริษัท ตั้งแต่ " + migDate(from) + " ถึงวันนี้")));
-  h.appendChild(el("span", "", L("Have the 12 months before too? Add them, and ThuraGirl learns your regular bills and suppliers faster. Optional.", "มีย้อนหลังอีก 12 เดือนไหม เพิ่มมาด้วยได้ ธุระเกิร์ลจะรู้จักบิลประจำและซัพพลายเออร์ของคุณเร็วขึ้น ไม่บังคับค่ะ")));
-  body.insertBefore(h, body.firstChild);
+  var u = me(), body = $("#up-body"); if (!u || !body) return;
+  var T = $("#up-t"), S = T && T.parentNode && $(".shB-sub", T.parentNode), K = T && T.parentNode && $(".shB-k", T.parentNode);
+  [T, S, K].forEach(function(n){ if (n) n.setAttribute("data-noi18n", ""); });
+  if (K) K.textContent = L("Your bank", "ธนาคารของคุณ");
+  if (T) T.textContent = L("Connect your bank", "เชื่อมต่อบัญชีธนาคาร");
+  if (S) S.textContent = L("ThuraGirl reads your bank statement to see money in and out. Three small steps.", "ธุระเกิร์ลอ่านสเตทเมนต์เพื่อดูเงินเข้าและออก ทำแค่ 3 ขั้นตอนสั้น ๆ ค่ะ");
+  var drop = $(".drop", body), g = $(".fgrid", body), er = $(".ferrB", body), f = $(".shB-f", body), note = $(".tnote", body); if (!drop || !g || !f) return;
+  var flds = [].slice.call(g.children), bankF = flds[0], acctF = flds[1], hasFile = !!up.file, picked = !!up.bank;
+  body.textContent = ""; body.classList.add("upG");
+  /* step 1 */
+  body.appendChild(upStep(1, L("Which bank?", "ธนาคารไหน")));
+  var chips = el("div", "pfc upBanks"); chips.setAttribute("role", "group"); chips.setAttribute("data-noi18n", "");
+  BANKS.forEach(function(b){
+    var c = el("button", "", b === "Other" ? L("Other", "อื่น ๆ") : b); c.type = "button"; c.setAttribute("aria-pressed", String(up.bank === b));
+    c.addEventListener("click", function(){ up.bank = b; renderUpload(); }); chips.appendChild(c);
+  });
+  body.appendChild(chips);
+  if (bankF) bankF.style.display = "none";
+  if (picked || hasFile){
+    /* step 2 */
+    var s = migOn(u) ? migStart(u) : null, t = today(), from = s ? (s.d <= t ? s.d : t.slice(0, 8) + "01") : "";
+    var s2 = upStep(2, L("Get the statement file", "ดาวน์โหลดไฟล์สเตทเมนต์")); s2.setAttribute("data-noi18n", ""); body.appendChild(s2);
+    var app = BANK_APP[up.bank], how = el("div", "upH"); how.setAttribute("data-noi18n", "");
+    how.appendChild(el("span", "", L("In your bank's app or business website" + (app ? " (" + app + ")" : "") + ", open Statement, choose " + (from ? migDate(from) + " to today" : "the dates you want") + ", and save it as Excel or CSV.",
+      "ในแอปหรือเว็บไซต์ธุรกิจของธนาคาร" + (app ? " (" + app + ")" : "") + " เปิดเมนูรายการเดินบัญชี (Statement) เลือกช่วง" + (from ? "ตั้งแต่ " + migDate(from) + " ถึงวันนี้" : "วันที่ที่ต้องการ") + " แล้วบันทึกเป็นไฟล์ Excel หรือ CSV")));
+    if (from) how.appendChild(el("small", "", L("Have the 12 months before too? Add them later and ThuraGirl learns your regular bills faster. Optional.", "มีย้อนหลังอีก 12 เดือนไหม เพิ่มทีหลังได้ ธุระเกิร์ลจะรู้จักบิลประจำของคุณเร็วขึ้น ไม่บังคับค่ะ")));
+    body.appendChild(how);
+    /* step 3 */
+    var s3 = upStep(3, L("Add it here", "เพิ่มไฟล์ที่นี่")); s3.setAttribute("data-noi18n", ""); body.appendChild(s3);
+    body.appendChild(drop);
+    if (acctF && !up.parsed) acctF.style.display = "none";
+    if (flds.length > 2 || up.parsed) body.appendChild(g); else { g.style.display = "none"; body.appendChild(g); }
+    if (er) body.appendChild(er);
+  }
+  body.appendChild(f);
+  var samp = $(".pill.soft", f), okb = $(".pill.acc", f);
+  if (samp){ samp.setAttribute("data-noi18n", ""); samp.textContent = L("Try a sample file", "ลองใช้ไฟล์ตัวอย่าง"); }
+  if (okb){ okb.setAttribute("data-noi18n", ""); okb.textContent = L("Done", "เสร็จ"); if (!picked && !hasFile) okb.style.display = "none"; }
+  if (note){ note.setAttribute("data-noi18n", ""); note.textContent = L("Test build: the file is read in your browser and is not sent anywhere. PDF statements are not read yet.", "รุ่นทดสอบ: ไฟล์ถูกอ่านในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปที่ใด และยังอ่านสเตทเมนต์แบบ PDF ไม่ได้ค่ะ"); body.appendChild(note); }
 };
+
+/* 2. Company setup: two plain questions and one photo. Connections are their own steps on the card. */
+var setupLeft0 = setupLeft;
+setupLeft = function(u){ return u.path === "have" ? (u.setup.vat && u.setup.sso ? 0 : 1) + (u.setup.verify ? 0 : 1) : setupLeft0(u); };
+var renderSetup0 = renderSetup;
+renderSetup = function(){
+  var u = me(); if (!u || u.path !== "have") return renderSetup0();
+  var b = $("#st-body"), again = function(){ renderSetup(); paintSetup(); setCount(); paintSync(u); }; b.textContent = "";
+  var n = setupLeft(u), sub = $("#st-sub"); sub.setAttribute("data-noi18n", "");
+  sub.textContent = n ? L("Two quick things, then your company is set.", "อีกแค่ 2 เรื่องสั้น ๆ บริษัทของคุณก็พร้อมค่ะ") : L("All done. You can change these in Settings.", "เรียบร้อยแล้ว เปลี่ยนได้ในการตั้งค่าค่ะ");
+  var s1 = stSec(L("Tax and staff", "ภาษีและพนักงาน"), "", !!(u.setup.vat && u.setup.sso)), r = el("div", "ob-rows");
+  r.appendChild(qrow(L("Is the company registered for VAT? (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้วใช่ไหม (ภ.พ.20)"), L("Yes if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้ว"), ["Yes", "No"], u.setup.vat, function(v){ u.setup.vat = v; save(); again(); }));
+  r.appendChild(qrow(L("Do you pay social security for staff? (SSO)", "จ่ายประกันสังคมให้พนักงานอยู่ใช่ไหม (สปส.)"), L("Yes if you have staff on a salary.", "ถ้ามีพนักงานประจำ ปกติคือจ่ายอยู่"), ["Yes", "No"], u.setup.sso, function(v){ u.setup.sso = v; save(); again(); }));
+  s1.appendChild(techSmall(r)); b.appendChild(s1);
+  var s3 = stSec(L("Show the company is yours", "ยืนยันว่าเป็นบริษัทของคุณ"), "", !!u.setup.verify), vb = verifyBlock(u, again);
+  while (vb.firstChild) s3.appendChild(vb.firstChild);
+  var p = $(".st-p", s3); if (p){ p.setAttribute("data-noi18n", ""); p.textContent = L("One photo of your company certificate (from DBD). It stops anyone else opening your company here.", "ถ่ายรูปหนังสือรับรองบริษัท 1 รูป (จากกรมพัฒน์ฯ) เพื่อไม่ให้คนอื่นเปิดบริษัทของคุณที่นี่ได้"); }
+  var vbn = $(".pill", s3); if (vbn && !u.setup.verify){ vbn.setAttribute("data-noi18n", ""); vbn.lastChild.nodeValue = L("Add the photo", "เพิ่มรูป"); }
+  b.appendChild(s3);
+};
+
+/* 3. Apps: each step shows only the apps that belong to it */
+var connFocus = null, connList0 = connList;
+connList = function(u, again, compact){
+  var w = connList0(u, again, compact); if (!connFocus) return w;
+  var secs = $$(".apps-g", w), off = gated(u) ? 1 : 0;
+  secs.forEach(function(s, i){ if (connFocus.indexOf(i + off) < 0) s.remove(); });
+  return w;
+};
+function openApps(kind){
+  var u = me(), k = u.mig && u.mig.books, nm = k === "flow" ? "FlowAccount" : k === "peak" ? "PEAK" : "", p = prof(u);
+  var groups = kind === "books" ? [1] : (p.where.indexOf("shop") < 0 && (p.where.indexOf("delivery") >= 0 || p.where.indexOf("market") >= 0) ? [3] : p.where.length && p.where.indexOf("delivery") < 0 && p.where.indexOf("market") < 0 ? [2] : [2, 3]);
+  var b = kind === "books"
+    ? openGS(L("Your accounts", "บัญชีของคุณ"), nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Who does your accounts?", "ใครทำบัญชีให้คุณ"), nm ? L("ThuraGirl adds everything to your " + nm + " for you.", "ธุระเกิร์ลบันทึกทุกรายการลง " + nm + " ของคุณให้เอง") : L("Let ThuraGirl do them, or connect the app you already use.", "ให้ธุระเกิร์ลทำให้ หรือเชื่อมต่อโปรแกรมที่ใช้อยู่"))
+    : openGS(L("Optional", "ไม่บังคับ"), L("Add your sales apps", "เพิ่มแอปขาย"), L("Tap the ones you sell through. ThuraGirl reads your sales and their fees from them.", "แตะแอปที่คุณใช้ขาย ธุระเกิร์ลจะอ่านยอดขายและค่าธรรมเนียมจากแอปให้"));
+  var holder = el("div"); b.appendChild(holder);
+  var paint = function(){ holder.textContent = ""; connFocus = groups; try { holder.appendChild(connList(u, paint, true)); } finally { connFocus = null; } };
+  paint();
+  b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), function(){ closeGS(); refresh(); })));
+  var all = el("button", "alt", kind === "books" ? L("See every app", "ดูแอปทั้งหมด") : L("Mine is not here. See every app", "ไม่มีแอปของฉัน ดูแอปทั้งหมด")); all.type = "button"; all.setAttribute("data-noi18n", "");
+  all.addEventListener("click", function(){ openConnect(false); }); b.appendChild(all);
+}
 /* the "Sync your books" step speaks to what the owner said at sign-up */
 function booksHint(u){
   var k = u.mig && u.mig.books;
@@ -452,7 +547,7 @@ function booksHint(u){
 function booksRow(u, on){
   var k = u.mig && u.mig.books, nm = k === "flow" ? "FlowAccount" : k === "peak" ? "PEAK" : "";
   if (on && u.mig && u.mig.autoBooks) return null;
-  return { k: "books", on: on, ic: "i-doc", t: nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Choose who does your accounts", "เลือกว่าใครทำบัญชี"), m: booksHint(u), b: nm ? L("Connect", "เชื่อมต่อ") : L("Choose", "เลือก"), fn: function(){ openConnect(false); } };
+  return { k: "books", on: on, ic: "i-doc", t: nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Choose who does your accounts", "เลือกว่าใครทำบัญชี"), m: booksHint(u), b: nm ? L("Connect", "เชื่อมต่อ") : L("Choose", "เลือก"), fn: function(){ openApps("books"); } };
 }
 /* company setup (VAT, social security, verification) is a step in the same card, so Home has one action card, not three */
 function setupRow(u){
