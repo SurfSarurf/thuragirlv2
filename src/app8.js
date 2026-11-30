@@ -156,11 +156,11 @@ function renderSettings(){
   var you = setScope() === "you", STABS = you ? PTABS : CTABS;
   var h = el("div", "pgh"); h.appendChild(el("h1", "", you ? "Your account" : "Company settings"));
   var hp = el("p", "", you ? L("Your profile, sign-in and preferences. Changes save as you type.", "โปรไฟล์ การเข้าสู่ระบบ และการตั้งค่าของคุณ บันทึกให้อัตโนมัติขณะพิมพ์") : coLabel(u) + L(" · Changes save as you type.", " · บันทึกให้อัตโนมัติขณะพิมพ์")); hp.setAttribute("data-noi18n", ""); h.appendChild(hp); root.appendChild(h);
-  var nav = el("div", "chips stabs"); nav.setAttribute("role", "tablist");
-  STABS.forEach(function(t){ var b = el("button", "", t[1]); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(setTab === t[0])); b.setAttribute("aria-pressed", String(setTab === t[0])); b.addEventListener("click", function(){ setTab = t[0]; renderSettings(); }); nav.appendChild(b); });
+  var nav = el("div", "chips stabs"); nav.setAttribute("role", "group"); nav.setAttribute("aria-label", L("Sections", "หมวด"));
+  STABS.forEach(function(t){ var b = el("button", "", t[1]); b.type = "button"; b.setAttribute("aria-pressed", String(setTab === t[0])); b.addEventListener("click", function(){ setTab = t[0]; renderSettings(); }); nav.appendChild(b); });
   root.appendChild(nav);
   nav.scrollLeft = keepX;
-  var on = $('[aria-selected="true"]', nav);
+  var on = $('[aria-pressed="true"]', nav);
   if (on) requestAnimationFrame(function(){ var l = on.offsetLeft - nav.offsetLeft, r = l + on.offsetWidth; if (l < nav.scrollLeft + 16 || r > nav.scrollLeft + nav.clientWidth - 16) nav.scrollTo({ left: Math.max(0, l - (nav.clientWidth - on.offsetWidth) / 2), behavior: keepX ? "smooth" : "auto" }); });
   var T = setTab;
   if (T === "account"){ profileCard(u, root); appearanceCard(u, root); accountCard(u, root); }

@@ -76,7 +76,7 @@ function fld(label, val, o){
   return l;
 }
 function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-function first(u){ return ((u && u.name) || "there").trim().split(/\s+/)[0]; }
+function first(u){ return ((u && ((u.nick || "").trim() || u.name)) || "there").trim().split(/\s+/)[0]; }
 function mascot(){ var d = document.createElement("div"); d.innerHTML = '<svg class="tg" width="48" height="50"><use href="#tg"/></svg>'; return d.firstChild; }
 
 /* ── theme ── */
@@ -867,7 +867,7 @@ $("#b-review").addEventListener("click", openSheet);
 $("#b-shx").addEventListener("click", closeSheet);
 $("#b-agree").addEventListener("change", function(){ $("#b-approve").disabled = !this.checked; });
 $("#b-approve").addEventListener("click", approvePack);
-$("#b-shask").addEventListener("click", function(){ var B = books(me()); closeSheet(); fillAsk("How was " + (B && B.pack ? B.pack.name : "last month") + "?"); });
+$("#b-shask").addEventListener("click", function(){ var B = books(me()); closeSheet(); var q = "How was " + (B && B.pack ? B.pack.name : "last month") + "?"; fillAsk(lang() === "th" ? T(q) : q); });
 // money
 $$("#m-per button").forEach(function(b){ b.addEventListener("click", function(){ per = b.getAttribute("data-per"); $$("#m-per button").forEach(function(x){ var a = x === b; x.classList.toggle("on", a); x.setAttribute("aria-pressed", String(a)); }); renderMoney(); var B = books(me()); if (B) countUp($("#m-val"), Math.abs(B.fin[per].rev - B.fin[per].exp), 500); }); });
 // chat
@@ -1214,10 +1214,32 @@ function docLinks(u){
   return out;
 }
 
+/* payroll for one month as ThuraGirl knows it: the approved run kept in history, or this month's run so far.
+   null when there is none, and then wages come from the bank lines as before. */
+function payMonth(u, ym){
+  if (!u || !(u.team || []).length || typeof hrEnsure !== "function") return null;
+  var H = hrEnsure(u), run = H.run && H.run[ym], t = null;
+  if (run && run.snap) t = hrTot(run.snap.rows);
+  else if (ym === payKey()) t = payRun(u, ym);
+  if (!t || !t.gross) return null;
+  return { gross: t.gross, sso: t.sso, tax: t.tax, pvd: t.pvd || 0, pvdEr: t.pvdEr || 0, net: t.net, cost: t.gross + t.sso + (t.pvdEr || 0), paid: !!(run && run.paid), snap: !!(run && run.snap) };
+}
+function ymPrev(ym){ var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 2, 1); return iso(d).slice(0, 7); }
+/* staff cost earned between two days: each month's payroll (gross pay plus what the company adds), spread evenly over the month */
+function wagesFor(u, a, b){
+  var out = { total: 0, months: [] }, d = new Date(+a.slice(0, 4), +a.slice(5, 7) - 1, 1);
+  for (var g = 0; g < 60 && iso(d) <= b; g++){
+    var ym = iso(d).slice(0, 7), P = payMonth(u, ym), last = new Date(d.getFullYear(), d.getMonth() + 1, 0), n = last.getDate();
+    if (P){ var from = iso(d) < a ? a : iso(d), to = iso(last) > b ? b : iso(last), days = diffDays(to, from) + 1, v = P.cost * days / n; out.total += v; out.months.push({ ym: ym, P: P, days: days, of: n, v: v }); }
+    d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  }
+  return out;
+}
 function accSum(u, a, b, links){
-  var vatOn = !(u.setup && u.setup.vat === "No");
-  var o = { inc: 0, exp: 0, cats: {}, n: 0, cin: 0, cout: 0, ccats: {}, outVat: 0, inVat: 0, buys: 0, cogs: 0, settled: 0 };
-  function add(c, v, inc){ o.cats[c] = (o.cats[c] || 0) + v; if (inc) o.inc += v; else o.exp += v; }
+  var vatOn = !(u.setup && u.setup.vat === "No"), pmc = {};
+  function pm(ym){ if (!(ym in pmc)) pmc[ym] = payMonth(u, ym); return pmc[ym]; }
+  var o = { inc: 0, exp: 0, cats: {}, n: 0, cin: 0, cout: 0, ccats: {}, outVat: 0, inVat: 0, buys: 0, cogs: 0, settled: 0, isInc: {} };
+  function add(c, v, inc){ o.cats[c] = (o.cats[c] || 0) + v; if (inc){ o.inc += v; o.isInc[c] = 1; } else o.exp += v; }
   (u.tx || []).forEach(function(x){
     if (x.d < a || x.d > b) return; o.n++;
     var c = x.c || cat(x.t, x.a), v = Math.abs(x.a);
@@ -1228,7 +1250,9 @@ function accSum(u, a, b, links){
       else add(c, v, 1);
       return;
     }
-    if (c === "Tax and social security"){ if (/SOCIAL|\bSSO\b|ประกันสังคม/i.test(x.t)) add("Wages", v / 2); return; }
+    /* a month with a payroll run counts staff cost from the run, so the salary transfer and the social security payment only settle it */
+    if (c === "Wages" && pm(x.d.slice(0, 7))){ o.settled += v; return; }
+    if (c === "Tax and social security"){ if (/SOCIAL|\bSSO\b|ประกันสังคม/i.test(x.t) && !pm(ymPrev(x.d.slice(0, 7)))) add("Wages", v / 2); return; }
     if (c === "Stock and supplies"){ var nb = vatOn && !/MARKET|ตลาด/i.test(x.t) ? v / 1.07 : v; o.inVat += v - nb; o.buys += nb; return; }
     if (c === "Utilities" && vatOn){ var nu = v / 1.07; o.inVat += v - nu; add(c, nu); return; }
     add(c, v);
@@ -1241,8 +1265,11 @@ function accSum(u, a, b, links){
   });
   var s0 = stockAt(u, addDays(a, -1)), s1 = stockAt(u, b), dS = s0 && s1 ? s1.v - s0.v : 0;
   o.cogs = Math.max(0, o.buys - dS); o.dStock = dS; if (o.cogs) add("Cost of goods sold", o.cogs);
-  ["inc", "exp", "outVat", "inVat", "buys"].forEach(function(k){ o[k] = Math.round(o[k] * 100) / 100; });
-  Object.keys(o.cats).forEach(function(k){ o.cats[k] = Math.round(o.cats[k] * 100) / 100; });
+  var W = wagesFor(u, a, b); if (W.total) add("Wages", W.total); o.wages = W;
+  ["outVat", "inVat", "buys"].forEach(function(k){ o[k] = Math.round(o[k] * 100) / 100; });
+  /* every line is a whole baht and the totals are the sum of the lines shown, so the page always adds up */
+  o.inc = 0; o.exp = 0;
+  Object.keys(o.cats).forEach(function(k){ o.cats[k] = Math.round(o.cats[k]); if (o.isInc[k]) o.inc += o.cats[k]; else o.exp += o.cats[k]; });
   o.kept = o.inc - o.exp; o.ckept = o.cin - o.cout;
   return o;
 }
@@ -1257,9 +1284,10 @@ function bsheet(u, B){
   var vat = owed.filter(function(f){ return f.k === "vat"; }).reduce(function(s, f){ return s + f.amt; }, 0);
   var wht = owed.filter(function(f){ return f.k === "pnd1" || f.k === "pnd3" || f.k === "sso"; }).reduce(function(s, f){ return s + f.amt; }, 0);
   var cit = T.citYear;
+  var Wm = wagesFor(u, d.slice(0, 8) + "01", d).months[0], due = Wm && !Wm.P.paid ? Math.round(Wm.P.net * Wm.days / Wm.of) : 0;
   var equip = (u.bills || []).filter(function(v){ return billKind(v) === "asset" && billDate(v) <= d; }).reduce(function(s, v){ return s + (billVat(u, v) ? v.amount / 1.07 : v.amount); }, 0);
   var assets = [["Cash at bank", B.cash], ["Owed to you (receivables)", ar], ["Stock on hand", stock], ["Equipment", equip]].filter(function(r){ return r[1]; });
-  var liabs = [["You owe suppliers (payables)", ap], ["VAT to pay", vatOn ? vat : 0], ["Withholding tax and social security to pay", wht], ["Company income tax so far (estimate)", cit]].filter(function(r){ return r[1]; });
+  var liabs = [["You owe suppliers (payables)", ap], ["Staff pay earned, not paid yet", due], ["VAT to pay", vatOn ? vat : 0], ["Withholding tax and social security to pay", wht], ["Company income tax so far (estimate)", cit]].filter(function(r){ return r[1]; });
   var tA = assets.reduce(function(s, r){ return s + r[1]; }, 0), tL = liabs.reduce(function(s, r){ return s + r[1]; }, 0);
   return { asOf: d, assets: assets, liabs: liabs, tA: tA, tL: tL, eq: tA - tL, stockAt: st ? st.d : "" };
 }
@@ -1280,9 +1308,10 @@ function taxFilings(u, B){
     if (vatOn){ var vs = st(/VAT|PP ?30/i), va = vs[1] ? -vs[1].a : Math.max(0, Math.round(s.outVat - s.inVat)); list.push({ k: "vat", form: "PP.30", name: "VAT", month: mName, key: key, amt: va, due: ym + "23", st: vs[0], paidOn: vs[1] && vs[1].d, liab: 1, out: Math.round(s.outVat), in: Math.round(s.inVat) }); }
     var whtAmt = Math.round((s.ccats["Rent"] || 0) * 0.05 + (s.ccats["Marketing"] || 0) * 0.02 + (s.ccats["Other costs"] || 0) * 0.01);
     if (whtAmt){ var ws = st(/PND ?(3|53)/i); list.push({ k: "pnd3", form: "PND.3 / PND.53", name: "Withholding tax on rent and services", month: mName, key: key, amt: ws[1] ? -ws[1].a : whtAmt, due: ym + "15", st: ws[0], paidOn: ws[1] && ws[1].d, liab: 1 }); }
-    if (R){
-      var ps = st(/PND ?1\b/i); if (R.tax) list.push({ k: "pnd1", form: "PND.1", name: "Salary tax", month: mName, key: key, amt: ps[1] ? -ps[1].a : Math.round(R.tax), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ps[0] : "estimated", paidOn: ps[1] && ps[1].d, liab: 1 });
-      if (u.setup.sso !== "No"){ var ss = st(/SOCIAL|\bSSO\b/i); list.push({ k: "sso", form: "SPS 1-10", name: "Social security", month: mName, key: key, amt: ss[1] ? -ss[1].a : Math.round(R.sso * 2), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ss[0] : "estimated", paidOn: ss[1] && ss[1].d, liab: 1 }); }
+    var Rm = payMonth(u, key) || R;
+    if (Rm){
+      var ps = st(/PND ?1\b/i); if (Rm.tax) list.push({ k: "pnd1", form: "PND.1", name: "Salary tax", month: mName, key: key, amt: ps[1] ? -ps[1].a : Math.round(Rm.tax), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ps[0] : "estimated", paidOn: ps[1] && ps[1].d, liab: 1 });
+      if (u.setup.sso !== "No"){ var ss = st(/SOCIAL|\bSSO\b/i); list.push({ k: "sso", form: "SPS 1-10", name: "Social security", month: mName, key: key, amt: ss[1] ? -ss[1].a : Math.round(Rm.sso * 2), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ss[0] : "estimated", paidOn: ss[1] && ss[1].d, liab: 1 }); }
     }
   });
   /* company income tax: half-year PND.51 and year-end PND.50, estimated from this year's profit so far */
@@ -2356,9 +2385,9 @@ function renderBrief(){
 
   // what needs a yes, most pressing first
   var urgent = [];
-  if (p && !u.done["rev:" + p.key]) urgent.push({ ic: "i-chart", h: "Your " + p.name + " books are ready to sign off", p: "It is all on one page: revenue " + baht(p.inc) + ", costs " + baht(p.exp) + ", profit " + baht(p.kept) + " kept.", btn: "Review", fn: openSheet, k: "rev" });
+  if (p && !u.done["rev:" + p.key]) urgent.push({ ic: "i-chart", h: "Your " + p.name + " books are ready to sign off", p: "It is all on one page: revenue " + baht(p.inc) + ", costs " + baht(p.exp) + ", profit " + baht(p.kept) + ".", btn: "Review", fn: openSheet, k: "rev" });
   TK.filter(function(x){ return x.k.indexOf("rev") !== 0 && ((x.late && x.late.cls === "bad") || (x.due && diffDays(x.due, today()) <= 1) || x.rank <= 1); }).forEach(function(x){ urgent.push({ ic: x.ic || "i-clock", h: x.story ? x.story.h : x.t, p: x.story ? x.story.p : (x.m || ""), btn: x.btn, fn: x.fn, k: x.k, amt: x.amt, late: x.late }); });
-  var top = urgent.slice(0, 3), allN = TK.filter(function(x){ return x.k.indexOf("rev") !== 0; }).length + (p && !u.done["rev:" + p.key] ? 1 : 0), restN = allN - top.length;
+  var top = urgent.slice(0, 3), allN = TK.filter(function(x){ return x.k.indexOf("rev") !== 0; }).length + (p && !u.done["rev:" + p.key] ? 1 : 0), restN = allN + laterBills(u).length - top.length;
 
   var wrap = el("div", "mb");
 
@@ -2429,7 +2458,7 @@ function renderBrief(){
     var hd = el("div", "mb-th"); hd.innerHTML = '<i class="mb-ic"><svg class="i"><use href="#' + s.ic + '"/></svg></i>';
     var tx = el("div", "mb-tx"); tx.appendChild(el("h3", "", s.h)); if (s.late && s.late.txt) tx.appendChild(el("span", "mb-tag " + (s.late.cls || ""), s.late.txt)); hd.appendChild(tx); c.appendChild(hd);
     var more = el("p", "mb-p"); more.textContent = s.p; more.hidden = true; c.appendChild(more);
-    var tg = el("button", "mb-why"); tg.type = "button"; tg.setAttribute("aria-expanded", "false"); tg.innerHTML = '<span>Details</span><svg class="i"><use href="#i-chev"/></svg>';
+    var tg = el("button", "mb-why"); tg.type = "button"; tg.setAttribute("aria-expanded", "false"); tg.innerHTML = '<span>Details</span><svg class="i"><use href="#i-chev"/></svg>'; tg.setAttribute("aria-label", "Details");
     tg.addEventListener("click", function(){ var o = more.hidden; more.hidden = !o; tg.setAttribute("aria-expanded", String(o)); c.classList.toggle("open", o); });
     hd.appendChild(tg);
     var ft = el("div", "mb-tf"); ft.appendChild(el("b", "num mb-amt", s.amt ? baht(s.amt) : "")); ft.appendChild(btn("pill soft act", s.btn, s.fn)); c.appendChild(ft);
@@ -2443,7 +2472,7 @@ function renderBrief(){
   if (big && F.exp) ns.unshift("Your biggest cost this month is " + big[0].toLowerCase() + ": " + baht(big[1]) + ", or " + Math.round(big[1] / F.exp * 100) + "% of all costs.");
   if (ns.length){
     var is = sec("Worth knowing", L("Nothing to do, just good to know", "ไม่ต้องทำอะไร แค่น่ารู้ไว้")); NI($(".mb-kick", is));
-    var rail = el("div", "mb-rail");
+    var rail = el("div", "mb-rail"); rail.tabIndex = 0; rail.setAttribute("role", "group"); rail.setAttribute("aria-label", "Worth knowing");
     ns.slice(0, 4).forEach(function(s, i){
       var m = s.match(/covers about ([\d.]+) months?/), fig, unit = "";
       if (m){ fig = m[1]; unit = L("months of cash", "เดือน ที่เงินสดพอใช้"); }
@@ -2688,11 +2717,11 @@ function renderSettings(){
   var you = setScope() === "you", STABS = you ? PTABS : CTABS;
   var h = el("div", "pgh"); h.appendChild(el("h1", "", you ? "Your account" : "Company settings"));
   var hp = el("p", "", you ? L("Your profile, sign-in and preferences. Changes save as you type.", "โปรไฟล์ การเข้าสู่ระบบ และการตั้งค่าของคุณ บันทึกให้อัตโนมัติขณะพิมพ์") : coLabel(u) + L(" · Changes save as you type.", " · บันทึกให้อัตโนมัติขณะพิมพ์")); hp.setAttribute("data-noi18n", ""); h.appendChild(hp); root.appendChild(h);
-  var nav = el("div", "chips stabs"); nav.setAttribute("role", "tablist");
-  STABS.forEach(function(t){ var b = el("button", "", t[1]); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(setTab === t[0])); b.setAttribute("aria-pressed", String(setTab === t[0])); b.addEventListener("click", function(){ setTab = t[0]; renderSettings(); }); nav.appendChild(b); });
+  var nav = el("div", "chips stabs"); nav.setAttribute("role", "group"); nav.setAttribute("aria-label", L("Sections", "หมวด"));
+  STABS.forEach(function(t){ var b = el("button", "", t[1]); b.type = "button"; b.setAttribute("aria-pressed", String(setTab === t[0])); b.addEventListener("click", function(){ setTab = t[0]; renderSettings(); }); nav.appendChild(b); });
   root.appendChild(nav);
   nav.scrollLeft = keepX;
-  var on = $('[aria-selected="true"]', nav);
+  var on = $('[aria-pressed="true"]', nav);
   if (on) requestAnimationFrame(function(){ var l = on.offsetLeft - nav.offsetLeft, r = l + on.offsetWidth; if (l < nav.scrollLeft + 16 || r > nav.scrollLeft + nav.clientWidth - 16) nav.scrollTo({ left: Math.max(0, l - (nav.clientWidth - on.offsetWidth) / 2), behavior: keepX ? "smooth" : "auto" }); });
   var T = setTab;
   if (T === "account"){ profileCard(u, root); appearanceCard(u, root); accountCard(u, root); }
@@ -6007,6 +6036,94 @@ paintSync = function(u){ u = u || me(); paintSync1(u); if (!u) return; var was =
 /* no pop-up right after sign-up while the get-started card is on Home: it asks the same thing */
 var maybeConnect0 = maybeConnect;
 maybeConnect = function(u){ if (u && u.justIn && !gated(u) && !syncDone(u)){ delete u.justIn; save(); return; } maybeConnect0(u); };
+/* ── Audit pass, 30 Nov 2026: small fixes found while walking every screen. Kept in one place so they are easy to review. ── */
+(function(){
+  var add = {
+    "This company is already on ThuraGirl. Sign in instead.": "บริษัทนี้อยู่ในธุระเกิร์ลแล้ว เข้าสู่ระบบแทนได้เลยค่ะ",
+    "Tap again to delete": "แตะอีกครั้งเพื่อลบ", "Receipt": "ใบเสร็จ", "just now": "เมื่อสักครู่"
+  };
+  for (var k in add) TH[k] = add[k];
+  /* "3 minutes ago" and friends had no Thai at all */
+  var UNIT = { minute: "นาที", hour: "ชั่วโมง", day: "วัน", m: "นาที", h: "ชม.", d: "วัน" };
+  function agoTh(x){ if (x === "just now") return "เมื่อสักครู่"; var m = /^(\d+) ?(minute|hour|day|m|h|d)s? ago$/.exec(x); return m ? m[1] + " " + UNIT[m[2]] + "ที่แล้ว" : x; }
+  var AGO = "(just now|\\d+ ?(?:minute|hour|day|m|h|d)s? ago)";
+  var VERB = { "uploaded": "อัปโหลด", "Uploaded": "อัปโหลด", "Last uploaded": "อัปโหลดล่าสุด", "Requested": "ขอไว้", "Added": "เพิ่ม", "Approved": "อนุมัติ", "last used": "ใช้ล่าสุด" };
+  RULES.unshift(
+    [new RegExp("^" + AGO + "$"), function(m){ return agoTh(m[1]); }],
+    [new RegExp("^(uploaded|Uploaded|Last uploaded|Requested|Added|Approved|last used) " + AGO + "\\.?$"), function(m){ return VERB[m[1]] + "เมื่อ " + agoTh(m[2]).replace(/^เมื่อ/, ""); }],
+    [new RegExp("^From DBD " + AGO + "\\. Check each line, fix anything out of date, then confirm\\.$"), function(m){ return "ดึงจากกรมพัฒน์ฯ เมื่อ " + agoTh(m[1]).replace(/^เมื่อ/, "") + " ตรวจทีละบรรทัด แก้ส่วนที่ไม่เป็นปัจจุบัน แล้วกดยืนยันค่ะ"; }],
+    [/^(.+) · (฿[\d,.]+)\. A photo or PDF of the receipt or tax invoice\.$/, function(m){ return m[1] + " · " + m[2] + " ถ่ายรูปหรือแนบ PDF ของใบเสร็จหรือใบกำกับภาษีค่ะ"; }]
+  );
+})();
+
+/* ── each company keeps its own payroll, stock counts, past briefs, pinned charts, chat, plan and auditor.
+   These sat on the sign-in, so a second company showed the first company's payroll history and stock. ── */
+["hr", "stock", "briefs", "brief", "cmail", "pins", "chatLog", "plan", "planPending", "auditor", "syncNag", "noConnAsk"].forEach(function(k){ if (COFIELDS.indexOf(k) < 0) COFIELDS.push(k); });
+
+/* ── the sample restaurant: bank, payroll and tax lines tell one story ──
+   The sample statement paid "7 staff" a round figure while Team showed nine people and its own totals.
+   Now every past month in the statement has an approved payroll, and the bank shows exactly that payroll's
+   net pay, salary tax and social security. A month that is not approved yet has no salary transfer. */
+function demoTie(u){
+  if (!u || !u.sample || !(u.tx || []).length || !(u.team || []).length) return;
+  var H = hrEnsure(u); if (H.tied) return; H.tied = 1;
+  if (typeof hrHistSeed === "function") hrHistSeed(u);
+  var cur = payKey(), rx = /PAYROLL SALARY/i, months = {};
+  u.tx.forEach(function(x){ if (rx.test(x.t)) months[x.d.slice(0, 7)] = 1; });
+  Object.keys(months).sort().forEach(function(ym){
+    var run = hrRun(u, ym); if (run.snap || ym === cur) return;
+    hrSnap(u, ym); var paidAt = day(hrPayDate(u, +ym.slice(0, 4), +ym.slice(5, 7) - 1)).getTime(); run.snap.at = paidAt - 2 * 864e5; run.paid = paidAt; u.done["pay:" + ym] = run.snap.at;
+  });
+  var tot = function(ym){ var r = H.run[ym]; return r && r.snap ? hrTot(r.snap.rows) : null; }, delta = {}, keep = [];
+  u.tx.forEach(function(x){
+    var ym = x.d.slice(0, 7), was = x.a, t, gone = false;
+    if (rx.test(x.t)){ t = tot(ym); if (t){ x.a = -t.net; x.t = x.t.replace(/\d+ STAFF/i, H.run[ym].snap.rows.length + " STAFF"); } else if (ym === cur) gone = true; }
+    else if (/PND ?1\b.*PAYMENT/i.test(x.t)){ t = tot(ymPrev(ym)); if (t){ if (t.tax) x.a = -t.tax; else gone = true; } }
+    else if (/SOCIAL SECURITY OFFICE/i.test(x.t)){ t = tot(ymPrev(ym)); if (t){ if (t.sso) x.a = -t.sso * 2; else gone = true; } }
+    delta[x.k] = (delta[x.k] || 0) + ((gone ? 0 : x.a) - was);
+    if (x.b != null) x.b = Math.round((x.b + delta[x.k]) * 100) / 100;
+    if (!gone) keep.push(x);
+  });
+  u.tx = keep; u.txv = (u.txv || 0) + 1;
+  (u.banks || []).forEach(function(b){ var k = b.bank + "|" + b.acct, last = null; u.tx.forEach(function(x){ if (x.k === k) last = x; }); if (last && last.b != null) b.bal = last.b; });
+  BK_CACHE.key = ""; delete u.briefs; if (typeof demoBriefs === "function") demoBriefs(u);
+  save();
+}
+/* the books follow payroll: a change to staff, pay or leave refreshes the profit and loss too */
+var BK_PAY = "", tieBusy = false;
+function paySig(u){ var s = JSON.stringify([u.team || [], u.hr ? [u.hr.run, u.hr.log, u.hr.set] : 0]), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return u.email + ":" + (u.cur || "") + ":" + s.length + ":" + h + ":" + today(); }
+books = (function(orig){ return function(u){
+  if (u && u.sample && u.demo && !tieBusy && !(u.hr && u.hr.tied)){ tieBusy = true; try { demoTie(u); } catch (e) {} tieBusy = false; }
+  if (u && (u.team || []).length){ var sig = paySig(u); if (sig !== BK_PAY){ BK_PAY = sig; BK_CACHE.key = ""; } }
+  return orig(u);
+}; })(books);
+BS_TH["Staff pay earned, not paid yet"] = "ค่าจ้างพนักงานที่ถึงกำหนดแต่ยังไม่ได้จ่าย";
+/* tap Wages in the profit and loss: the payroll months behind the figure, not a list of bank transfers */
+plDrill = (function(orig){ return function(name, F, inc){
+  var u = me(), W = !inc && String(name).toLowerCase() === "wages" ? wagesFor(u, F.from, F.to) : null;
+  if (!W || !W.months.length) return orig(name, F, inc);
+  var th = lang() === "th", b = openGS(L("Costs", "ค่าใช้จ่าย"), L("Wages", "ค่าจ้าง"), th ? dmy(F.from) + " ถึง " + dmy(F.to) : nice(F.from) + " to " + nice(F.to));
+  b.setAttribute("data-noi18n", "");
+  var ul = el("ul", "shB-l"), tot = 0;
+  W.months.forEach(function(m){
+    var li = el("li"), a = el("span"), part = m.days < m.of; tot += m.v;
+    a.appendChild(document.createTextNode(hrMonTx(m.ym)));
+    a.appendChild(el("small", "tkr", " " + (part ? L(m.days + " of " + m.of + " days", m.days + " จาก " + m.of + " วัน") : L("whole month", "ทั้งเดือน")) + (m.P.snap ? "" : L(" · estimate", " · ประมาณการ"))));
+    li.appendChild(a); li.appendChild(el("b", "num", baht(Math.round(m.v)))); ul.appendChild(li);
+  });
+  b.appendChild(ul);
+  var last = W.months[W.months.length - 1].P, ul2 = el("ul", "shB-l");
+  [[L("Gross pay for " + hrMonTx(W.months[W.months.length - 1].ym), "ค่าจ้างรวม " + hrMonTx(W.months[W.months.length - 1].ym)), last.gross], [L("Social security the company adds", "ประกันสังคมที่บริษัทสมทบ"), last.sso], [L("Provident fund the company adds", "กองทุนสำรองเลี้ยงชีพที่บริษัทสมทบ"), last.pvdEr]].forEach(function(r){
+    if (!r[1]) return; var li = el("li"); li.appendChild(el("span", "", r[0])); li.appendChild(el("b", "num", baht(Math.round(r[1])))); ul2.appendChild(li); });
+  b.appendChild(ul2);
+  b.appendChild(el("p", "tnote", L("Staff cost comes from payroll: gross pay plus what the company adds on top, counted day by day through the month. The salary transfer in the bank pays it, so it is not counted twice.", "ต้นทุนพนักงานมาจากเงินเดือน คือค่าจ้างรวมบวกส่วนที่บริษัทสมทบ นับทีละวันตลอดเดือน เงินที่โอนจ่ายเงินเดือนในธนาคารเป็นการจ่ายยอดนี้ จึงไม่นับซ้ำ")));
+  b.appendChild(foot(btn("pill soft", L("Open payroll", "เปิดเงินเดือน"), function(){ closeGS(); go("team"); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
+}; })(plDrill);
+
+/* Thai says กรมพัฒน์ฯ, the everyday name, never the English short form "DBD" (Chet, 29 Nov 2026) */
+function dbdTh(o){ return typeof o === "string" && o.indexOf("DBD") >= 0 && /[\u0E00-\u0E7F]/.test(o) ? o.replace(/ ?\bDBD\b/g, function(m, i){ return (i === 0 ? "" : "") + "กรมพัฒน์ฯ"; }) : o; }
+L = (function(orig){ return function(en, th){ return dbdTh(orig(en, th)); }; })(L);
+T = (function(orig){ return function(s){ return dbdTh(orig(s)); }; })(T);
 
 /* ── start ── */
 buildSpark();

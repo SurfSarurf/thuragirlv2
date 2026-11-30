@@ -275,7 +275,7 @@ $("#b-review").addEventListener("click", openSheet);
 $("#b-shx").addEventListener("click", closeSheet);
 $("#b-agree").addEventListener("change", function(){ $("#b-approve").disabled = !this.checked; });
 $("#b-approve").addEventListener("click", approvePack);
-$("#b-shask").addEventListener("click", function(){ var B = books(me()); closeSheet(); fillAsk("How was " + (B && B.pack ? B.pack.name : "last month") + "?"); });
+$("#b-shask").addEventListener("click", function(){ var B = books(me()); closeSheet(); var q = "How was " + (B && B.pack ? B.pack.name : "last month") + "?"; fillAsk(lang() === "th" ? T(q) : q); });
 // money
 $$("#m-per button").forEach(function(b){ b.addEventListener("click", function(){ per = b.getAttribute("data-per"); $$("#m-per button").forEach(function(x){ var a = x === b; x.classList.toggle("on", a); x.setAttribute("aria-pressed", String(a)); }); renderMoney(); var B = books(me()); if (B) countUp($("#m-val"), Math.abs(B.fin[per].rev - B.fin[per].exp), 500); }); });
 // chat

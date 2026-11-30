@@ -49,9 +49,9 @@ function renderBrief(){
 
   // what needs a yes, most pressing first
   var urgent = [];
-  if (p && !u.done["rev:" + p.key]) urgent.push({ ic: "i-chart", h: "Your " + p.name + " books are ready to sign off", p: "It is all on one page: revenue " + baht(p.inc) + ", costs " + baht(p.exp) + ", profit " + baht(p.kept) + " kept.", btn: "Review", fn: openSheet, k: "rev" });
+  if (p && !u.done["rev:" + p.key]) urgent.push({ ic: "i-chart", h: "Your " + p.name + " books are ready to sign off", p: "It is all on one page: revenue " + baht(p.inc) + ", costs " + baht(p.exp) + ", profit " + baht(p.kept) + ".", btn: "Review", fn: openSheet, k: "rev" });
   TK.filter(function(x){ return x.k.indexOf("rev") !== 0 && ((x.late && x.late.cls === "bad") || (x.due && diffDays(x.due, today()) <= 1) || x.rank <= 1); }).forEach(function(x){ urgent.push({ ic: x.ic || "i-clock", h: x.story ? x.story.h : x.t, p: x.story ? x.story.p : (x.m || ""), btn: x.btn, fn: x.fn, k: x.k, amt: x.amt, late: x.late }); });
-  var top = urgent.slice(0, 3), allN = TK.filter(function(x){ return x.k.indexOf("rev") !== 0; }).length + (p && !u.done["rev:" + p.key] ? 1 : 0), restN = allN - top.length;
+  var top = urgent.slice(0, 3), allN = TK.filter(function(x){ return x.k.indexOf("rev") !== 0; }).length + (p && !u.done["rev:" + p.key] ? 1 : 0), restN = allN + laterBills(u).length - top.length;
 
   var wrap = el("div", "mb");
 
@@ -122,7 +122,7 @@ function renderBrief(){
     var hd = el("div", "mb-th"); hd.innerHTML = '<i class="mb-ic"><svg class="i"><use href="#' + s.ic + '"/></svg></i>';
     var tx = el("div", "mb-tx"); tx.appendChild(el("h3", "", s.h)); if (s.late && s.late.txt) tx.appendChild(el("span", "mb-tag " + (s.late.cls || ""), s.late.txt)); hd.appendChild(tx); c.appendChild(hd);
     var more = el("p", "mb-p"); more.textContent = s.p; more.hidden = true; c.appendChild(more);
-    var tg = el("button", "mb-why"); tg.type = "button"; tg.setAttribute("aria-expanded", "false"); tg.innerHTML = '<span>Details</span><svg class="i"><use href="#i-chev"/></svg>';
+    var tg = el("button", "mb-why"); tg.type = "button"; tg.setAttribute("aria-expanded", "false"); tg.innerHTML = '<span>Details</span><svg class="i"><use href="#i-chev"/></svg>'; tg.setAttribute("aria-label", "Details");
     tg.addEventListener("click", function(){ var o = more.hidden; more.hidden = !o; tg.setAttribute("aria-expanded", String(o)); c.classList.toggle("open", o); });
     hd.appendChild(tg);
     var ft = el("div", "mb-tf"); ft.appendChild(el("b", "num mb-amt", s.amt ? baht(s.amt) : "")); ft.appendChild(btn("pill soft act", s.btn, s.fn)); c.appendChild(ft);
@@ -136,7 +136,7 @@ function renderBrief(){
   if (big && F.exp) ns.unshift("Your biggest cost this month is " + big[0].toLowerCase() + ": " + baht(big[1]) + ", or " + Math.round(big[1] / F.exp * 100) + "% of all costs.");
   if (ns.length){
     var is = sec("Worth knowing", L("Nothing to do, just good to know", "ไม่ต้องทำอะไร แค่น่ารู้ไว้")); NI($(".mb-kick", is));
-    var rail = el("div", "mb-rail");
+    var rail = el("div", "mb-rail"); rail.tabIndex = 0; rail.setAttribute("role", "group"); rail.setAttribute("aria-label", "Worth knowing");
     ns.slice(0, 4).forEach(function(s, i){
       var m = s.match(/covers about ([\d.]+) months?/), fig, unit = "";
       if (m){ fig = m[1]; unit = L("months of cash", "เดือน ที่เงินสดพอใช้"); }

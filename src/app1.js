@@ -76,7 +76,7 @@ function fld(label, val, o){
   return l;
 }
 function today(){ var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
-function first(u){ return ((u && u.name) || "there").trim().split(/\s+/)[0]; }
+function first(u){ return ((u && ((u.nick || "").trim() || u.name)) || "there").trim().split(/\s+/)[0]; }
 function mascot(){ var d = document.createElement("div"); d.innerHTML = '<svg class="tg" width="48" height="50"><use href="#tg"/></svg>'; return d.firstChild; }
 
 /* ── theme ── */

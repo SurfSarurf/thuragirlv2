@@ -37,10 +37,32 @@ function docLinks(u){
   return out;
 }
 
+/* payroll for one month as ThuraGirl knows it: the approved run kept in history, or this month's run so far.
+   null when there is none, and then wages come from the bank lines as before. */
+function payMonth(u, ym){
+  if (!u || !(u.team || []).length || typeof hrEnsure !== "function") return null;
+  var H = hrEnsure(u), run = H.run && H.run[ym], t = null;
+  if (run && run.snap) t = hrTot(run.snap.rows);
+  else if (ym === payKey()) t = payRun(u, ym);
+  if (!t || !t.gross) return null;
+  return { gross: t.gross, sso: t.sso, tax: t.tax, pvd: t.pvd || 0, pvdEr: t.pvdEr || 0, net: t.net, cost: t.gross + t.sso + (t.pvdEr || 0), paid: !!(run && run.paid), snap: !!(run && run.snap) };
+}
+function ymPrev(ym){ var d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 2, 1); return iso(d).slice(0, 7); }
+/* staff cost earned between two days: each month's payroll (gross pay plus what the company adds), spread evenly over the month */
+function wagesFor(u, a, b){
+  var out = { total: 0, months: [] }, d = new Date(+a.slice(0, 4), +a.slice(5, 7) - 1, 1);
+  for (var g = 0; g < 60 && iso(d) <= b; g++){
+    var ym = iso(d).slice(0, 7), P = payMonth(u, ym), last = new Date(d.getFullYear(), d.getMonth() + 1, 0), n = last.getDate();
+    if (P){ var from = iso(d) < a ? a : iso(d), to = iso(last) > b ? b : iso(last), days = diffDays(to, from) + 1, v = P.cost * days / n; out.total += v; out.months.push({ ym: ym, P: P, days: days, of: n, v: v }); }
+    d = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+  }
+  return out;
+}
 function accSum(u, a, b, links){
-  var vatOn = !(u.setup && u.setup.vat === "No");
-  var o = { inc: 0, exp: 0, cats: {}, n: 0, cin: 0, cout: 0, ccats: {}, outVat: 0, inVat: 0, buys: 0, cogs: 0, settled: 0 };
-  function add(c, v, inc){ o.cats[c] = (o.cats[c] || 0) + v; if (inc) o.inc += v; else o.exp += v; }
+  var vatOn = !(u.setup && u.setup.vat === "No"), pmc = {};
+  function pm(ym){ if (!(ym in pmc)) pmc[ym] = payMonth(u, ym); return pmc[ym]; }
+  var o = { inc: 0, exp: 0, cats: {}, n: 0, cin: 0, cout: 0, ccats: {}, outVat: 0, inVat: 0, buys: 0, cogs: 0, settled: 0, isInc: {} };
+  function add(c, v, inc){ o.cats[c] = (o.cats[c] || 0) + v; if (inc){ o.inc += v; o.isInc[c] = 1; } else o.exp += v; }
   (u.tx || []).forEach(function(x){
     if (x.d < a || x.d > b) return; o.n++;
     var c = x.c || cat(x.t, x.a), v = Math.abs(x.a);
@@ -51,7 +73,9 @@ function accSum(u, a, b, links){
       else add(c, v, 1);
       return;
     }
-    if (c === "Tax and social security"){ if (/SOCIAL|\bSSO\b|ประกันสังคม/i.test(x.t)) add("Wages", v / 2); return; }
+    /* a month with a payroll run counts staff cost from the run, so the salary transfer and the social security payment only settle it */
+    if (c === "Wages" && pm(x.d.slice(0, 7))){ o.settled += v; return; }
+    if (c === "Tax and social security"){ if (/SOCIAL|\bSSO\b|ประกันสังคม/i.test(x.t) && !pm(ymPrev(x.d.slice(0, 7)))) add("Wages", v / 2); return; }
     if (c === "Stock and supplies"){ var nb = vatOn && !/MARKET|ตลาด/i.test(x.t) ? v / 1.07 : v; o.inVat += v - nb; o.buys += nb; return; }
     if (c === "Utilities" && vatOn){ var nu = v / 1.07; o.inVat += v - nu; add(c, nu); return; }
     add(c, v);
@@ -64,8 +88,11 @@ function accSum(u, a, b, links){
   });
   var s0 = stockAt(u, addDays(a, -1)), s1 = stockAt(u, b), dS = s0 && s1 ? s1.v - s0.v : 0;
   o.cogs = Math.max(0, o.buys - dS); o.dStock = dS; if (o.cogs) add("Cost of goods sold", o.cogs);
-  ["inc", "exp", "outVat", "inVat", "buys"].forEach(function(k){ o[k] = Math.round(o[k] * 100) / 100; });
-  Object.keys(o.cats).forEach(function(k){ o.cats[k] = Math.round(o.cats[k] * 100) / 100; });
+  var W = wagesFor(u, a, b); if (W.total) add("Wages", W.total); o.wages = W;
+  ["outVat", "inVat", "buys"].forEach(function(k){ o[k] = Math.round(o[k] * 100) / 100; });
+  /* every line is a whole baht and the totals are the sum of the lines shown, so the page always adds up */
+  o.inc = 0; o.exp = 0;
+  Object.keys(o.cats).forEach(function(k){ o.cats[k] = Math.round(o.cats[k]); if (o.isInc[k]) o.inc += o.cats[k]; else o.exp += o.cats[k]; });
   o.kept = o.inc - o.exp; o.ckept = o.cin - o.cout;
   return o;
 }
@@ -80,9 +107,10 @@ function bsheet(u, B){
   var vat = owed.filter(function(f){ return f.k === "vat"; }).reduce(function(s, f){ return s + f.amt; }, 0);
   var wht = owed.filter(function(f){ return f.k === "pnd1" || f.k === "pnd3" || f.k === "sso"; }).reduce(function(s, f){ return s + f.amt; }, 0);
   var cit = T.citYear;
+  var Wm = wagesFor(u, d.slice(0, 8) + "01", d).months[0], due = Wm && !Wm.P.paid ? Math.round(Wm.P.net * Wm.days / Wm.of) : 0;
   var equip = (u.bills || []).filter(function(v){ return billKind(v) === "asset" && billDate(v) <= d; }).reduce(function(s, v){ return s + (billVat(u, v) ? v.amount / 1.07 : v.amount); }, 0);
   var assets = [["Cash at bank", B.cash], ["Owed to you (receivables)", ar], ["Stock on hand", stock], ["Equipment", equip]].filter(function(r){ return r[1]; });
-  var liabs = [["You owe suppliers (payables)", ap], ["VAT to pay", vatOn ? vat : 0], ["Withholding tax and social security to pay", wht], ["Company income tax so far (estimate)", cit]].filter(function(r){ return r[1]; });
+  var liabs = [["You owe suppliers (payables)", ap], ["Staff pay earned, not paid yet", due], ["VAT to pay", vatOn ? vat : 0], ["Withholding tax and social security to pay", wht], ["Company income tax so far (estimate)", cit]].filter(function(r){ return r[1]; });
   var tA = assets.reduce(function(s, r){ return s + r[1]; }, 0), tL = liabs.reduce(function(s, r){ return s + r[1]; }, 0);
   return { asOf: d, assets: assets, liabs: liabs, tA: tA, tL: tL, eq: tA - tL, stockAt: st ? st.d : "" };
 }
@@ -103,9 +131,10 @@ function taxFilings(u, B){
     if (vatOn){ var vs = st(/VAT|PP ?30/i), va = vs[1] ? -vs[1].a : Math.max(0, Math.round(s.outVat - s.inVat)); list.push({ k: "vat", form: "PP.30", name: "VAT", month: mName, key: key, amt: va, due: ym + "23", st: vs[0], paidOn: vs[1] && vs[1].d, liab: 1, out: Math.round(s.outVat), in: Math.round(s.inVat) }); }
     var whtAmt = Math.round((s.ccats["Rent"] || 0) * 0.05 + (s.ccats["Marketing"] || 0) * 0.02 + (s.ccats["Other costs"] || 0) * 0.01);
     if (whtAmt){ var ws = st(/PND ?(3|53)/i); list.push({ k: "pnd3", form: "PND.3 / PND.53", name: "Withholding tax on rent and services", month: mName, key: key, amt: ws[1] ? -ws[1].a : whtAmt, due: ym + "15", st: ws[0], paidOn: ws[1] && ws[1].d, liab: 1 }); }
-    if (R){
-      var ps = st(/PND ?1\b/i); if (R.tax) list.push({ k: "pnd1", form: "PND.1", name: "Salary tax", month: mName, key: key, amt: ps[1] ? -ps[1].a : Math.round(R.tax), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ps[0] : "estimated", paidOn: ps[1] && ps[1].d, liab: 1 });
-      if (u.setup.sso !== "No"){ var ss = st(/SOCIAL|\bSSO\b/i); list.push({ k: "sso", form: "SPS 1-10", name: "Social security", month: mName, key: key, amt: ss[1] ? -ss[1].a : Math.round(R.sso * 2), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ss[0] : "estimated", paidOn: ss[1] && ss[1].d, liab: 1 }); }
+    var Rm = payMonth(u, key) || R;
+    if (Rm){
+      var ps = st(/PND ?1\b/i); if (Rm.tax) list.push({ k: "pnd1", form: "PND.1", name: "Salary tax", month: mName, key: key, amt: ps[1] ? -ps[1].a : Math.round(Rm.tax), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ps[0] : "estimated", paidOn: ps[1] && ps[1].d, liab: 1 });
+      if (u.setup.sso !== "No"){ var ss = st(/SOCIAL|\bSSO\b/i); list.push({ k: "sso", form: "SPS 1-10", name: "Social security", month: mName, key: key, amt: ss[1] ? -ss[1].a : Math.round(Rm.sso * 2), due: ym + "15", st: off < 0 || A.getDate() >= 25 ? ss[0] : "estimated", paidOn: ss[1] && ss[1].d, liab: 1 }); }
     }
   });
   /* company income tax: half-year PND.51 and year-end PND.50, estimated from this year's profit so far */

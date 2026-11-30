@@ -1473,3 +1473,19 @@ html.night .gsB .gsB-try{color:#8ED9D0}
 .bsB.open .ct-chev{transform:rotate(180deg)} .bsB.open .ct-head{margin-bottom:10px}
 .bsB .ct-chev,.ctB .ct-chev{transition:transform .2s}
 .hr-more{justify-self:start;margin:2px 0 4px}
+
+/* ── audit pass, 30 Nov 2026 ── */
+/* sign-up: the step count ("3 / 6") stays on one line on a phone */
+.su-top .su-count{white-space:nowrap;flex:none}
+/* past briefs: the chosen day reads as dark text on teal, like every other teal button (white on teal was too faint) */
+.mb-pd[aria-pressed="true"]{color:var(--m-accent-ink)}
+.mb-pd[aria-pressed="true"] small{color:var(--m-accent-ink);opacity:.78}
+.mb-pd[aria-pressed="true"] .mb-pdot{background:var(--m-accent-ink)}
+.mb-pd small{font-size:10.5px}
+/* staff tags in amber stay readable on the grey row in day mode */
+.mock[data-mode="day"] .ob-row .tx .hrtags .hrtag.warn{color:#8A5208}
+/* the small bracketed technical name never drops under 11px */
+.tech,b .tech,h2 .tech,h3 .tech{font-size:max(11px,.74em)!important}
+/* the two buttons at the foot of a sheet: a long label (Thai especially) wraps inside its button instead of spilling out of it */
+.shB-f .pill{white-space:normal;min-width:0;line-height:1.25;text-align:center;text-wrap:balance}
+.shB-f{align-items:stretch}
