@@ -222,7 +222,7 @@ function renderAuth(){
     form.appendChild(el("p", "tnote", "Test build: your details stay in this browser and are not sent anywhere. Please use a made-up password."));
   } else if (key === "fork"){
     head("Do you already have a company, " + first(u) + "?", "Either way, I handle the paperwork.");
-    [["have", "Yes, it is registered", "I set it up from your 13-digit tax ID."], ["new", "Not yet", "I register one for you with DBD. Free on the annual plan."]].forEach(function(o){
+    [["have", "Yes, it is registered", "I set it up from your 13-digit tax ID."], ["new", "Not yet", "I register one for you with the Department of Business Development (DBD). Free on the annual plan."]].forEach(function(o){
       var b = el("button", "su-choice"); b.type = "button";
       b.appendChild(el("b", "", o[1])); b.appendChild(el("span", "", o[2]));
       b.insertAdjacentHTML("beforeend", '<svg class="i su-chev"><use href="#i-chevr"/></svg>');
@@ -268,7 +268,7 @@ function renderAuth(){
     });
     form.appendChild(grid);
   } else if (key === "four"){
-    head("Four quick questions", "They tell me which papers DBD will ask for. You add the papers later, from inside the app.");
+    head("Four quick questions", "They tell me which papers the Department of Business Development (DBD) will ask for. You add the papers later, from inside the app.");
     var rows = el("div", "ob-rows");
     [["foreign", "Is any shareholder or director not Thai?", ["Yes", "No"]], ["licence", "Does the business need a specific licence?", ["Yes", "No"]],
      ["premises", "Are the premises rented or owned?", ["Rented", "Owned"]], ["thaiid", "Do all founders have a Thai ID that works for online identity checks?", ["Yes", "No"]]].forEach(function(r){

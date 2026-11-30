@@ -201,3 +201,11 @@ brain = (function(orig){
   }
   return function(q){ var a = null; try { a = pre(q); } catch (e) { a = null; } return a || orig(q); };
 })(brain);
+
+/* English: the department is named in full before its short form (Chet: plain words first, code in brackets) */
+TH["I register one for you with the Department of Business Development (DBD). Free on the annual plan."] = "ธุระเกิร์ลจดทะเบียนกับกรมพัฒน์ฯ ให้ ฟรีเมื่อสมัครแบบรายปี";
+TH["They tell me which papers the Department of Business Development (DBD) will ask for. You add the papers later, from inside the app."] = "คำตอบจะบอกว่า DBD ต้องใช้เอกสารอะไร คุณค่อยเพิ่มเอกสารภายหลังในแอปได้";
+TH["Directors and shareholders from the Department of Business Development (DBD)"] = "กรรมการและผู้ถือหุ้นจากกรมพัฒน์ฯ";
+TH["The Department of Business Development (DBD) didn't find them. Add them in Settings"] = "กรมพัฒน์ฯ ไม่พบข้อมูล เพิ่มเองได้ในตั้งค่า";
+TH["I check everything and reserve the name with the Department of Business Development (DBD). A name holds for 30 days."] = "ธุระเกิร์ลตรวจทุกอย่างและจองชื่อกับ DBD ชื่อที่จองมีอายุ 30 วัน";
+TH["Your application is in. In the real app I file it with the Department of Business Development (DBD) and keep you posted here. This test build sends nothing."] = "ส่งคำขอแล้วค่ะ ในแอปจริงธุระเกิร์ลจะยื่นกับกรมพัฒน์ฯ และแจ้งความคืบหน้าที่นี่ เวอร์ชันทดสอบนี้ยังไม่ส่งข้อมูลจริง";

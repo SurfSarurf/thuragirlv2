@@ -222,7 +222,7 @@ function renderAuth(){
     form.appendChild(el("p", "tnote", "Test build: your details stay in this browser and are not sent anywhere. Please use a made-up password."));
   } else if (key === "fork"){
     head("Do you already have a company, " + first(u) + "?", "Either way, I handle the paperwork.");
-    [["have", "Yes, it is registered", "I set it up from your 13-digit tax ID."], ["new", "Not yet", "I register one for you with DBD. Free on the annual plan."]].forEach(function(o){
+    [["have", "Yes, it is registered", "I set it up from your 13-digit tax ID."], ["new", "Not yet", "I register one for you with the Department of Business Development (DBD). Free on the annual plan."]].forEach(function(o){
       var b = el("button", "su-choice"); b.type = "button";
       b.appendChild(el("b", "", o[1])); b.appendChild(el("span", "", o[2]));
       b.insertAdjacentHTML("beforeend", '<svg class="i su-chev"><use href="#i-chevr"/></svg>');
@@ -268,7 +268,7 @@ function renderAuth(){
     });
     form.appendChild(grid);
   } else if (key === "four"){
-    head("Four quick questions", "They tell me which papers DBD will ask for. You add the papers later, from inside the app.");
+    head("Four quick questions", "They tell me which papers the Department of Business Development (DBD) will ask for. You add the papers later, from inside the app.");
     var rows = el("div", "ob-rows");
     [["foreign", "Is any shareholder or director not Thai?", ["Yes", "No"]], ["licence", "Does the business need a specific licence?", ["Yes", "No"]],
      ["premises", "Are the premises rented or owned?", ["Rented", "Owned"]], ["thaiid", "Do all founders have a Thai ID that works for online identity checks?", ["Yes", "No"]]].forEach(function(r){
@@ -674,7 +674,7 @@ function renderRegister(){
   var keep = function(){ save(); regStatus(); }, redo = function(){ save(); renderRegister(); };
   var h = el("div", "pgh"); h.appendChild(el("h1", "", "Register your company"));
   if (r.submitted){
-    h.appendChild(el("p", "", "Your application is in. In the real app I file it with DBD and keep you posted here. This test build sends nothing."));
+    h.appendChild(el("p", "", "Your application is in. In the real app I file it with the Department of Business Development (DBD) and keep you posted here. This test build sends nothing."));
     root.appendChild(h);
     var done = card("What you sent"), ul = el("ul", "st-list");
     ["บริษัท " + r.names[0].trim() + " จำกัด", money(shareCount(r)) + " shares of " + baht(num(r.par)) + ", capital " + baht(num(r.capital)), r.people.length + " people, " + docList(u).length + " documents"].forEach(function(t){ ul.appendChild(el("li", "", t)); });
@@ -687,7 +687,7 @@ function renderRegister(){
   var bar = el("div", "regbar"); SECS.forEach(function(s){ bar.appendChild(el("i", c[s[0]].length ? "" : "on")); }); ov.appendChild(bar);
   ov.appendChild(el("b", "", doneN + " of 5 parts done"));
   var nx = el("details", "regnext"); nx.appendChild(el("summary", "", "What happens after you submit"));
-  var ol = el("ol"); ["I check everything and reserve the name with DBD. A name holds for 30 days.", "Everyone named confirms, online with a Thai ID or on paper.", "DBD registers the company, usually in 1 to 3 working days. The company tax ID is the registration number.", "You open the company bank account with the certificate, and upload its first statement here."].forEach(function(t){ ol.appendChild(el("li", "", t)); });
+  var ol = el("ol"); ["I check everything and reserve the name with the Department of Business Development (DBD). A name holds for 30 days.", "Everyone named confirms, online with a Thai ID or on paper.", "DBD registers the company, usually in 1 to 3 working days. The company tax ID is the registration number.", "You open the company bank account with the certificate, and upload its first statement here."].forEach(function(t){ ol.appendChild(el("li", "", t)); });
   nx.appendChild(ol); ov.appendChild(nx); root.appendChild(ov);
   if (!regOpen){ var firstOpen = SECS.filter(function(s){ return c[s[0]].length; })[0]; regOpen = firstOpen ? firstOpen[0] : "basics"; }
 
@@ -2210,7 +2210,7 @@ function moreTasks(u, B, out){
     out.push({ k: "tax:" + T.key, ic: "i-doc", t: T.name + " tax forms are ready", m: T.forms.map(function(f){ return f[0]; }).join(" · "), amt: T.total, late: { txt: T.due < t ? lateTxt(T.due) : "File by " + nice(T.due), cls: T.due < t ? "bad" : diffDays(T.due, t) <= 3 ? "warn" : "" }, btn: "Approve", rank: T.due < t ? 2 : 3, fn: openTax,
       story: { h: "Your " + T.name + " taxes are ready to file", p: T.forms.map(function(f){ return f[0] + " " + baht(f[2]); }).join(", ") + ". Approve and I file them before " + nice(T.due) + "." } });
   }
-  if (u.records && u.records.src === "dbd" && !u.records.ok) out.push({ k: "recs", ic: "i-doc", t: "Check your company records", m: u.records.miss ? "DBD didn't find them. Add them in Settings" : "Directors and shareholders from DBD", late: { txt: "Takes a minute", cls: "" }, btn: "Check", rank: 5, fn: function(){ setTab = "company"; go("settings"); } });
+  if (u.records && u.records.src === "dbd" && !u.records.ok) out.push({ k: "recs", ic: "i-doc", t: "Check your company records", m: u.records.miss ? "The Department of Business Development (DBD) didn't find them. Add them in Settings" : "Directors and shareholders from the Department of Business Development (DBD)", late: { txt: "Takes a minute", cls: "" }, btn: "Check", rank: 5, fn: function(){ setTab = "company"; go("settings"); } });
   if ((u.team || []).length && day(t).getDate() >= 18 && !u.done["pay:" + payKey()]){
     var R = payRun(u), pd = payDay();
     out.push({ k: "pay:" + payKey(), ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd <= t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: openPayroll,
@@ -5740,7 +5740,7 @@ function openMig(moreOpen){
      L("Totals match what was filed with the Department of Business Development (DBD)", "ยอดรวมตรงกับงบที่ยื่นกรมพัฒน์ฯ"), L("Nothing is left unexplained", "ไม่มียอดที่อธิบายไม่ได้")].forEach(function(c){ var r = el("div", "mgi-r"); r.innerHTML = "<i></i>"; var t = el("div", "tx"); t.appendChild(el("b", "", c)); r.appendChild(t); ck.appendChild(r); });
     cd.appendChild(techSmall(ck)); b.appendChild(cd);
     b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
-    var tb = el("button", "alt", L("Test build: show me the auditor confirming", "รุ่นทดสอบ: ดูตอนผู้สอบบัญชียืนยันแล้ว")); tb.type = "button";
+    var tb = el("button", "alt", L("Test build: show me the auditor confirming", "เวอร์ชันทดสอบ: ดูตอนผู้สอบบัญชียืนยันแล้ว")); tb.type = "button";
     tb.addEventListener("click", function(){ m.okAt = Date.now(); save(); paintAll(); openMig(); toast(L("Your numbers are confirmed. Everything is on.", "ยืนยันตัวเลขบัญชีแล้ว\nเปิดใช้ได้ครบทุกอย่างค่ะ")); });
     b.appendChild(tb); return;
   }
@@ -5780,7 +5780,7 @@ function openMig(moreOpen){
     g.appendChild(fld(L("Accountant or firm name (optional)", "ชื่อนักบัญชีหรือสำนักงานบัญชี (ไม่บังคับ)"), m.name, { on: function(v){ m.name = v.trim(); save(); if (pre) pre.textContent = migMsg(u, lang() === "th"); } }));
     g.appendChild(fld(L("Their email, phone or LINE ID", "อีเมล เบอร์โทร หรือ LINE ID ของเขา"), m.contact, { on: function(v){ m.contact = v.trim(); save(); ok(); } }));
     b.appendChild(g);
-    var send = btn("pill acc", L("Ask them for me", "ขอให้เลย"), function(){ m.sentAt = Date.now(); save(); paintAll(); openMig(); toast(L("Request ready for " + migWho(u) + " (test build: nothing is sent). I remind them on day 3 and day 7.", "เตรียมคำขอถึง" + whoTh(u) + "แล้ว (รุ่นทดสอบ: ยังไม่ส่งจริง)\nธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 ค่ะ")); });
+    var send = btn("pill acc", L("Ask them for me", "ขอให้เลย"), function(){ m.sentAt = Date.now(); save(); paintAll(); openMig(); toast(L("Request ready for " + migWho(u) + " (test build: nothing is sent). I remind them on day 3 and day 7.", "เตรียมคำขอถึง" + whoTh(u) + "แล้ว (เวอร์ชันทดสอบ: ยังไม่ส่งจริง)\nธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 ค่ะ")); });
     b.appendChild(foot(btn("pill soft", L("Not now", "ไว้ก่อน"), closeGS), send)); ok();
     b.appendChild(el("p", "tnote", L("I send a short message with a secure upload link, and do the reminding. Nothing for you to prepare.", "ธุระเกิร์ลส่งข้อความสั้น ๆ พร้อมลิงก์อัปโหลดที่ปลอดภัย และติดตามให้เอง คุณไม่ต้องเตรียมอะไรค่ะ")));
     b.appendChild(migExplain(u));
@@ -5794,9 +5794,9 @@ function openMig(moreOpen){
   b.appendChild(migReady(u));
   var id = el("details", "mgd"); id.appendChild(el("summary", "", L("What they're sending", "รายการที่เขาจะส่งมา")));
   id.appendChild(el("p", "tnote", L("Already have some of these? Add them yourself.", "มีบางรายการอยู่แล้ว? เพิ่มเองได้เลยค่ะ"))); id.appendChild(migItems(u, true)); id.open = keep; b.appendChild(id);
-  b.appendChild(foot(btn("pill soft", L("Remind them now", "เตือนตอนนี้"), function(){ m.reminded = Date.now(); save(); toast(L("Reminder ready for " + migWho(u) + " (test build: nothing is sent).", "เตรียมข้อความเตือนถึง" + whoTh(u) + "แล้ว (รุ่นทดสอบ: ยังไม่ส่งจริง)")); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
+  b.appendChild(foot(btn("pill soft", L("Remind them now", "เตือนตอนนี้"), function(){ m.reminded = Date.now(); save(); toast(L("Reminder ready for " + migWho(u) + " (test build: nothing is sent).", "เตรียมข้อความเตือนถึง" + whoTh(u) + "แล้ว (เวอร์ชันทดสอบ: ยังไม่ส่งจริง)")); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
   b.appendChild(migMore(u, { open: moreOpen }));
-  var tb2 = el("button", "alt", L("Test build: show me everything received", "รุ่นทดสอบ: ดูตอนได้รับครบแล้ว")); tb2.type = "button";
+  var tb2 = el("button", "alt", L("Test build: show me everything received", "เวอร์ชันทดสอบ: ดูตอนได้รับครบแล้ว")); tb2.type = "button";
   tb2.addEventListener("click", function(){ list.forEach(function(i){ if (!m.items[i[0]]) m.items[i[0]] = { at: Date.now(), n: "" }; }); save(); paintAll(); openMig(); });
   b.appendChild(tb2);
 }
@@ -5968,7 +5968,7 @@ renderUpload = function(){
   var samp = $(".pill.soft", f), okb = $(".pill.acc", f);
   if (samp){ samp.setAttribute("data-noi18n", ""); samp.textContent = L("Try a sample file", "ลองใช้ไฟล์ตัวอย่าง"); }
   if (okb){ okb.setAttribute("data-noi18n", ""); okb.textContent = L("Done", "เสร็จ"); if (!picked && !hasFile) okb.style.display = "none"; }
-  if (note){ note.setAttribute("data-noi18n", ""); note.textContent = L("Test build: the file is read in your browser and is not sent anywhere. PDF statements are not read yet.", "รุ่นทดสอบ: ไฟล์ถูกอ่านในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปที่ใด และยังอ่านสเตทเมนต์แบบ PDF ไม่ได้ค่ะ"); body.appendChild(note); }
+  if (note){ note.setAttribute("data-noi18n", ""); note.textContent = L("Test build: the file is read in your browser and is not sent anywhere. PDF statements are not read yet.", "เวอร์ชันทดสอบ: ไฟล์ถูกอ่านในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปที่ใด และยังอ่านสเตทเมนต์แบบ PDF ไม่ได้ค่ะ"); body.appendChild(note); }
 };
 
 /* 2. Company setup: two plain questions and one photo. Connections are their own steps on the card. */
@@ -6004,7 +6004,7 @@ renderSetup = function(){
     var ok = btn("pill acc stF-ok", L("Yes, that's right", "ใช่ ถูกต้อง"), function(){ u.setup.vat = g.vat; u.setup.sso = g.sso; save(); again(); });
     var no = el("button", "alt stF-no", L("Something is different", "มีบางอย่างไม่ตรง")); no.type = "button"; no.addEventListener("click", function(){ setupAsk = true; again(); });
     var acts = el("div", "stF-a"); acts.setAttribute("data-noi18n", ""); acts.appendChild(ok); acts.appendChild(no); s1.appendChild(acts);
-    var tn = el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "รุ่นทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")); tn.setAttribute("data-noi18n", ""); s1.appendChild(tn);
+    var tn = el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "เวอร์ชันทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")); tn.setAttribute("data-noi18n", ""); s1.appendChild(tn);
   } else {
     s1.appendChild(vatRows(u, again));
     if (!answered){
@@ -6318,6 +6318,14 @@ brain = (function(orig){
   }
   return function(q){ var a = null; try { a = pre(q); } catch (e) { a = null; } return a || orig(q); };
 })(brain);
+
+/* English: the department is named in full before its short form (Chet: plain words first, code in brackets) */
+TH["I register one for you with the Department of Business Development (DBD). Free on the annual plan."] = "ธุระเกิร์ลจดทะเบียนกับกรมพัฒน์ฯ ให้ ฟรีเมื่อสมัครแบบรายปี";
+TH["They tell me which papers the Department of Business Development (DBD) will ask for. You add the papers later, from inside the app."] = "คำตอบจะบอกว่า DBD ต้องใช้เอกสารอะไร คุณค่อยเพิ่มเอกสารภายหลังในแอปได้";
+TH["Directors and shareholders from the Department of Business Development (DBD)"] = "กรรมการและผู้ถือหุ้นจากกรมพัฒน์ฯ";
+TH["The Department of Business Development (DBD) didn't find them. Add them in Settings"] = "กรมพัฒน์ฯ ไม่พบข้อมูล เพิ่มเองได้ในตั้งค่า";
+TH["I check everything and reserve the name with the Department of Business Development (DBD). A name holds for 30 days."] = "ธุระเกิร์ลตรวจทุกอย่างและจองชื่อกับ DBD ชื่อที่จองมีอายุ 30 วัน";
+TH["Your application is in. In the real app I file it with the Department of Business Development (DBD) and keep you posted here. This test build sends nothing."] = "ส่งคำขอแล้วค่ะ ในแอปจริงธุระเกิร์ลจะยื่นกับกรมพัฒน์ฯ และแจ้งความคืบหน้าที่นี่ เวอร์ชันทดสอบนี้ยังไม่ส่งข้อมูลจริง";
 
 /* ── start ── */
 buildSpark();

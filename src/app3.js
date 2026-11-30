@@ -82,7 +82,7 @@ function renderRegister(){
   var keep = function(){ save(); regStatus(); }, redo = function(){ save(); renderRegister(); };
   var h = el("div", "pgh"); h.appendChild(el("h1", "", "Register your company"));
   if (r.submitted){
-    h.appendChild(el("p", "", "Your application is in. In the real app I file it with DBD and keep you posted here. This test build sends nothing."));
+    h.appendChild(el("p", "", "Your application is in. In the real app I file it with the Department of Business Development (DBD) and keep you posted here. This test build sends nothing."));
     root.appendChild(h);
     var done = card("What you sent"), ul = el("ul", "st-list");
     ["บริษัท " + r.names[0].trim() + " จำกัด", money(shareCount(r)) + " shares of " + baht(num(r.par)) + ", capital " + baht(num(r.capital)), r.people.length + " people, " + docList(u).length + " documents"].forEach(function(t){ ul.appendChild(el("li", "", t)); });
@@ -95,7 +95,7 @@ function renderRegister(){
   var bar = el("div", "regbar"); SECS.forEach(function(s){ bar.appendChild(el("i", c[s[0]].length ? "" : "on")); }); ov.appendChild(bar);
   ov.appendChild(el("b", "", doneN + " of 5 parts done"));
   var nx = el("details", "regnext"); nx.appendChild(el("summary", "", "What happens after you submit"));
-  var ol = el("ol"); ["I check everything and reserve the name with DBD. A name holds for 30 days.", "Everyone named confirms, online with a Thai ID or on paper.", "DBD registers the company, usually in 1 to 3 working days. The company tax ID is the registration number.", "You open the company bank account with the certificate, and upload its first statement here."].forEach(function(t){ ol.appendChild(el("li", "", t)); });
+  var ol = el("ol"); ["I check everything and reserve the name with the Department of Business Development (DBD). A name holds for 30 days.", "Everyone named confirms, online with a Thai ID or on paper.", "DBD registers the company, usually in 1 to 3 working days. The company tax ID is the registration number.", "You open the company bank account with the certificate, and upload its first statement here."].forEach(function(t){ ol.appendChild(el("li", "", t)); });
   nx.appendChild(ol); ov.appendChild(nx); root.appendChild(ov);
   if (!regOpen){ var firstOpen = SECS.filter(function(s){ return c[s[0]].length; })[0]; regOpen = firstOpen ? firstOpen[0] : "basics"; }
 

@@ -265,7 +265,7 @@ function openMig(moreOpen){
      L("Totals match what was filed with the Department of Business Development (DBD)", "ยอดรวมตรงกับงบที่ยื่นกรมพัฒน์ฯ"), L("Nothing is left unexplained", "ไม่มียอดที่อธิบายไม่ได้")].forEach(function(c){ var r = el("div", "mgi-r"); r.innerHTML = "<i></i>"; var t = el("div", "tx"); t.appendChild(el("b", "", c)); r.appendChild(t); ck.appendChild(r); });
     cd.appendChild(techSmall(ck)); b.appendChild(cd);
     b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
-    var tb = el("button", "alt", L("Test build: show me the auditor confirming", "รุ่นทดสอบ: ดูตอนผู้สอบบัญชียืนยันแล้ว")); tb.type = "button";
+    var tb = el("button", "alt", L("Test build: show me the auditor confirming", "เวอร์ชันทดสอบ: ดูตอนผู้สอบบัญชียืนยันแล้ว")); tb.type = "button";
     tb.addEventListener("click", function(){ m.okAt = Date.now(); save(); paintAll(); openMig(); toast(L("Your numbers are confirmed. Everything is on.", "ยืนยันตัวเลขบัญชีแล้ว\nเปิดใช้ได้ครบทุกอย่างค่ะ")); });
     b.appendChild(tb); return;
   }
@@ -305,7 +305,7 @@ function openMig(moreOpen){
     g.appendChild(fld(L("Accountant or firm name (optional)", "ชื่อนักบัญชีหรือสำนักงานบัญชี (ไม่บังคับ)"), m.name, { on: function(v){ m.name = v.trim(); save(); if (pre) pre.textContent = migMsg(u, lang() === "th"); } }));
     g.appendChild(fld(L("Their email, phone or LINE ID", "อีเมล เบอร์โทร หรือ LINE ID ของเขา"), m.contact, { on: function(v){ m.contact = v.trim(); save(); ok(); } }));
     b.appendChild(g);
-    var send = btn("pill acc", L("Ask them for me", "ขอให้เลย"), function(){ m.sentAt = Date.now(); save(); paintAll(); openMig(); toast(L("Request ready for " + migWho(u) + " (test build: nothing is sent). I remind them on day 3 and day 7.", "เตรียมคำขอถึง" + whoTh(u) + "แล้ว (รุ่นทดสอบ: ยังไม่ส่งจริง)\nธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 ค่ะ")); });
+    var send = btn("pill acc", L("Ask them for me", "ขอให้เลย"), function(){ m.sentAt = Date.now(); save(); paintAll(); openMig(); toast(L("Request ready for " + migWho(u) + " (test build: nothing is sent). I remind them on day 3 and day 7.", "เตรียมคำขอถึง" + whoTh(u) + "แล้ว (เวอร์ชันทดสอบ: ยังไม่ส่งจริง)\nธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 ค่ะ")); });
     b.appendChild(foot(btn("pill soft", L("Not now", "ไว้ก่อน"), closeGS), send)); ok();
     b.appendChild(el("p", "tnote", L("I send a short message with a secure upload link, and do the reminding. Nothing for you to prepare.", "ธุระเกิร์ลส่งข้อความสั้น ๆ พร้อมลิงก์อัปโหลดที่ปลอดภัย และติดตามให้เอง คุณไม่ต้องเตรียมอะไรค่ะ")));
     b.appendChild(migExplain(u));
@@ -319,9 +319,9 @@ function openMig(moreOpen){
   b.appendChild(migReady(u));
   var id = el("details", "mgd"); id.appendChild(el("summary", "", L("What they're sending", "รายการที่เขาจะส่งมา")));
   id.appendChild(el("p", "tnote", L("Already have some of these? Add them yourself.", "มีบางรายการอยู่แล้ว? เพิ่มเองได้เลยค่ะ"))); id.appendChild(migItems(u, true)); id.open = keep; b.appendChild(id);
-  b.appendChild(foot(btn("pill soft", L("Remind them now", "เตือนตอนนี้"), function(){ m.reminded = Date.now(); save(); toast(L("Reminder ready for " + migWho(u) + " (test build: nothing is sent).", "เตรียมข้อความเตือนถึง" + whoTh(u) + "แล้ว (รุ่นทดสอบ: ยังไม่ส่งจริง)")); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
+  b.appendChild(foot(btn("pill soft", L("Remind them now", "เตือนตอนนี้"), function(){ m.reminded = Date.now(); save(); toast(L("Reminder ready for " + migWho(u) + " (test build: nothing is sent).", "เตรียมข้อความเตือนถึง" + whoTh(u) + "แล้ว (เวอร์ชันทดสอบ: ยังไม่ส่งจริง)")); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
   b.appendChild(migMore(u, { open: moreOpen }));
-  var tb2 = el("button", "alt", L("Test build: show me everything received", "รุ่นทดสอบ: ดูตอนได้รับครบแล้ว")); tb2.type = "button";
+  var tb2 = el("button", "alt", L("Test build: show me everything received", "เวอร์ชันทดสอบ: ดูตอนได้รับครบแล้ว")); tb2.type = "button";
   tb2.addEventListener("click", function(){ list.forEach(function(i){ if (!m.items[i[0]]) m.items[i[0]] = { at: Date.now(), n: "" }; }); save(); paintAll(); openMig(); });
   b.appendChild(tb2);
 }
@@ -493,7 +493,7 @@ renderUpload = function(){
   var samp = $(".pill.soft", f), okb = $(".pill.acc", f);
   if (samp){ samp.setAttribute("data-noi18n", ""); samp.textContent = L("Try a sample file", "ลองใช้ไฟล์ตัวอย่าง"); }
   if (okb){ okb.setAttribute("data-noi18n", ""); okb.textContent = L("Done", "เสร็จ"); if (!picked && !hasFile) okb.style.display = "none"; }
-  if (note){ note.setAttribute("data-noi18n", ""); note.textContent = L("Test build: the file is read in your browser and is not sent anywhere. PDF statements are not read yet.", "รุ่นทดสอบ: ไฟล์ถูกอ่านในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปที่ใด และยังอ่านสเตทเมนต์แบบ PDF ไม่ได้ค่ะ"); body.appendChild(note); }
+  if (note){ note.setAttribute("data-noi18n", ""); note.textContent = L("Test build: the file is read in your browser and is not sent anywhere. PDF statements are not read yet.", "เวอร์ชันทดสอบ: ไฟล์ถูกอ่านในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปที่ใด และยังอ่านสเตทเมนต์แบบ PDF ไม่ได้ค่ะ"); body.appendChild(note); }
 };
 
 /* 2. Company setup: two plain questions and one photo. Connections are their own steps on the card. */
@@ -529,7 +529,7 @@ renderSetup = function(){
     var ok = btn("pill acc stF-ok", L("Yes, that's right", "ใช่ ถูกต้อง"), function(){ u.setup.vat = g.vat; u.setup.sso = g.sso; save(); again(); });
     var no = el("button", "alt stF-no", L("Something is different", "มีบางอย่างไม่ตรง")); no.type = "button"; no.addEventListener("click", function(){ setupAsk = true; again(); });
     var acts = el("div", "stF-a"); acts.setAttribute("data-noi18n", ""); acts.appendChild(ok); acts.appendChild(no); s1.appendChild(acts);
-    var tn = el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "รุ่นทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")); tn.setAttribute("data-noi18n", ""); s1.appendChild(tn);
+    var tn = el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "เวอร์ชันทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")); tn.setAttribute("data-noi18n", ""); s1.appendChild(tn);
   } else {
     s1.appendChild(vatRows(u, again));
     if (!answered){
