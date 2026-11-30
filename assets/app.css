@@ -2240,5 +2240,7 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 .popB>.me[hidden]+.tgm{padding-right:26px}
 /* audit pass: an empty list showed as a grey bar (Team with no staff yet) */
 .ob-rows:empty{display:none}
+/* audit pass: company initials sat 2px left of centre in the round button on phones */
+#b-co.co{justify-content:center}
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}

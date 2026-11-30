@@ -6327,6 +6327,18 @@ TH["The Department of Business Development (DBD) didn't find them. Add them in S
 TH["I check everything and reserve the name with the Department of Business Development (DBD). A name holds for 30 days."] = "ธุระเกิร์ลตรวจทุกอย่างและจองชื่อกับ DBD ชื่อที่จองมีอายุ 30 วัน";
 TH["Your application is in. In the real app I file it with the Department of Business Development (DBD) and keep you posted here. This test build sends nothing."] = "ส่งคำขอแล้วค่ะ ในแอปจริงธุระเกิร์ลจะยื่นกับกรมพัฒน์ฯ และแจ้งความคืบหน้าที่นี่ เวอร์ชันทดสอบนี้ยังไม่ส่งข้อมูลจริง";
 
+/* The sample restaurant is rebuilt each day, so its figures always run up to yesterday and agree with each other.
+   An older saved copy kept stale dates and totals. Language, theme and nickname are kept. */
+startDemo = (function(orig){
+  return function(){
+    var email = "demo@thuragirl.test", u = db.users[email], keep = null;
+    if (u && u.demo && u.sample && u.demoDay !== today() && !Object.keys(u.cos || {}).length){ keep = { lang: u.lang, theme: u.theme, nick: u.nick }; delete db.users[email]; }
+    orig();
+    u = db.users[email]; if (u){ if (keep){ if (keep.lang) u.lang = keep.lang; if (keep.theme) u.theme = keep.theme; if (keep.nick) u.nick = keep.nick; } if (u.sample && !u.demoDay) u.demoDay = today(); save(); }
+  };
+})(startDemo);
+(function(){ try { var d = me(); if (d && d.demo && d.sample && d.demoDay !== today() && !Object.keys(d.cos || {}).length) startDemo(); } catch (e) {} })();
+
 /* ── start ── */
 buildSpark();
 route();
