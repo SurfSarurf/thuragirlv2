@@ -316,7 +316,7 @@ function taxPack(u, B){
   var f = [];
   if (u.setup.vat !== "No") f.push(["VAT", "PP.30", p.tax[0], ym + "23"]);
   if (p.tax[1]) f.push(["Withholding tax on rent and services", "PND.3 / PND.53", p.tax[1], ym + "15"]);
-  if ((u.team || []).length){ f.push(["Salary tax withheld", "PND.1", R.tax, ym + "15"]); if (u.setup.sso !== "No") f.push(["Social security, you and your staff", "SSO 1-10", R.sso * 2, ym + "15"]); }
+  if ((u.team || []).length){ f.push(["Salary tax", "PND.1", R.tax, ym + "15"]); if (u.setup.sso !== "No") f.push(["Social security", "SPS 1-10", R.sso * 2, ym + "15"]); }
   return { key: p.key, name: p.name, forms: f, total: f.reduce(function(s, x){ return s + x[2]; }, 0), due: f.reduce(function(m, x){ return x[3] < m ? x[3] : m; }, "9999") };
 }
 function openTax(){
@@ -324,7 +324,7 @@ function openTax(){
   var k = "tax:" + T.key, done = u.done[k];
   var b = openGS("Taxes", T.name + " tax forms", "Prepared from your statements and payroll");
   var ul = el("div", "ptab tx3");
-  T.forms.forEach(function(f){ var r = el("div", "ptr"), n = el("span", "pn"); n.appendChild(el("b", "", f[1])); n.appendChild(el("small", "", f[0])); r.appendChild(n); r.appendChild(el("span", f[3] < today() && !done ? "bad" : "", "File by " + nice(f[3]))); r.appendChild(el("span", "num", baht(f[2]))); ul.appendChild(r); });
+  T.forms.forEach(function(f){ var r = el("div", "ptr"), n = el("span", "pn"); var nb = el("b", "", f[0]); nb.appendChild(el("span", "tech", " (" + techTx(f[1]) + ")")); n.appendChild(nb); r.appendChild(n); r.appendChild(el("span", f[3] < today() && !done ? "bad" : "", "File by " + nice(f[3]))); r.appendChild(el("span", "num", baht(f[2]))); ul.appendChild(r); });
   var tot = el("div", "ptr pt"); tot.appendChild(el("span", "", "To pay")); tot.appendChild(el("span", "")); tot.appendChild(el("span", "num", baht(T.total))); ul.appendChild(tot);
   b.appendChild(ul);
   b.appendChild(el("p", "tnote", "These are estimates from your bank lines. In the live app ThuraGirl's accountant checks them against your receipts before anything is filed."));
@@ -339,8 +339,8 @@ function moreTasks(u, B, out){
   var SC = stockDue(u); if (SC) out.push({ k: "stock:" + SC.end, ic: "i-doc", t: "Count your stock for " + SC.month, m: "Keeps cost of sales and profit right", late: { txt: SC.end < t ? lateTxt(addDays(SC.end, 3)) : "Count on " + nice(SC.end), cls: SC.end < t && diffDays(t, SC.end) > 3 ? "bad" : "warn" }, btn: "Count", rank: SC.end < t ? 2 : 3, fn: function(){ stockSheet(SC); },
     story: { h: "Count your stock for " + SC.month, p: "Close the month with what is on the shelves, so cost of goods sold and profit come out right." } });
   if (T && T.forms.length && !u.done["tax:" + T.key]){
-    out.push({ k: "tax:" + T.key, ic: "i-doc", t: T.name + " tax forms are ready", m: T.forms.map(function(f){ return f[1]; }).join(", "), amt: T.total, late: { txt: T.due < t ? lateTxt(T.due) : "File by " + nice(T.due), cls: T.due < t ? "bad" : diffDays(T.due, t) <= 3 ? "warn" : "" }, btn: "Approve", rank: T.due < t ? 2 : 3, fn: openTax,
-      story: { h: "Your " + T.name + " taxes are ready to file", p: T.forms.map(function(f){ return f[1] + " " + baht(f[2]); }).join(", ") + ". Approve and I file them before " + nice(T.due) + "." } });
+    out.push({ k: "tax:" + T.key, ic: "i-doc", t: T.name + " tax forms are ready", m: T.forms.map(function(f){ return f[0]; }).join(" · "), amt: T.total, late: { txt: T.due < t ? lateTxt(T.due) : "File by " + nice(T.due), cls: T.due < t ? "bad" : diffDays(T.due, t) <= 3 ? "warn" : "" }, btn: "Approve", rank: T.due < t ? 2 : 3, fn: openTax,
+      story: { h: "Your " + T.name + " taxes are ready to file", p: T.forms.map(function(f){ return f[0] + " " + baht(f[2]); }).join(", ") + ". Approve and I file them before " + nice(T.due) + "." } });
   }
   if (u.records && u.records.src === "dbd" && !u.records.ok) out.push({ k: "recs", ic: "i-doc", t: "Check your company records", m: u.records.miss ? "DBD didn't find them. Add them in Settings" : "Directors and shareholders from DBD", late: { txt: "Takes a minute", cls: "" }, btn: "Check", rank: 5, fn: function(){ setTab = "company"; go("settings"); } });
   if ((u.team || []).length && day(t).getDate() >= 18 && !u.done["pay:" + payKey()]){
