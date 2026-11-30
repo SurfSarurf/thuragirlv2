@@ -255,7 +255,7 @@ function renderAuth(){
     valid = function(){ return c.taxid.length === 13 && !taxTaken(c.taxid, u) && c.name.trim().length >= 2 && c.addr.trim().length >= 5; };
     form.appendChild(nextBtn("Continue")); syncT();
   } else if (key === "type"){
-    head("What kind of business?", "So I can pick the right tax forms, accounts and vendor categories for you.");
+    head("What kind of business?", "So I know what to look out for. Pick the closest one.");
     var grid = el("div", "ob-types");
     TYPES.forEach(function(t){
       var b = el("button", "ob-type"); b.type = "button"; b.setAttribute("aria-pressed", String(u.company.type === t[0]));
@@ -3702,25 +3702,30 @@ var BOOKS_K = ["flow", "peak", "tgbooks"], SALES_K = ["loyverse", "ocha", "foods
 function syncSteps(u){
   var c = u.setup.conn || {}, has = function(ks){ return ks.some(function(k){ return !!c[k]; }); };
   return [
-    { k: "bank", on: !!(u.banks || []).length, ic: "i-pay", t: L("Connect your bank", "เชื่อมต่อบัญชีธนาคาร"), m: L("Your cash, money in and out", "เงินสด เงินเข้าและออก"), b: L("Connect", "เชื่อมต่อ"), fn: function(){ openUpload(); } },
-    { k: "books", on: has(BOOKS_K), ic: "i-doc", t: L("Sync your books", "ซิงก์บัญชี"), m: booksHint(u), b: L("Choose", "เลือก"), fn: function(){ openConnect(false); } },
+    { k: "bank", on: !!(u.banks || []).length, ic: "i-pay", t: L("Connect your bank", "เชื่อมต่อบัญชีธนาคาร"), m: L("So I can see money in and out", "ธุระเกิร์ลจะได้เห็นเงินเข้าและออก"), b: L("Connect", "เชื่อมต่อ"), fn: function(){ openUpload(); } },
+    booksRow(u, has(BOOKS_K)),
     migStep(u),
-    { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("POS and delivery. Optional", "POS และเดลิเวอรี ไม่บังคับ"), b: L("Add", "เพิ่ม"), fn: function(){ openConnect(false); } }
+    { k: "sales", on: has(SALES_K), ic: "i-receipt", t: L("Add your sales apps", "เพิ่มแอปขาย"), m: L("Optional. POS and delivery apps", "ไม่บังคับ แอป POS และเดลิเวอรี"), b: L("Add", "เพิ่ม"), fn: function(){ openConnect(false); } }
   ].filter(Boolean);
 }
 function syncDone(u){ return syncSteps(u).every(function(x){ return x.on || x.k === "sales"; }); }
+function syncHead(u, nx){
+  if (!nx || nx.k === "mig") return migHead(u);
+  return nx.k === "bank" ? L("Connect your bank to get started", "เชื่อมต่อธนาคารเพื่อเริ่มต้น") : nx.k === "books" ? L("Next: " + nx.t.charAt(0).toLowerCase() + nx.t.slice(1), "ต่อไป: " + nx.t) : L("Add your sales apps", "เพิ่มแอปขาย");
+}
 function syncCard(u){
   var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, c = el("section", "gsB"); c.setAttribute("data-noi18n", "");
   var old = Date.now() - (u.created || Date.now()) > 864e5;
   var h = el("div", "gsB-h"), tx = el("div", "tx");
   tx.appendChild(el("span", "gsB-k", (old ? L("Reminder", "เตือนความจำ") + " · " : "") + L("Get started · " + n + " of " + S.length, "เริ่มต้นใช้งาน · " + n + " จาก " + S.length)));
-  tx.appendChild(el("b", "", !S[0].on ? L("Connect your bank to get started", "เชื่อมต่อธนาคารเพื่อเริ่มต้น") : !S[1].on ? L("Now sync your books", "ต่อไป ซิงก์บัญชี") : migHead(u)));
-  tx.appendChild(el("span", "gsB-m", S[0].on && S[1].on ? migSub(u) : L("Syncing is what fills your dashboard, brief and tax forms.", "การซิงก์ทำให้แดชบอร์ด สรุปเช้า และแบบภาษีมีข้อมูล")));
+  var nx = S.filter(function(x){ return !x.on && x.k !== "sales"; })[0];
+  tx.appendChild(el("b", "", syncHead(u, nx)));
+  tx.appendChild(el("span", "gsB-m", nx && nx.k === "mig" ? migSub(u) : L("This fills your dashboard, morning brief and taxes.", "ข้อมูลนี้ทำให้แดชบอร์ด สรุปเช้า และภาษีของคุณมีตัวเลข")));
   h.appendChild(tx); c.appendChild(h);
   var bar = el("div", "gsB-bar"), fill = el("i"); fill.style.width = Math.round(n / S.length * 100) + "%"; bar.appendChild(fill); c.appendChild(bar);
   var ul = el("div", "gsB-l");
   S.forEach(function(x, i){
-    var r = el("div", "gsB-r" + (x.on ? " on" : ""));
+    var r = el("div", "gsB-r" + (x.on ? " on" : "")); r.setAttribute("data-k", x.k);
     r.innerHTML = '<i class="gsB-n">' + (x.on ? '<svg class="i"><use href="#i-check"/></svg>' : '<svg class="i"><use href="#' + x.ic + '"/></svg>') + "</i>";
     var t = el("div", "tx"); t.appendChild(el("b", "", x.t)); t.appendChild(el("span", "", x.on ? (x.done || L("Done", "เรียบร้อย")) : x.m)); r.appendChild(t);
     if (x.wait) r.classList.add("wait");
@@ -5180,15 +5185,16 @@ function topicReply(tp, q){
 (function(){
   var add = {
     "What kind of business?": "ธุรกิจของคุณเป็นแบบไหน",
-    "I register one for you with DBD. Free on the annual plan.": "ธุระเกิร์ลจดทะเบียนกับกรมพัฒน์ฯ ให้ ฟรีเมื่อสมัครแบบรายปี"
+    "I register one for you with DBD. Free on the annual plan.": "ธุระเกิร์ลจดทะเบียนกับกรมพัฒน์ฯ ให้ ฟรีเมื่อสมัครแบบรายปี",
+    "So I know what to look out for. Pick the closest one.": "ธุระเกิร์ลจะได้รู้ว่าต้องดูแลเรื่องไหนบ้าง เลือกแบบที่ใกล้เคียงที่สุดได้เลยค่ะ"
   };
   for (var k in add) if (!TH[k]) TH[k] = add[k];
 })();
 
 var PF_WHERE = [["shop", "Shop or premises", "หน้าร้าน"], ["market", "Online marketplaces", "มาร์เก็ตเพลส"], ["delivery", "Delivery apps", "แอปเดลิเวอรี"], ["social", "Own website or social", "เว็บไซต์หรือโซเชียลของร้าน"], ["b2b", "Direct to businesses", "ขายให้ธุรกิจโดยตรง"]];
 var PF_PAID = [["cash", "Cash", "เงินสด"], ["qr", "Transfer or QR", "โอนหรือสแกน QR"], ["card", "Card machine", "เครื่องรูดบัตร"], ["invoice", "Invoice, paid later", "วางบิล จ่ายทีหลัง"]];
-var PF_STAFF = [["none", "None", "ไม่มี"], ["monthly", "Monthly", "รายเดือน"], ["daily", "Daily or hourly", "รายวันหรือรายชั่วโมง"]];
-var PF_YN = [["yes", "Yes", "ใช่"], ["no", "No", "ไม่"]];
+var PF_STAFF = [["none", "No", "ไม่มี"], ["monthly", "Yes, paid monthly", "มี จ่ายรายเดือน"], ["daily", "Yes, paid daily or hourly", "มี จ่ายรายวันหรือรายชั่วโมง"]];
+var PF_YN = [["yes", "Yes", "มี"], ["no", "No", "ไม่มี"]];
 var PF_PRESET = {
   "Restaurant": { where: ["shop", "delivery"], paid: ["cash", "qr", "card"], stock: "yes", staff: "monthly", abroad: "no" },
   "Cafe / Bakery": { where: ["shop", "delivery"], paid: ["cash", "qr"], stock: "yes", staff: "monthly", abroad: "no" },
@@ -5238,10 +5244,10 @@ function pfQ(title, list, cur, multi, on){
 function pfForm(u, changed){
   var p = prof(u), w = el("div", "pfs"), ch = function(){ p.touched = true; save(); if (changed) changed(); };
   w.appendChild(pfQ(L("Where do you sell?", "ขายที่ไหน"), PF_WHERE, p.where, true, ch));
-  w.appendChild(pfQ(L("How do customers pay you?", "ลูกค้าจ่ายเงินทางไหน"), PF_PAID, p.paid, true, ch));
-  w.appendChild(pfQ(L("Do you keep stock or make things?", "มีสต็อกสินค้าหรือผลิตของเองไหม"), PF_YN, p.stock, false, function(v){ p.stock = v; ch(); }));
-  w.appendChild(pfQ(L("Staff on the payroll?", "มีพนักงานประจำไหม"), PF_STAFF, p.staff, false, function(v){ p.staff = v; ch(); }));
-  w.appendChild(pfQ(L("Anything from abroad? Imports, foreign suppliers or customers", "มีรายการกับต่างประเทศไหม เช่น นำเข้า ซัพพลายเออร์หรือลูกค้าต่างประเทศ"), PF_YN, p.abroad, false, function(v){ p.abroad = v; ch(); }));
+  w.appendChild(pfQ(L("How do customers pay?", "ลูกค้าจ่ายเงินทางไหน"), PF_PAID, p.paid, true, ch));
+  w.appendChild(pfQ(L("Do you keep stock?", "มีสต็อกสินค้าไหม"), PF_YN, p.stock, false, function(v){ p.stock = v; ch(); }));
+  w.appendChild(pfQ(L("Do you have staff?", "มีพนักงานไหม"), PF_STAFF, p.staff, false, function(v){ p.staff = v; ch(); }));
+  w.appendChild(pfQ(L("Do you buy or sell abroad?", "ซื้อหรือขายกับต่างประเทศไหม"), PF_YN, p.abroad, false, function(v){ p.abroad = v; ch(); }));
   return w;
 }
 function pfOk(u){ var p = prof(u); return !!(p.where.length && p.paid.length && p.stock && p.staff && p.abroad); }
@@ -5250,24 +5256,30 @@ function pfOk(u){ var p = prof(u); return !!(p.where.length && p.paid.length && 
 function obStep(key, u, x){
   if (key === "how"){
     var t = u.company.type || "Other", guessed = t !== "Other";
-    x.head(guessed ? L("Here is my guess. Fix anything that is off.", "ธุระเกิร์ลเดาไว้ให้แล้ว แก้ตรงที่ไม่ใช่ได้เลยค่ะ") : L("Five quick taps about how you work", "แตะ 5 ข้อสั้น ๆ ว่าธุรกิจทำงานอย่างไร"),
-      guessed ? L("Based on “" + t + "”. This sets up your income and cost lines, your reminders and your tax checks.", "เดาจาก “" + typeTh(t) + "” ใช้ตั้งรายการรายได้และค่าใช้จ่าย การแจ้งเตือน และการตรวจภาษีให้ตรงกับธุรกิจ")
-        : L("This sets up your income and cost lines, your reminders and your tax checks.", "ใช้ตั้งรายการรายได้และค่าใช้จ่าย การแจ้งเตือน และการตรวจภาษีให้ตรงกับธุรกิจ"));
+    x.head(guessed ? L("Does this sound like you?", "แบบนี้ใช่ไหมคะ") : L("A few quick taps", "แตะสั้น ๆ ไม่กี่ข้อ"),
+      guessed ? L("I filled it in for a typical " + t.toLowerCase().replace(" / ", " or ") + ". Tap anything that is different.", "ธุระเกิร์ลกรอกไว้ให้ตาม" + typeTh(t) + "ทั่วไป ตรงไหนไม่ใช่ แตะเปลี่ยนได้เลยค่ะ")
+        : L("So I know how your business runs.", "ธุระเกิร์ลจะได้รู้ว่าธุรกิจของคุณเป็นแบบไหน"));
     x.form.appendChild(pfForm(u, x.check));
-    var n = x.nextBtn(guessed ? L("Looks right", "ถูกต้องแล้ว") : L("Continue", "ต่อไป")); n.setAttribute("data-noi18n", ""); x.form.appendChild(n);
-    var note = el("p", "tnote", L("You can change these any time in Settings. I also keep learning from your real bank lines and receipts.", "เปลี่ยนได้ทุกเมื่อในการตั้งค่า และธุระเกิร์ลจะเรียนรู้เพิ่มจากรายการธนาคารและใบเสร็จจริงของคุณค่ะ")); note.setAttribute("data-noi18n", ""); x.form.appendChild(note);
+    var n = x.nextBtn(guessed ? L("Yes, that's me", "ใช่ ถูกต้อง") : L("Continue", "ต่อไป")); n.setAttribute("data-noi18n", ""); x.form.appendChild(n);
+    var note = el("p", "tnote", L("You can change this later.", "เปลี่ยนทีหลังได้ค่ะ")); note.setAttribute("data-noi18n", ""); x.form.appendChild(note);
     $$("*", x.qt).forEach(function(e){ e.setAttribute("data-noi18n", ""); });
     return function(){ return pfOk(u); };
   }
-  x.head(L("Last one. Where are your books today?", "ข้อสุดท้าย ตอนนี้บัญชีของบริษัทอยู่ที่ไหน"), L("So I know where your starting figures come from. Nothing to prepare now.", "เพื่อให้ธุระเกิร์ลรู้ว่าจะรับตัวเลขตั้งต้นจากที่ไหน ตอนนี้ยังไม่ต้องเตรียมอะไรค่ะ"));
-  [["firm", L("With my accountant or accounting firm", "อยู่กับนักบัญชีหรือสำนักงานบัญชี"), L("I ask them for the figures on your behalf. One tap, inside the app.", "ธุระเกิร์ลขอตัวเลขจากเขาให้ แตะครั้งเดียวในแอป")],
-   ["flow", L("In FlowAccount", "อยู่ใน FlowAccount"), L("I carry on from the figures already in there.", "ธุระเกิร์ลทำต่อจากตัวเลขที่มีอยู่ในนั้น")],
-   ["peak", L("In PEAK", "อยู่ใน PEAK"), L("I carry on from the figures already in there.", "ธุระเกิร์ลทำต่อจากตัวเลขที่มีอยู่ในนั้น")],
-   ["other", L("Other software, Excel, or not sure", "โปรแกรมอื่น Excel หรือไม่แน่ใจ"), L("No problem. We sort it out together inside the app.", "ไม่เป็นไรค่ะ ค่อยจัดการด้วยกันในแอป")]].forEach(function(o){
+  x.head(L("Last one. Who does your accounts now?", "ข้อสุดท้าย ตอนนี้ใครทำบัญชีให้บริษัท"), L("So I know where to get last year's numbers. Nothing to prepare.", "ธุระเกิร์ลจะได้รู้ว่าจะขอตัวเลขบัญชีปีที่แล้วจากที่ไหน ไม่ต้องเตรียมอะไรค่ะ"));
+  [["firm", L("An accountant or accounting firm", "นักบัญชีหรือสำนักงานบัญชี"), L("Just give me their contact. I ask them for you.", "แค่ให้ช่องทางติดต่อ ธุระเกิร์ลขอจากเขาให้เอง")],
+   ["flow", L("We use FlowAccount", "ใช้ FlowAccount"), L("I bring your numbers over from it.", "ธุระเกิร์ลย้ายตัวเลขมาจากที่นั่นให้")],
+   ["peak", L("We use PEAK", "ใช้ PEAK"), L("I bring your numbers over from it.", "ธุระเกิร์ลย้ายตัวเลขมาจากที่นั่นให้")],
+   ["other", L("Someone else, or not sure", "อย่างอื่น หรือไม่แน่ใจ"), L("That's fine. We sort it out later.", "ไม่เป็นไรค่ะ ค่อยจัดการทีหลังได้")]].forEach(function(o){
     var b = el("button", "su-choice"); b.type = "button"; b.setAttribute("data-noi18n", "");
     b.appendChild(el("b", "", o[1])); b.appendChild(el("span", "", o[2]));
     b.insertAdjacentHTML("beforeend", '<svg class="i su-chev"><use href="#i-chevr"/></svg>');
-    b.addEventListener("click", function(){ mig(u).books = o[0]; save(); x.next(); });
+    b.addEventListener("click", function(){
+      var c = u.setup.conn = u.setup.conn || {};
+      mig(u).books = o[0];
+      /* no accounting app of their own: ThuraGirl keeps the books by default (changeable in Settings), so the owner has one less choice to make */
+      if ((o[0] === "firm" || o[0] === "other") && !c.flow && !c.peak){ c.tgbooks = c.tgbooks || Date.now(); mig(u).autoBooks = true; }
+      else if (mig(u).autoBooks){ delete c.tgbooks; mig(u).autoBooks = false; }
+      save(); x.next(); });
     x.form.appendChild(b);
   });
   $$("*", x.qt).forEach(function(e){ e.setAttribute("data-noi18n", ""); });
@@ -5308,22 +5320,25 @@ function migWho(u){ var m = mig(u); return m.name || L("your current accountant"
 function migStep(u){
   if (!migOn(u)) return null;
   var m = mig(u), k = migKind(u), L2 = migList(u), got = migGot(u), all = got === L2.length;
-  var o = { k: "mig", on: !!m.okAt, ic: "i-doc", t: L("Bring your starting figures", "นำตัวเลขตั้งต้นเข้ามา"), done: L("Confirmed. Books complete from " + migDate(migStart(u).d), "ยืนยันแล้ว บัญชีครบถ้วนตั้งแต่ " + migDate(migStart(u).d)), fn: function(){ openMig(); } };
-  if (all){ o.m = L("All in. ThuraGirl's auditor is checking them", "ได้รับครบแล้ว ผู้สอบบัญชีของธุระเกิร์ลกำลังตรวจ"); o.b = L("View", "ดู"); o.wait = true; }
-  else if (m.sentAt){ o.m = L("Waiting for " + migWho(u) + " · " + got + " of " + L2.length + " received", "รอ" + whoTh(u).replace(/ $/, "") + " · ได้รับ " + got + " จาก " + L2.length); o.b = L("View", "ดู"); o.wait = true; }
-  else if (k === "peak"){ o.m = L("Comes across from PEAK", "ดึงจาก PEAK ให้"); o.b = L("Start", "เริ่ม"); }
-  else if (k === "flow"){ o.m = got ? L(got + " of " + L2.length + " report files added", "เพิ่มไฟล์รายงานแล้ว " + got + " จาก " + L2.length) : L("Four report files from FlowAccount", "ไฟล์รายงาน 4 ไฟล์จาก FlowAccount"); o.b = L("Add", "เพิ่ม"); }
-  else { o.m = got ? L(got + " of " + L2.length + " added", "เพิ่มแล้ว " + got + " จาก " + L2.length) : L("Ask your current accountant. One tap", "ขอจากนักบัญชีคนปัจจุบัน แตะครั้งเดียว"); o.b = L("Ask", "ขอ"); }
+  var soft = k === "flow" || k === "peak";
+  var o = { k: "mig", on: !!m.okAt, ic: "i-doc", t: soft ? L("Bring over your numbers", "ย้ายตัวเลขบัญชีมา") : L("Get last year's numbers", "ขอตัวเลขบัญชีปีที่แล้ว"), done: L("Checked and confirmed", "ตรวจและยืนยันแล้ว"), fn: function(){ openMig(); } };
+  if (all){ o.m = L("All in. Being checked, nothing for you to do", "ได้รับครบแล้ว กำลังตรวจ คุณไม่ต้องทำอะไรค่ะ"); o.b = L("View", "ดู"); o.wait = true; }
+  else if (m.sentAt){ o.m = L("Asked " + migWho(u) + " · " + got + " of " + L2.length + " received", "ขอจาก" + whoTh(u) + "แล้ว · ได้รับ " + got + " จาก " + L2.length); o.b = L("View", "ดู"); o.wait = true; }
+  else if (k === "peak"){ o.m = L("Straight from PEAK", "ดึงจาก PEAK ให้โดยตรง"); o.b = L("Start", "เริ่ม"); }
+  else if (k === "flow"){ o.m = got ? L(got + " of " + L2.length + " reports added", "เพิ่มรายงานแล้ว " + got + " จาก " + L2.length) : L("4 reports from FlowAccount, about 5 minutes", "รายงาน 4 ไฟล์จาก FlowAccount ใช้เวลาราว 5 นาที"); o.b = L("Add", "เพิ่ม"); }
+  else if (k === "filed"){ o.m = L(got + " of " + L2.length + " added", "เพิ่มแล้ว " + got + " จาก " + L2.length); o.b = L("Add", "เพิ่ม"); }
+  else { o.m = L("Your accountant has them. I ask for you", "นักบัญชีของคุณมีอยู่แล้ว ธุระเกิร์ลขอให้ค่ะ"); o.b = L("Ask", "ขอให้"); }
   return o;
 }
 function migHead(u){
-  var m = mig(u), all = migGot(u) === migList(u).length;
-  return all ? L("Your starting figures are being checked", "กำลังตรวจตัวเลขตั้งต้นของคุณ") : m.sentAt ? L("Waiting for your current accountant", "กำลังรอนักบัญชีคนปัจจุบันของคุณ") : L("Last step: your starting figures", "ขั้นสุดท้าย: ตัวเลขตั้งต้น");
+  var m = mig(u), all = migGot(u) === migList(u).length, k = migKind(u);
+  return all ? L("Checking your numbers", "กำลังตรวจตัวเลขบัญชีของคุณ") : m.sentAt ? L("Waiting for your accountant", "กำลังรอนักบัญชีของคุณ")
+    : k === "flow" || k === "peak" ? L("Last step: bring over your numbers", "ขั้นสุดท้าย: ย้ายตัวเลขบัญชีมา") : L("Last step: last year's numbers", "ขั้นสุดท้าย: ตัวเลขบัญชีปีที่แล้ว");
 }
 function migSub(u){
   var m = mig(u);
-  return m.sentAt || migGot(u) === migList(u).length ? L("Everything day to day already works. Only the balance sheet waits.", "งานประจำวันใช้ได้ครบแล้ว เหลือแค่งบแสดงฐานะการเงินที่ยังรออยู่")
-    : L("What the company owned and owed before ThuraGirl. It comes from your current accountant or accounting firm, once.", "สิ่งที่บริษัทมีและเป็นหนี้ก่อนใช้ธุระเกิร์ล ขอจากนักบัญชีหรือสำนักงานบัญชีคนปัจจุบันเพียงครั้งเดียว");
+  return m.sentAt || migGot(u) === migList(u).length ? L("Everything else already works. Nothing for you to do.", "อย่างอื่นใช้ได้หมดแล้ว คุณไม่ต้องทำอะไรค่ะ")
+    : L("So what the company owns and owes is right from day one.", "เพื่อให้ยอดทรัพย์สินและหนี้สินของบริษัทถูกต้องตั้งแต่วันแรก");
 }
 function migMsg(u, th){
   var s = migStart(u), co = (u.company && u.company.name) || "", list = migList(u).map(function(i, n){ return (n + 1) + ". " + (th ? i[2] : i[1]); }).join("\n");
@@ -5332,27 +5347,45 @@ function migMsg(u, th){
     : "Dear " + (mig(u).name || "accountant") + ",\n\n" + co + " starts keeping its books on ThuraGirl from " + niceY(s.d) + ". Could you share the following, as at " + niceY(asAt) + ":\n\n" + list + "\n\n" + (wait ? "While this year's closing is still in progress, please send the same items for the last closed year so we can begin, and the final figures once the year is closed.\n\n" : "") + "Please upload them through the secure link below. If something is not ready yet, send what you have.\n\nThank you,\n" + (u.name || "");
 }
 function migExplain(u){
-  var s = migStart(u), m = mig(u), box = el("div", "mgx"), y = s.y;
-  box.appendChild(el("span", "mgx-k", L("ThuraGirl's books start", "บัญชีของธุระเกิร์ลเริ่ม")));
+  var s = migStart(u), box = el("div", "mgx"), y = s.y;
+  box.appendChild(el("span", "mgx-k", L("ThuraGirl takes over from", "ธุระเกิร์ลเริ่มดูแลตั้งแต่")));
   box.appendChild(el("b", "", migDate(s.d)));
-  var t = s.kind === "soft" ? L("I carry on from the figures in your accounting software on that date. Nothing before it is redone.", "ธุระเกิร์ลทำต่อจากตัวเลขในโปรแกรมบัญชี ณ วันนั้น ไม่ทำรายการก่อนหน้านั้นซ้ำ")
-    : s.kind === "late" ? L("Day-to-day work starts today. Your current accountant or accounting firm still closes " + y + ", and I hand them clean figures for the months I ran. From " + (y + 1) + " the year-end closing and audit are mine.", "งานประจำวันเริ่มได้ตั้งแต่วันนี้ นักบัญชีหรือสำนักงานบัญชีคนปัจจุบันยังปิดบัญชีปี " + (y + 543) + " ตามเดิม โดยธุระเกิร์ลส่งตัวเลขของเดือนที่ดูแลให้ ตั้งแต่ปี " + (y + 544) + " ธุระเกิร์ลปิดบัญชีสิ้นปีและตรวจสอบบัญชีให้เอง")
-    : L("I rebuild " + y + " so far from your statements and documents, and check each month against the tax returns already filed. Nothing already filed is filed again.", "ธุระเกิร์ลทำบัญชีปี " + (y + 543) + " ย้อนหลังจากสเตทเมนต์และเอกสาร แล้วเทียบแต่ละเดือนกับแบบภาษีที่ยื่นไปแล้ว ไม่ยื่นซ้ำ");
+  var t = s.kind === "soft" ? L("Everything before that stays as it is.", "รายการก่อนหน้านั้นคงไว้ตามเดิม")
+    : s.kind === "late" ? L("Your accountant finishes " + y + " as usual. From " + (y + 1) + ", ThuraGirl does it all, year-end included.", "นักบัญชีของคุณปิดบัญชีปี " + (y + 543) + " ตามเดิม ตั้งแต่ปี " + (y + 544) + " ธุระเกิร์ลดูแลทั้งหมด รวมถึงปิดบัญชีสิ้นปี")
+    : s.months > 0 ? L("ThuraGirl also catches up the months of " + y + " so far. Nothing already filed is filed again.", "ธุระเกิร์ลทำเดือนที่ผ่านมาของปี " + (y + 543) + " ให้ด้วย แบบภาษีที่ยื่นไปแล้วไม่ต้องยื่นซ้ำ")
+    : L("Nothing before that needs redoing.", "ไม่ต้องทำรายการก่อนหน้านั้นใหม่");
   box.appendChild(el("p", "", t));
-  if (s.kind !== "soft" && (s.months >= 9 || m.redo)){
-    var r = qrow(L("Have ThuraGirl redo all of " + y + " instead", "ให้ธุระเกิร์ลทำบัญชีปี " + (y + 543) + " ใหม่ทั้งปีแทน"), L("Earlier months are free on the annual plan for up to six months, then ฿800 per 200 documents.", "เดือนย้อนหลังฟรีสำหรับแพ็กเกจรายปีไม่เกิน 6 เดือน จากนั้น ฿800 ต่อ 200 เอกสาร"), [L("No", "ไม่"), L("Yes", "ใช่")], m.redo ? L("Yes", "ใช่") : L("No", "ไม่"), function(v){ m.redo = v === L("Yes", "ใช่"); save(); openMig(); }, " q");
-    box.appendChild(r);
-  } else if (s.kind === "early" && s.months > 0){
-    box.appendChild(el("small", "", L("Earlier months of this year are free on the annual plan for up to six months, otherwise ฿800 per 200 documents.", "เดือนย้อนหลังของปีนี้ฟรีสำหรับแพ็กเกจรายปีไม่เกิน 6 เดือน นอกนั้น ฿800 ต่อ 200 เอกสาร")));
-  }
   return box;
+}
+/* the choices most owners never need, kept out of the way */
+function migMore(u, opts){
+  var m = mig(u), s = migStart(u), y = s.y, k = migKind(u), det = el("details", "mgd mgMore"); det.appendChild(el("summary", "", L("More options", "ตัวเลือกเพิ่มเติม")));
+  var w = el("div", "mgMore-b"); det.appendChild(w);
+  if (opts.msg){
+    var md = el("details", "mgd"); md.appendChild(el("summary", "", L("See the message I send", "ดูข้อความที่จะส่ง"))); var pre = el("pre", "", migMsg(u, lang() === "th")); md.appendChild(pre); w.appendChild(md);
+    opts.pre && opts.pre(pre);
+  }
+  if (s.kind !== "soft" && (s.months >= 9 || m.redo)){
+    w.appendChild(qrow(L("Have ThuraGirl redo all of " + y + " instead", "ให้ธุระเกิร์ลทำบัญชีปี " + (y + 543) + " ใหม่ทั้งปีแทน"), L("Free on the annual plan for up to six earlier months, then ฿800 per 200 documents.", "ฟรีสำหรับแพ็กเกจรายปี ย้อนหลังได้ไม่เกิน 6 เดือน จากนั้น ฿800 ต่อ 200 เอกสาร"), [L("No", "ไม่"), L("Yes", "ใช่")], m.redo ? L("Yes", "ใช่") : L("No", "ไม่"), function(v){ m.redo = v === L("Yes", "ใช่"); save(); openMig(true); }, " q"));
+  } else if (s.kind === "early" && s.months > 0){
+    w.appendChild(el("p", "tnote", L("Catching up earlier months is free on the annual plan for up to six months, otherwise ฿800 per 200 documents.", "การทำเดือนย้อนหลังฟรีสำหรับแพ็กเกจรายปีไม่เกิน 6 เดือน นอกนั้น ฿800 ต่อ 200 เอกสาร")));
+  }
+  if (opts.alt !== false) w.appendChild(migAlt(u));
+  if (opts.open) det.open = true;
+  return det;
+}
+/* a small progress bar: how many of the items have come in */
+function migBar(u){
+  var got = migGot(u), n = migList(u).length, w = el("div", "mgBar"); w.appendChild(el("b", "", L(got + " of " + n + " received", "ได้รับ " + got + " จาก " + n)));
+  var bar = el("div", "gsB-bar"), f = el("i"); f.style.width = Math.round(got / n * 100) + "%"; bar.appendChild(f); w.appendChild(bar); return w;
 }
 function migReady(u){
   var w = el("div", "mgr"), bank = !!(u.banks || []).length, ok = !!mig(u).okAt;
+  w.appendChild(el("span", "mgx-k mgr-k", L("What works now", "ใช้อะไรได้แล้วบ้าง")));
   [[L("Cash and bank", "เงินสดและธนาคาร"), bank, bank ? L("Ready", "พร้อมใช้") : L("Connect your bank", "เชื่อมต่อธนาคารก่อน")],
    [L("Bills and invoices", "บิลและใบแจ้งหนี้"), true, L("Ready", "พร้อมใช้")],
    [L("Monthly taxes", "ภาษีรายเดือน"), bank, bank ? L("Ready from the first full month", "พร้อมตั้งแต่เดือนแรกที่ครบเดือน") : L("Needs your bank", "ต้องเชื่อมต่อธนาคารก่อน")],
-   [L("Full books and balance sheet", "บัญชีครบถ้วนและงบแสดงฐานะการเงิน"), ok, ok ? L("Ready", "พร้อมใช้") : L("Waiting for starting figures", "รอตัวเลขตั้งต้น")]].forEach(function(r){
+   [L("What you own and owe", "ทรัพย์สินและหนี้สิน"), ok, ok ? L("Ready", "พร้อมใช้") : L("After the check", "หลังตรวจเสร็จ")]].forEach(function(r){
     var d = el("div", "mgr-r" + (r[1] ? " on" : "")); d.innerHTML = '<i>' + (r[1] ? CHECK : "") + "</i>"; d.appendChild(el("b", "", r[0])); d.appendChild(el("span", "", r[2])); w.appendChild(d);
   });
   return w;
@@ -5365,87 +5398,96 @@ function migItems(u, canAdd){
     var t = el("div", "tx"); t.appendChild(el("b", "", L(i[1], i[2]))); if (got) t.appendChild(el("span", "", got.n ? got.n : L("Received", "ได้รับแล้ว"))); r.appendChild(t);
     if (canAdd && !m.okAt){
       var f = el("input"); f.type = "file"; f.hidden = true; f.accept = ".pdf,.xlsx,.xls,.csv,image/*";
-      f.addEventListener("change", function(){ var x = f.files && f.files[0]; if (!x) return; if (x.size > MAX){ toast(L("That file is " + size(x.size) + ". The limit is 10 MB.", "ไฟล์นี้ขนาด " + size(x.size) + " เกินขีดจำกัด 10 MB")); return; } m.items[i[0]] = { at: Date.now(), n: x.name }; save(); paintSync(u); openMig(); });
+      f.addEventListener("change", function(){ var x = f.files && f.files[0]; if (!x) return; if (x.size > MAX){ toast(L("That file is " + size(x.size) + ". The limit is 10 MB.", "ไฟล์นี้ขนาด " + size(x.size) + " เกินขีดจำกัด 10 MB")); return; } m.items[i[0]] = { at: Date.now(), n: x.name }; save(); paintSync(u); migKeepOpen = true; openMig(); });
       r.appendChild(f); r.appendChild(btn("pill soft act", got ? L("Replace", "เปลี่ยน") : L("Add", "เพิ่ม"), function(){ f.click(); }));
     }
     w.appendChild(r);
   });
   return w;
 }
-function openMig(){
-  var u = me(), m = mig(u), k = migKind(u), list = migList(u), got = migGot(u), all = got === list.length, s = migStart(u);
-  var b = openGS(L("Your books", "บัญชีของคุณ"), m.okAt ? L("Your books are complete", "บัญชีของคุณครบถ้วนแล้ว") : L("Starting figures", "ตัวเลขตั้งต้น"),
-    m.okAt ? L("Confirmed by ThuraGirl's auditor. Complete from " + migDate(s.d) + ".", "ผู้สอบบัญชีของธุระเกิร์ลยืนยันแล้ว ครบถ้วนตั้งแต่ " + migDate(s.d))
-      : L("What the company owned and owed before ThuraGirl. It comes across once, as one summary.", "สิ่งที่บริษัทมีและเป็นหนี้ก่อนใช้ธุระเกิร์ล ย้ายเข้ามาครั้งเดียวเป็นยอดสรุป"));
-  b.setAttribute("data-noi18n", "");
+var migKeepOpen = false;
+function openMig(moreOpen){
+  var keep = migKeepOpen; migKeepOpen = false;
+  var u = me(), m = mig(u), k = migKind(u), list = migList(u), got = migGot(u), all = got === list.length, s = migStart(u), soft = k === "flow" || k === "peak";
   var paintAll = function(){ paintSync(u); refresh(); };
-  if (m.okAt){ b.appendChild(migReady(u)); b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS))); return; }
-  b.appendChild(migExplain(u));
+  var b;
+  if (m.okAt){
+    b = openGS(L("Done", "เรียบร้อย"), L("Your numbers are confirmed", "ยืนยันตัวเลขบัญชีแล้ว"), L("Checked by ThuraGirl's auditor. Everything is on, from " + migDate(s.d) + ".", "ผู้สอบบัญชีของธุระเกิร์ลตรวจแล้ว ทุกอย่างเปิดใช้ได้ ตั้งแต่ " + migDate(s.d)));
+    b.setAttribute("data-noi18n", ""); b.appendChild(migReady(u)); b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS))); return;
+  }
   if (all){
-    b.appendChild(el("h4", "mgh", L("ThuraGirl's auditor is checking them", "ผู้สอบบัญชีของธุระเกิร์ลกำลังตรวจ")));
-    b.appendChild(el("p", "st-p", L("About three working days. You do nothing. The five checks:", "ใช้เวลาประมาณ 3 วันทำการ คุณไม่ต้องทำอะไร การตรวจ 5 ข้อ:")));
-    var ck = el("div", "mgi");
-    [[L("The bank balance in the old books equals your bank statement", "ยอดเงินฝากในบัญชีเดิมตรงกับสเตทเมนต์")], [L("Each list adds up to its total", "รายการย่อยรวมแล้วตรงกับยอดรวม")], [L("VAT and withholding match the last returns filed", "ภาษีมูลค่าเพิ่มและภาษีหัก ณ ที่จ่ายตรงกับแบบที่ยื่นล่าสุด")],
-     [L("Totals match the statements filed with DBD", "ยอดรวมตรงกับงบที่ยื่นกรมพัฒน์ฯ")], [L("Nothing is left unexplained", "ไม่มียอดค้างที่อธิบายไม่ได้")]].forEach(function(c){ var r = el("div", "mgi-r"); r.innerHTML = "<i></i>"; var t = el("div", "tx"); t.appendChild(el("b", "", c[0])); r.appendChild(t); ck.appendChild(r); });
-    b.appendChild(ck);
+    b = openGS(L("Nothing for you to do", "คุณไม่ต้องทำอะไร"), L("Checking your numbers", "กำลังตรวจตัวเลขบัญชี"), L("Everything is in. ThuraGirl's auditor checks it, usually within 3 working days.", "ได้รับครบแล้ว ผู้สอบบัญชีของธุระเกิร์ลกำลังตรวจ ปกติไม่เกิน 3 วันทำการค่ะ"));
+    b.setAttribute("data-noi18n", "");
     b.appendChild(migReady(u));
+    var cd = el("details", "mgd"); cd.appendChild(el("summary", "", L("What gets checked", "ตรวจอะไรบ้าง")));
+    var ck = el("div", "mgi");
+    [L("The bank balance matches your bank statement", "ยอดเงินในบัญชีตรงกับสเตทเมนต์"), L("Each list adds up to its total", "รายการย่อยรวมแล้วตรงกับยอดรวม"), L("VAT and withholding tax match the last returns filed", "ภาษีมูลค่าเพิ่มและภาษีหัก ณ ที่จ่ายตรงกับแบบที่ยื่นล่าสุด"),
+     L("Totals match what was filed with DBD", "ยอดรวมตรงกับงบที่ยื่นกรมพัฒน์ฯ"), L("Nothing is left unexplained", "ไม่มียอดที่อธิบายไม่ได้")].forEach(function(c){ var r = el("div", "mgi-r"); r.innerHTML = "<i></i>"; var t = el("div", "tx"); t.appendChild(el("b", "", c)); r.appendChild(t); ck.appendChild(r); });
+    cd.appendChild(ck); b.appendChild(cd);
     b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
     var tb = el("button", "alt", L("Test build: show me the auditor confirming", "รุ่นทดสอบ: ดูตอนผู้สอบบัญชียืนยันแล้ว")); tb.type = "button";
-    tb.addEventListener("click", function(){ m.okAt = Date.now(); save(); paintAll(); openMig(); toast(L("Starting figures confirmed. Your balance sheet is on.", "ยืนยันตัวเลขตั้งต้นแล้ว\nเปิดงบแสดงฐานะการเงินให้แล้วค่ะ")); });
+    tb.addEventListener("click", function(){ m.okAt = Date.now(); save(); paintAll(); openMig(); toast(L("Your numbers are confirmed. Everything is on.", "ยืนยันตัวเลขบัญชีแล้ว\nเปิดใช้ได้ครบทุกอย่างค่ะ")); });
     b.appendChild(tb); return;
   }
-  if (k === "peak" && !m.sentAt){
-    b.appendChild(el("h4", "mgh", L("PEAK hands these over", "PEAK ส่งข้อมูลเหล่านี้ให้")));
-    b.appendChild(migItems(u, false));
-    b.appendChild(el("p", "st-p", L("Connect PEAK and I read them from there. No files, no accountant needed.", "เชื่อมต่อ PEAK แล้วธุระเกิร์ลอ่านจากที่นั่นให้ ไม่ต้องใช้ไฟล์ ไม่ต้องรบกวนนักบัญชี")));
+  if (k === "peak"){
+    b = openGS(L("One-time step", "ทำครั้งเดียว"), L("Bring over your PEAK numbers", "ย้ายตัวเลขบัญชีจาก PEAK"), L("Connect PEAK and ThuraGirl reads them for you. No files, no accountant needed.", "เชื่อมต่อ PEAK แล้วธุระเกิร์ลอ่านตัวเลขให้เอง ไม่ต้องใช้ไฟล์ ไม่ต้องรบกวนนักบัญชีค่ะ"));
+    b.setAttribute("data-noi18n", "");
     b.appendChild(foot(btn("pill soft", L("Not now", "ไว้ก่อน"), closeGS), btn("pill acc", u.setup.conn.peak ? L("Read from PEAK", "อ่านจาก PEAK") : L("Connect PEAK", "เชื่อมต่อ PEAK"), function(){
       u.setup.conn.peak = u.setup.conn.peak || Date.now(); delete u.setup.conn.tgbooks; list.forEach(function(i){ m.items[i[0]] = { at: Date.now(), n: "PEAK" }; }); save(); paintAll(); openMig();
       toast(L("Read from PEAK (test). ThuraGirl's auditor checks them next.", "อ่านจาก PEAK แล้ว (ทดสอบ)\nผู้สอบบัญชีของธุระเกิร์ลจะตรวจต่อค่ะ")); })));
-    b.appendChild(migAlt(u)); return;
+    b.appendChild(migExplain(u));
+    var pd = el("details", "mgd"); pd.appendChild(el("summary", "", L("What comes across", "ข้อมูลที่ย้ายมา"))); pd.appendChild(migItems(u, false)); b.appendChild(pd);
+    b.appendChild(migMore(u, { open: moreOpen })); return;
   }
   if (k === "flow"){
-    b.appendChild(el("h4", "mgh", L("Four report files from FlowAccount", "ไฟล์รายงาน 4 ไฟล์จาก FlowAccount")));
-    b.appendChild(el("p", "st-p", L("In FlowAccount, open Reports, download each of these as at " + migDate(iso(new Date(day(s.d).getTime() - 864e5))) + ", and add it here. You or whoever keeps your FlowAccount can do it. About five minutes, once.", "ใน FlowAccount เปิดเมนูรายงาน ดาวน์โหลดแต่ละรายการ ณ วันที่ " + migDate(iso(new Date(day(s.d).getTime() - 864e5))) + " แล้วเพิ่มที่นี่ ทำเองหรือให้คนที่ดูแล FlowAccount ทำก็ได้ ประมาณ 5 นาที ครั้งเดียว")));
+    var asAt = migDate(iso(new Date(day(s.d).getTime() - 864e5)));
+    b = openGS(L("One-time step", "ทำครั้งเดียว"), L("Bring over your FlowAccount numbers", "ย้ายตัวเลขบัญชีจาก FlowAccount"), L("4 reports, about 5 minutes. You, or whoever looks after your FlowAccount, can do it.", "รายงาน 4 ไฟล์ ใช้เวลาราว 5 นาที ทำเองหรือให้คนที่ดูแล FlowAccount ทำก็ได้ค่ะ"));
+    b.setAttribute("data-noi18n", "");
+    b.appendChild(el("p", "st-p", L("In FlowAccount, open Reports. Download each one below as at " + asAt + ", then add it here.", "ใน FlowAccount เปิดเมนูรายงาน ดาวน์โหลดแต่ละรายการด้านล่าง ณ วันที่ " + asAt + " แล้วเพิ่มที่นี่")));
+    b.appendChild(migBar(u));
     b.appendChild(migItems(u, true));
-    b.appendChild(migReady(u));
     b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
-    b.appendChild(migAlt(u)); return;
+    b.appendChild(migExplain(u));
+    b.appendChild(migMore(u, { open: moreOpen })); return;
   }
-  /* an accountant or accounting firm holds the books */
+  if (k === "filed"){
+    b = openGS(L("One-time step", "ทำครั้งเดียว"), L("Use the statements you filed", "ใช้งบการเงินที่ยื่นแล้ว"), L("ThuraGirl's auditor fills in the rest from your documents. It takes a little longer.", "ผู้สอบบัญชีของธุระเกิร์ลจะทำส่วนที่เหลือจากเอกสารของคุณ ใช้เวลานานขึ้นเล็กน้อยค่ะ"));
+    b.setAttribute("data-noi18n", "");
+    b.appendChild(migBar(u)); b.appendChild(migItems(u, true));
+    b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
+    var back = el("button", "alt", L("Ask my accountant instead", "ขอจากนักบัญชีแทน")); back.type = "button"; back.addEventListener("click", function(){ m.filed = false; save(); paintAll(); openMig(); }); b.appendChild(back); return;
+  }
+  /* an accountant or accounting firm has them */
   if (!m.sentAt){
-    b.appendChild(el("h4", "mgh", k === "filed" ? L("Three things, from you", "สามอย่างจากคุณ") : L("Ask your current accountant or accounting firm", "ขอจากนักบัญชีหรือสำนักงานบัญชีคนปัจจุบัน")));
-    if (k === "filed"){
-      b.appendChild(el("p", "st-p", L("Less detail than the full pack, so ThuraGirl's auditor rebuilds the rest from your documents. It takes a little longer.", "รายละเอียดน้อยกว่าชุดเต็ม ผู้สอบบัญชีของธุระเกิร์ลจึงต้องทำส่วนที่เหลือจากเอกสารของคุณ ใช้เวลานานขึ้นเล็กน้อย")));
-      b.appendChild(migItems(u, true)); b.appendChild(migReady(u));
-      b.appendChild(foot(btn("pill acc", L("Done", "เสร็จ"), closeGS)));
-      var back = el("button", "alt", L("Ask my accountant instead", "ขอจากนักบัญชีแทน")); back.type = "button"; back.addEventListener("click", function(){ m.filed = false; save(); paintAll(); openMig(); }); b.appendChild(back); return;
-    }
-    b.appendChild(el("p", "st-p", L("I send them a short request with a secure upload link and this checklist. They know what each item is. I do the reminding.", "ธุระเกิร์ลส่งคำขอสั้น ๆ พร้อมลิงก์อัปโหลดที่ปลอดภัยและรายการด้านล่างให้ เขารู้ว่าแต่ละรายการคืออะไร และธุระเกิร์ลจะเป็นฝ่ายติดตามให้เอง")));
-    var g = el("div", "fgrid"), ok = function(){ send.disabled = !(/\S+@\S+\.\S+/.test(m.contact) || m.contact.replace(/\D/g, "").length >= 9 || /^@?\w[\w.\-]{2,}$/.test(m.contact.trim())); };
-    g.appendChild(fld(L("Accountant or firm name", "ชื่อนักบัญชีหรือสำนักงานบัญชี"), m.name, { ph: L("Optional", "ไม่บังคับ"), on: function(v){ m.name = v.trim(); save(); pre.textContent = migMsg(u, lang() === "th"); } }));
+    b = openGS(L("One-time step", "ทำครั้งเดียว"), L("Let me ask your accountant", "ให้ธุระเกิร์ลขอจากนักบัญชีของคุณ"), L("ThuraGirl needs last year's numbers to show what the company owns and owes. Your accountant already has them. Just tell me who they are.", "ธุระเกิร์ลต้องใช้ตัวเลขบัญชีปีที่แล้ว เพื่อแสดงว่าบริษัทมีทรัพย์สินและหนี้สินเท่าไร นักบัญชีของคุณมีอยู่แล้ว แค่บอกว่าเป็นใครก็พอค่ะ"));
+    b.setAttribute("data-noi18n", "");
+    var pre = null, g = el("div", "fgrid"), ok = function(){ send.disabled = !(/\S+@\S+\.\S+/.test(m.contact) || m.contact.replace(/\D/g, "").length >= 9 || /^@?\w[\w.\-]{2,}$/.test(m.contact.trim())); };
+    g.appendChild(fld(L("Accountant or firm name (optional)", "ชื่อนักบัญชีหรือสำนักงานบัญชี (ไม่บังคับ)"), m.name, { on: function(v){ m.name = v.trim(); save(); if (pre) pre.textContent = migMsg(u, lang() === "th"); } }));
     g.appendChild(fld(L("Their email, phone or LINE ID", "อีเมล เบอร์โทร หรือ LINE ID ของเขา"), m.contact, { on: function(v){ m.contact = v.trim(); save(); ok(); } }));
     b.appendChild(g);
-    b.appendChild(migItems(u, false));
-    var det = el("details", "mgd"), sm = el("summary", "", L("Read the message", "อ่านข้อความที่จะส่ง")), pre = el("pre", "", migMsg(u, lang() === "th")); det.appendChild(sm); det.appendChild(pre); b.appendChild(det);
-    var send = btn("pill acc", L("Send the request", "ส่งคำขอ"), function(){ m.sentAt = Date.now(); save(); paintAll(); openMig(); toast(L("Request ready for " + migWho(u) + " (test build: nothing is sent). I remind them on day 3 and day 7.", "เตรียมคำขอถึง" + whoTh(u) + "แล้ว (รุ่นทดสอบ: ยังไม่ส่งจริง)\nธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 ค่ะ")); });
+    var send = btn("pill acc", L("Ask them for me", "ขอให้เลย"), function(){ m.sentAt = Date.now(); save(); paintAll(); openMig(); toast(L("Request ready for " + migWho(u) + " (test build: nothing is sent). I remind them on day 3 and day 7.", "เตรียมคำขอถึง" + whoTh(u) + "แล้ว (รุ่นทดสอบ: ยังไม่ส่งจริง)\nธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 ค่ะ")); });
     b.appendChild(foot(btn("pill soft", L("Not now", "ไว้ก่อน"), closeGS), send)); ok();
-    b.appendChild(migAlt(u)); return;
+    b.appendChild(el("p", "tnote", L("I send a short message with a secure upload link, and do the reminding. Nothing for you to prepare.", "ธุระเกิร์ลส่งข้อความสั้น ๆ พร้อมลิงก์อัปโหลดที่ปลอดภัย และติดตามให้เอง คุณไม่ต้องเตรียมอะไรค่ะ")));
+    b.appendChild(migExplain(u));
+    b.appendChild(migMore(u, { msg: true, pre: function(p){ pre = p; }, open: moreOpen })); return;
   }
-  b.appendChild(el("h4", "mgh", L(got + " of " + list.length + " received", "ได้รับ " + got + " จาก " + list.length)));
   var days = Math.floor((Date.now() - m.sentAt) / 864e5);
-  b.appendChild(el("p", "st-p", L("Asked " + migWho(u) + (days ? " " + days + (days === 1 ? " day ago" : " days ago") : " today") + ". I remind them on day 3 and day 7, and tell you only if it stalls. You can also add anything you already hold.",
-    "ขอ" + whoTh(u) + (days ? "เมื่อ " + days + " วันก่อน" : "วันนี้") + " ธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 และแจ้งคุณเฉพาะเมื่อเรื่องค้างนาน เอกสารที่มีอยู่แล้วเพิ่มเองได้เลยค่ะ")));
-  b.appendChild(migItems(u, true));
+  b = openGS(L("Nothing for you to do", "คุณไม่ต้องทำอะไร"), L("Waiting for " + migWho(u), "รอ" + whoTh(u).replace(/ $/, "")),
+    L("Asked " + (days ? days + (days === 1 ? " day ago" : " days ago") : "today") + ". I remind them on day 3 and day 7, and tell you only if it gets stuck.", "ขอไป" + (days ? "เมื่อ " + days + " วันก่อน" : "วันนี้") + " ธุระเกิร์ลจะเตือนให้ในวันที่ 3 และวันที่ 7 และแจ้งคุณเฉพาะเมื่อเรื่องค้างนานค่ะ"));
+  b.setAttribute("data-noi18n", "");
+  b.appendChild(migBar(u));
   b.appendChild(migReady(u));
+  var id = el("details", "mgd"); id.appendChild(el("summary", "", L("What they're sending", "รายการที่เขาจะส่งมา")));
+  id.appendChild(el("p", "tnote", L("Already have some of these? Add them yourself.", "มีบางรายการอยู่แล้ว? เพิ่มเองได้เลยค่ะ"))); id.appendChild(migItems(u, true)); id.open = keep; b.appendChild(id);
   b.appendChild(foot(btn("pill soft", L("Remind them now", "เตือนตอนนี้"), function(){ m.reminded = Date.now(); save(); toast(L("Reminder ready for " + migWho(u) + " (test build: nothing is sent).", "เตรียมข้อความเตือนถึง" + whoTh(u) + "แล้ว (รุ่นทดสอบ: ยังไม่ส่งจริง)")); }), btn("pill acc", L("Done", "เสร็จ"), closeGS)));
-  b.appendChild(migAlt(u));
+  b.appendChild(migMore(u, { open: moreOpen }));
   var tb2 = el("button", "alt", L("Test build: show me everything received", "รุ่นทดสอบ: ดูตอนได้รับครบแล้ว")); tb2.type = "button";
   tb2.addEventListener("click", function(){ list.forEach(function(i){ if (!m.items[i[0]]) m.items[i[0]] = { at: Date.now(), n: "" }; }); save(); paintAll(); openMig(); });
   b.appendChild(tb2);
 }
 function migAlt(u){
   var m = mig(u), k = migKind(u), a = el("button", "alt"); a.type = "button";
-  a.textContent = k === "firm" ? L("They can't help? Use my filed statements instead", "นักบัญชีช่วยไม่ได้? ใช้งบการเงินที่ยื่นแล้วแทน") : L("My accountant holds the books instead", "บัญชีอยู่กับนักบัญชีของฉันแทน");
+  a.textContent = k === "firm" ? L("Accountant can't help? Use the statements I filed", "นักบัญชีช่วยไม่ได้? ใช้งบการเงินที่ยื่นแล้วแทน") : L("My accountant has them instead", "ตัวเลขอยู่กับนักบัญชีของฉันแทน");
   a.addEventListener("click", function(){ if (k === "firm"){ m.filed = true; m.sentAt = 0; } else { m.books = "firm"; } save(); paintSync(u); openMig(); });
   return a;
 }
@@ -5458,9 +5500,9 @@ bsCard = function(u, B){
   bsCard0(u, B);
   var c = $("#m-bs"); if (!c) return;
   var h = $(".cardh", c); c.textContent = ""; c.classList.add("bsWait"); c.setAttribute("data-noi18n", "");
-  if (h){ var sub = $(".sub", h); if (sub) sub.textContent = L("Waiting for starting figures", "รอตัวเลขตั้งต้น"); c.appendChild(h); }
-  c.appendChild(el("p", "st-p", L("A balance sheet needs what the company owned and owed before ThuraGirl. I show it once ThuraGirl's auditor has confirmed those figures, so you never see a wrong one. Until then, profit covers this period only.", "งบแสดงฐานะการเงินต้องใช้ยอดที่บริษัทมีและเป็นหนี้ก่อนใช้ธุระเกิร์ล จึงจะแสดงเมื่อผู้สอบบัญชีของธุระเกิร์ลยืนยันตัวเลขแล้ว เพื่อไม่ให้เห็นงบที่ผิด ระหว่างนี้กำไรแสดงเฉพาะงวดนี้")));
-  var bt = btn("pill soft act", L("See what is missing", "ดูว่ายังขาดอะไร"), openMig); bt.style.justifySelf = "start"; c.appendChild(bt);
+  if (h){ var sub = $(".sub", h); if (sub) sub.textContent = L("Waiting for last year's numbers", "รอตัวเลขบัญชีปีที่แล้ว"); c.appendChild(h); }
+  c.appendChild(el("p", "st-p", L("This shows what the company owns and owes, so it needs last year's numbers. It appears once they are checked, so you never see a wrong one. Everything else works now.", "ส่วนนี้แสดงทรัพย์สินและหนี้สินของบริษัท จึงต้องใช้ตัวเลขบัญชีปีที่แล้ว จะแสดงเมื่อตรวจเสร็จ เพื่อไม่ให้เห็นตัวเลขที่ผิด ส่วนอื่นใช้ได้หมดแล้วค่ะ")));
+  var bt = btn("pill soft act", L("See progress", "ดูความคืบหน้า"), function(){ openMig(); }); bt.style.justifySelf = "start"; c.appendChild(bt);
 };
 
 /* the profile decides whether the month-end stock count is asked for */
@@ -5510,37 +5552,35 @@ paintSync = function(u){ paintSync0(u); try { paintNotices(u); } catch (e) {} };
 
 /* ── Settings: the business profile, and how the books are kept ── */
 function profCard(u, root){
-  var c = card(L("How your business works", "ธุรกิจของคุณทำงานอย่างไร")); c.setAttribute("data-noi18n", "");
-  c.appendChild(el("p", "st-p", L("This decides which income and cost lines you see first, which reminders you get and which tax checks run. The accounts underneath are the same for every company, so changing it never redoes your books.", "ส่วนนี้กำหนดว่าจะเห็นรายการรายได้และค่าใช้จ่ายใดก่อน ได้รับการแจ้งเตือนอะไร และตรวจภาษีเรื่องใด ผังบัญชีเบื้องหลังเหมือนกันทุกบริษัท การเปลี่ยนตรงนี้จึงไม่กระทบบัญชีที่ทำไปแล้ว")));
+  var c = card(L("About your business", "เกี่ยวกับธุรกิจของคุณ")); c.setAttribute("data-noi18n", "");
+  c.appendChild(el("p", "st-p", L("Change anything that is different. Your past records stay as they are.", "ตรงไหนไม่ใช่ แตะเปลี่ยนได้เลย รายการที่บันทึกไปแล้วไม่เปลี่ยนตามค่ะ")));
   c.appendChild(pfForm(u, function(){ paintSync(u); paintLines(); }));
   var lw = el("div", "pfl"); c.appendChild(lw);
+  /* only what was switched on from a "ThuraGirl noticed" card shows here: the rest is the answers above */
   function paintLines(){
-    lw.textContent = ""; lw.appendChild(el("span", "gsB-k", L("Lines you see first", "รายการที่เห็นก่อน")));
-    var ul = el("div", "pfl-l"), p = prof(u);
-    (PF_LINES[u.company.type] || PF_LINES.Other).forEach(function(x){ ul.appendChild(el("span", "", L(x[0], x[1]))); });
-    ul.appendChild(el("span", p.stock === "yes" ? "on" : "off", p.stock === "yes" ? L("Month-end stock count: on", "นับสต็อกสิ้นเดือน: เปิด") : L("Month-end stock count: off", "นับสต็อกสิ้นเดือน: ปิด")));
-    if (p.rent) ul.appendChild(el("span", "on", L("Rent withholding reminder: on", "เตือนหัก ณ ที่จ่ายค่าเช่า: เปิด")));
-    lw.appendChild(ul);
+    lw.textContent = ""; var p = prof(u);
+    if (p.rent){ var ul = el("div", "pfl-l"); ul.appendChild(el("span", "on", L("Monthly rent tax reminder: on", "เตือนหักภาษีค่าเช่าทุกเดือน: เปิด"))); lw.appendChild(ul); }
+    lw.hidden = !p.rent;
   }
   paintLines(); root.appendChild(c);
 }
 function booksCard(u, root){
   if (u.path !== "have") return;
-  var c = card(L("How your books are kept", "วิธีดูแลบัญชีของคุณ")), cn = u.setup.conn || {}, cur = cn.tgbooks ? "tg" : cn.flow ? "flow" : cn.peak ? "peak" : ""; c.setAttribute("data-noi18n", "");
+  var c = card(L("Who does your accounts", "ใครทำบัญชีให้คุณ")), cn = u.setup.conn || {}, cur = cn.tgbooks ? "tg" : cn.flow ? "flow" : cn.peak ? "peak" : ""; c.setAttribute("data-noi18n", "");
   var name = cur === "flow" ? "FlowAccount" : cur === "peak" ? "PEAK" : "";
   var sw = u.bkSwitch;
-  c.appendChild(el("p", "st-p", cur === "tg" ? L("ThuraGirl keeps your books. Nothing to sync.", "ธุระเกิร์ลดูแลบัญชีให้ ไม่ต้องเชื่อมต่อโปรแกรมใด")
-    : name ? L("In your own " + name + ". I write every entry there and compare the two each night.", "อยู่ใน " + name + " ของคุณ ธุระเกิร์ลบันทึกทุกรายการลงที่นั่นและเทียบยอดกันทุกคืน")
-    : L("Not chosen yet. Use your own accounting software, or let ThuraGirl keep the books.", "ยังไม่ได้เลือก ใช้โปรแกรมบัญชีของคุณเอง หรือให้ธุระเกิร์ลดูแลบัญชีให้ก็ได้")));
+  c.appendChild(el("p", "st-p", cur === "tg" ? L("ThuraGirl does them for you. Nothing to connect.", "ธุระเกิร์ลทำให้ทั้งหมด ไม่ต้องเชื่อมต่ออะไรค่ะ")
+    : name ? L("Kept in your " + name + ". ThuraGirl adds everything there and checks it each night.", "เก็บใน " + name + " ของคุณ ธุระเกิร์ลบันทึกทุกรายการลงที่นั่นและตรวจทุกคืน")
+    : L("Not chosen yet. ThuraGirl can do them, or connect FlowAccount or PEAK.", "ยังไม่ได้เลือก ให้ธุระเกิร์ลทำให้ หรือเชื่อมต่อ FlowAccount หรือ PEAK ก็ได้ค่ะ")));
   if (sw){
     var box = el("div", "mgx"); box.appendChild(el("span", "mgx-k", L("Switch in progress", "กำลังเปลี่ยน"))); box.appendChild(el("b", "", L("ThuraGirl keeps your books from " + migDate(sw.from), "ธุระเกิร์ลดูแลบัญชีตั้งแต่ " + migDate(sw.from))));
     box.appendChild(el("p", "", L("A full copy of your " + sw.name + " file is saved in your Files first. You can cancel " + sw.name + " any time after " + migDate(sw.end) + ". Not before.", "ธุระเกิร์ลจะเก็บสำเนาไฟล์ " + sw.name + " ทั้งหมดไว้ในเมนูไฟล์ก่อน ยกเลิก " + sw.name + " ได้ทุกเมื่อหลังวันที่ " + migDate(sw.end) + " อย่ายกเลิกก่อนนั้นนะคะ")));
     c.appendChild(box);
     var un = btn("pill soft act", L("Undo the switch", "ยกเลิกการเปลี่ยน"), function(){ delete u.bkSwitch; save(); renderSettings(); }); un.style.justifySelf = "start"; c.appendChild(un);
   } else if (name){
-    var b1 = btn("pill soft act", L("Let ThuraGirl keep the books instead", "ให้ธุระเกิร์ลดูแลบัญชีแทน"), function(){ openSwitch(name); }); b1.style.justifySelf = "start"; c.appendChild(b1);
+    var b1 = btn("pill soft act", L("Let ThuraGirl do them instead", "ให้ธุระเกิร์ลทำแทน"), function(){ openSwitch(name); }); b1.style.justifySelf = "start"; c.appendChild(b1);
   } else {
-    var b2 = btn("pill soft act", cur === "tg" ? L("Use my own software instead", "ใช้โปรแกรมบัญชีของฉันแทน") : L("Choose", "เลือก"), function(){ openConnect(false); }); b2.style.justifySelf = "start"; c.appendChild(b2);
+    var b2 = btn("pill soft act", cur === "tg" ? L("Use FlowAccount or PEAK instead", "ใช้ FlowAccount หรือ PEAK แทน") : L("Choose", "เลือก"), function(){ openConnect(false); }); b2.style.justifySelf = "start"; c.appendChild(b2);
   }
   root.appendChild(c);
 }
@@ -5569,18 +5609,33 @@ renderUpload = function(){
   renderUpload0();
   var u = me(), body = $("#up-body"); if (!u || !body || !migOn(u) || $(".upH", body)) return;
   var s = migStart(u), t = today(), from = s.d <= t ? s.d : t.slice(0, 8) + "01", h = el("div", "upH"); h.setAttribute("data-noi18n", "");
-  h.appendChild(el("b", "", L("Every company account, from " + migDate(from) + " to today", "ทุกบัญชีของบริษัท ตั้งแต่ " + migDate(from) + " ถึงวันนี้")));
-  h.appendChild(el("span", "", L("Optional: add the 12 months before too, so ThuraGirl knows your business better: your regular suppliers, recurring bills and last year's comparison. Those earlier months are for learning only.", "ถ้าสะดวก เพิ่มย้อนหลังอีก 12 เดือนด้วย ธุระเกิร์ลจะรู้จักธุรกิจของคุณดีขึ้น ทั้งซัพพลายเออร์ประจำ บิลที่จ่ายทุกเดือน และตัวเลขเทียบกับปีก่อน เดือนย้อนหลังใช้เพื่อเรียนรู้เท่านั้น")));
+  h.appendChild(el("b", "", L("Every company bank account, from " + migDate(from) + " to today", "ทุกบัญชีธนาคารของบริษัท ตั้งแต่ " + migDate(from) + " ถึงวันนี้")));
+  h.appendChild(el("span", "", L("Have the 12 months before too? Add them, and ThuraGirl learns your regular bills and suppliers faster. Optional.", "มีย้อนหลังอีก 12 เดือนไหม เพิ่มมาด้วยได้ ธุระเกิร์ลจะรู้จักบิลประจำและซัพพลายเออร์ของคุณเร็วขึ้น ไม่บังคับค่ะ")));
   body.insertBefore(h, body.firstChild);
 };
 /* the "Sync your books" step speaks to what the owner said at sign-up */
 function booksHint(u){
   var k = u.mig && u.mig.books;
-  return k === "flow" ? L("Connect your FlowAccount, or let ThuraGirl keep them", "เชื่อมต่อ FlowAccount ของคุณ หรือให้ธุระเกิร์ลทำให้")
-    : k === "peak" ? L("Connect your PEAK, or let ThuraGirl keep them", "เชื่อมต่อ PEAK ของคุณ หรือให้ธุระเกิร์ลทำให้")
-    : k === "firm" || k === "other" ? L("Let ThuraGirl keep them, or connect your accounting app", "ให้ธุระเกิร์ลทำให้ หรือเชื่อมต่อโปรแกรมบัญชีของคุณ")
-    : L("Your accounting app, or let ThuraGirl keep them", "โปรแกรมบัญชีของคุณ หรือให้ธุระเกิร์ลทำให้");
+  return k === "flow" || k === "peak" ? L("So everything stays in step with it", "ให้ข้อมูลตรงกันตลอด")
+    : L("ThuraGirl does it, or connect FlowAccount or PEAK", "ให้ธุระเกิร์ลทำให้ หรือเชื่อมต่อ FlowAccount หรือ PEAK");
 }
+/* the accounts row, named for what the owner said at sign-up. Hidden when ThuraGirl took it on by default. */
+function booksRow(u, on){
+  var k = u.mig && u.mig.books, nm = k === "flow" ? "FlowAccount" : k === "peak" ? "PEAK" : "";
+  if (on && u.mig && u.mig.autoBooks) return null;
+  return { k: "books", on: on, ic: "i-doc", t: nm ? L("Connect " + nm, "เชื่อมต่อ " + nm) : L("Choose who does your accounts", "เลือกว่าใครทำบัญชี"), m: booksHint(u), b: nm ? L("Connect", "เชื่อมต่อ") : L("Choose", "เลือก"), fn: function(){ openConnect(false); } };
+}
+/* the welcome block under the get-started card: one way in, so it stops repeating the upload and connect buttons */
+var paintEmpty0 = paintEmpty;
+paintEmpty = function(u){
+  paintEmpty0(u);
+  var e = $("#b-home .emptyB"); if (!e || gated(u) || syncDone(u)) return;
+  $$(".js-upload, .js-conn", e).forEach(function(x){ x.hidden = true; });
+  var p = $("p", e); if (p){ p.setAttribute("data-noi18n", ""); p.textContent = L("Your dashboard fills in once your bank is connected. Want a look first?", "แดชบอร์ดจะมีข้อมูลเมื่อเชื่อมต่อธนาคารแล้ว อยากดูตัวอย่างก่อนไหมคะ"); }
+};
+/* no pop-up right after sign-up while the get-started card is on Home: it asks the same thing */
+var maybeConnect0 = maybeConnect;
+maybeConnect = function(u){ if (u && u.justIn && !gated(u) && !syncDone(u)){ delete u.justIn; save(); return; } maybeConnect0(u); };
 
 /* ── start ── */
 buildSpark();

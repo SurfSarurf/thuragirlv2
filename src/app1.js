@@ -255,7 +255,7 @@ function renderAuth(){
     valid = function(){ return c.taxid.length === 13 && !taxTaken(c.taxid, u) && c.name.trim().length >= 2 && c.addr.trim().length >= 5; };
     form.appendChild(nextBtn("Continue")); syncT();
   } else if (key === "type"){
-    head("What kind of business?", "So I can pick the right tax forms, accounts and vendor categories for you.");
+    head("What kind of business?", "So I know what to look out for. Pick the closest one.");
     var grid = el("div", "ob-types");
     TYPES.forEach(function(t){
       var b = el("button", "ob-type"); b.type = "button"; b.setAttribute("aria-pressed", String(u.company.type === t[0]));

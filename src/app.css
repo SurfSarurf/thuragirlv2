@@ -1420,3 +1420,20 @@ html.night .ntB{box-shadow:0 0 0 1px var(--m-line)}
 .bsB.bsWait{display:grid;gap:12px}
 .su-a .pfs{margin-bottom:6px}
 @media print{.ntB{display:none!important}}
+/* onboarding made simpler (30 Nov 2026): quiet "More options", a received bar, a label on "What works now" */
+.mgr-k{padding:12px 0 2px}
+.mgd summary{display:flex;align-items:center;gap:6px}
+.mgd summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.mgd[open] > summary::after{transform:rotate(-135deg) translate(-2px,0)}
+.mgMore{margin-top:14px;padding-top:8px;border-top:1px solid var(--m-line)}
+.mgMore-b{display:grid;gap:10px;padding-top:6px}
+.mgMore-b .alt{justify-self:start;margin:0}
+.mgMore-b .ob-row{flex-wrap:wrap}
+.mgMore-b .ob-row .tx{min-width:min(100%,200px);flex:1;display:grid;gap:2px}
+.mgMore-b .ob-row .tx b{font-size:13.5px;color:var(--m-ink)}
+.mgMore-b .ob-row .tx span{font-size:12.5px;color:var(--m-mute)}
+.mgBar{display:grid;gap:8px;margin:4px 0 8px}
+.mgBar b{font:700 14px var(--font-display);color:var(--m-ink)}
+.mgBar .gsB-bar{height:6px;border-radius:6px;background:var(--m-soft);overflow:hidden}
+.mgBar .gsB-bar i{display:block;height:100%;background:var(--m-accent);border-radius:6px}
+#gs .mgx{margin-top:14px}
