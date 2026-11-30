@@ -2240,10 +2240,8 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 .popB>.me[hidden]+.tgm{padding-right:26px}
 /* audit pass: an empty list showed as a grey bar (Team with no staff yet) */
 .ob-rows:empty{display:none}
-<<<<<<< HEAD
 /* audit pass: company initials sat 2px left of centre in the round button on phones */
 #b-co.co{justify-content:center}
-=======
 /* folded cards: one plain line, the whole card on tap */
 .fcard:not(.open) > :not(.fold-h){display:none!important}
 .fcard.open > .fold-h .sub{display:none}
@@ -2266,6 +2264,5 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 /* audit, 30 Nov: nothing cut off in the Home strip on the narrowest phones; comfortable tap height for small links and the period switch */
 @container stage (max-width:374px){ .tb-tx small{white-space:normal;overflow:visible;text-overflow:clip} }
 @container stage (max-width:600px){ .lnk,.mb-more{min-height:40px} .per button{min-height:36px} }
->>>>>>> origin/main
 
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
