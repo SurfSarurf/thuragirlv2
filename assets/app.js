@@ -3743,6 +3743,15 @@ function syncHead(u, nx){
   if (!nx || nx.k === "mig") return migHead(u);
   return nx.k === "bank" ? L("Connect your bank to get started", "เชื่อมต่อธนาคารเพื่อเริ่มต้น") : nx.k === "setup" ? L("Next: finish setting up your company", "ต่อไป: ตั้งค่าบริษัทให้เสร็จ") : nx.k === "books" ? L("Next: " + nx.t.charAt(0).toLowerCase() + nx.t.slice(1), "ต่อไป: " + nx.t) : L("Add your sales apps", "เพิ่มแอปขาย");
 }
+/* Finance and the Brief keep their own content on top: there the card is one line with the next step. The full card lives on Home. */
+function syncMini(u){
+  var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, nx = S.filter(function(x){ return !x.on && x.k !== "sales"; })[0];
+  var c = el("section", "gsB gsB-mini"), tx = el("div", "tx"); c.setAttribute("data-noi18n", "");
+  tx.appendChild(el("span", "gsB-k", L("Get started · " + n + " of " + S.length, "เริ่มต้นใช้งาน · " + n + " จาก " + S.length)));
+  tx.appendChild(el("b", "", syncHead(u, nx)));
+  c.appendChild(tx); if (nx) c.appendChild(btn("pill acc act", nx.b, nx.fn));
+  return c;
+}
 function syncCard(u){
   var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, c = el("section", "gsB"); c.setAttribute("data-noi18n", "");
   var old = Date.now() - coBorn(u) > 864e5;
@@ -3777,7 +3786,7 @@ function paintSync(u){
     var ep = $(".emptyP", pg);
     // no data yet: the card sits inside the empty state, under its line, in place of the upload button
     if (!u.hasData && ep){ var pp = $("p", ep); ep.insertBefore(syncCard(u), pp ? pp.nextSibling : ep.firstChild); $$(".js-upload", ep).forEach(function(x){ x.hidden = true; }); }
-    else pg.insertBefore(syncCard(u), pg.firstChild);
+    else pg.insertBefore(syncMini(u), pg.firstChild);
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
@@ -5965,16 +5974,45 @@ renderUpload = function(){
 /* 2. Company setup: two plain questions and one photo. Connections are their own steps on the card. */
 var setupLeft0 = setupLeft;
 setupLeft = function(u){ return u.path === "have" ? (u.setup.vat && u.setup.sso ? 0 : 1) + (u.setup.verify ? 0 : 1) : setupLeft0(u); };
+/* ThuraGirl answers what she can herself: VAT from the Revenue Department's list (test build: the sample company only), social security from what the owner said about staff */
+var setupAsk = false, calmNote = true;
+function setupGuess(u){ var st = prof(u).staff, known = !!(u.company && DBDDEMO[u.company.taxid]); return { vat: known ? "Yes" : "", sso: st === "none" ? "No" : st ? "Yes" : "" }; }
+/* the same two questions wherever they show (setup, Settings): plain words, the official name in small brackets */
+vatRows = function(u, again){
+  var r = el("div", "ob-rows"); r.setAttribute("data-noi18n", "");
+  r.appendChild(qrow(L("Is the company registered for VAT? (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้วใช่ไหม (ภ.พ.20)"), u.setup.vat === "Check" ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้ว"), ["Yes", "No"], u.setup.vat, function(v){ u.setup.vat = v; save(); again(); }));
+  r.appendChild(qrow(L("Do you pay social security for staff? (SSO)", "จ่ายประกันสังคมให้พนักงานอยู่ใช่ไหม (สปส.)"), u.setup.sso === "Check" ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if you have staff on a salary.", "ถ้ามีพนักงานประจำ ปกติคือจ่ายอยู่"), ["Yes", "No"], u.setup.sso, function(v){ u.setup.sso = v; save(); again(); }));
+  return techSmall(r);
+};
 var renderSetup0 = renderSetup;
 renderSetup = function(){
   var u = me(); if (!u || u.path !== "have") return renderSetup0();
   var b = $("#st-body"), again = function(){ renderSetup(); paintSetup(); setCount(); paintSync(u); }; b.textContent = "";
   var n = setupLeft(u), sub = $("#st-sub"); sub.setAttribute("data-noi18n", "");
   sub.textContent = n ? L("Two quick things, then your company is set.", "อีกแค่ 2 เรื่องสั้น ๆ บริษัทของคุณก็พร้อมค่ะ") : L("All done. You can change these in Settings.", "เรียบร้อยแล้ว เปลี่ยนได้ในการตั้งค่าค่ะ");
-  var s1 = stSec(L("Tax and staff", "ภาษีและพนักงาน"), "", !!(u.setup.vat && u.setup.sso)), r = el("div", "ob-rows");
-  r.appendChild(qrow(L("Is the company registered for VAT? (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้วใช่ไหม (ภ.พ.20)"), L("Yes if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้ว"), ["Yes", "No"], u.setup.vat, function(v){ u.setup.vat = v; save(); again(); }));
-  r.appendChild(qrow(L("Do you pay social security for staff? (SSO)", "จ่ายประกันสังคมให้พนักงานอยู่ใช่ไหม (สปส.)"), L("Yes if you have staff on a salary.", "ถ้ามีพนักงานประจำ ปกติคือจ่ายอยู่"), ["Yes", "No"], u.setup.sso, function(v){ u.setup.sso = v; save(); again(); }));
-  s1.appendChild(techSmall(r)); b.appendChild(s1);
+  var answered = !!(u.setup.vat && u.setup.sso), g = setupGuess(u), found = !answered && g.vat && g.sso && !setupAsk;
+  if (n) sub.textContent = found ? L("I checked what I could. One tap and one photo, then your company is set.", "ธุระเกิร์ลตรวจให้แล้วเท่าที่ทำได้ แตะยืนยัน 1 ครั้ง กับรูปอีก 1 รูป บริษัทของคุณก็พร้อมค่ะ") : sub.textContent;
+  var s1 = stSec(found ? L("What ThuraGirl found", "สิ่งที่ธุระเกิร์ลตรวจพบ") : L("Tax and staff", "ภาษีและพนักงาน"), "", answered); s1.setAttribute("data-noi18n", "");
+  if (found){
+    var w = el("div", "mgi stF");
+    [[g.vat === "Yes" ? L("Your company is registered for VAT (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้ว (ภ.พ.20)") : L("Your company is not registered for VAT (ภ.พ.20)", "บริษัทยังไม่ได้จดทะเบียน VAT (ภ.พ.20)"), L("From the Revenue Department's list.", "ตรวจจากรายชื่อของกรมสรรพากร")],
+     [g.sso === "Yes" ? L("You pay social security for your staff (SSO)", "บริษัทจ่ายประกันสังคมให้พนักงาน (สปส.)") : L("No social security to pay yet (SSO)", "ยังไม่ต้องจ่ายประกันสังคม (สปส.)"), g.sso === "Yes" ? L("Because you told me you have staff.", "เพราะคุณบอกว่ามีพนักงาน") : L("Because you told me you have no staff.", "เพราะคุณบอกว่าไม่มีพนักงาน")]].forEach(function(x){
+      var r0 = el("div", "mgi-r num"); r0.innerHTML = '<i><svg class="i"><use href="#i-check"/></svg></i>'; var t = el("div", "tx"); t.appendChild(el("b", "", x[0])); t.appendChild(el("span", "", x[1])); r0.appendChild(t); w.appendChild(r0);
+    });
+    s1.appendChild(techSmall(w));
+    var ok = btn("pill acc stF-ok", L("Yes, that's right", "ใช่ ถูกต้อง"), function(){ u.setup.vat = g.vat; u.setup.sso = g.sso; save(); again(); });
+    var no = el("button", "alt stF-no", L("Something is different", "มีบางอย่างไม่ตรง")); no.type = "button"; no.addEventListener("click", function(){ setupAsk = true; again(); });
+    var acts = el("div", "stF-a"); acts.appendChild(ok); acts.appendChild(no); s1.appendChild(acts);
+    if (calmNote) s1.appendChild(el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "รุ่นทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")));
+  } else {
+    s1.appendChild(vatRows(u, again));
+    if (!answered){
+      var ns = el("button", "alt stF-no", L("Not sure? Leave it to ThuraGirl. I check and tell you.", "ไม่แน่ใจใช่ไหม ปล่อยให้ธุระเกิร์ลตรวจให้ แล้วจะแจ้งผลค่ะ")); ns.type = "button";
+      ns.addEventListener("click", function(){ u.setup.vat = u.setup.vat || g.vat || "Check"; u.setup.sso = u.setup.sso || g.sso || "Check"; save(); again(); toast(L("Left with me. I check and tell you.", "ธุระเกิร์ลรับไปตรวจให้ แล้วจะแจ้งผลนะคะ")); });
+      s1.appendChild(ns);
+    }
+  }
+  b.appendChild(s1);
   var s3 = stSec(L("Show the company is yours", "ยืนยันว่าเป็นบริษัทของคุณ"), "", !!u.setup.verify), vb = verifyBlock(u, again);
   while (vb.firstChild) s3.appendChild(vb.firstChild);
   var p = $(".st-p", s3); if (p){ p.setAttribute("data-noi18n", ""); p.textContent = L("One photo of your company certificate (from DBD). It stops anyone else opening your company here.", "ถ่ายรูปหนังสือรับรองบริษัท 1 รูป (จากกรมพัฒน์ฯ) เพื่อไม่ให้คนอื่นเปิดบริษัทของคุณที่นี่ได้"); }
@@ -6036,6 +6074,33 @@ paintSync = function(u){ u = u || me(); paintSync1(u); if (!u) return; var was =
 /* no pop-up right after sign-up while the get-started card is on Home: it asks the same thing */
 var maybeConnect0 = maybeConnect;
 maybeConnect = function(u){ if (u && u.justIn && !gated(u) && !syncDone(u)){ delete u.justIn; save(); return; } maybeConnect0(u); };
+
+/* ── Settings > Company: long cards fold to one line that opens on tap ── */
+var SETFOLD = {};
+function foldCard(c, key, sub){
+  var h = c.querySelector("h2"); if (!h) return;
+  var open = !!SETFOLD[key], hb = el("button", "ct-head"), ht = el("div", "ct-ht"), body = el("div", "setfold");
+  hb.type = "button"; hb.setAttribute("aria-expanded", String(open));
+  while (h.nextSibling) body.appendChild(h.nextSibling);
+  ht.appendChild(h); var sb = el("div", "sub", sub); sb.setAttribute("data-noi18n", ""); ht.appendChild(sb);
+  hb.appendChild(ht); hb.insertAdjacentHTML("beforeend", '<svg class="i ct-chev"><use href="#i-chev"/></svg>');
+  c.appendChild(hb); c.appendChild(body); c.classList.add("ctB", "setF"); c.classList.toggle("open", open); body.hidden = !open;
+  hb.addEventListener("click", function(){ open = SETFOLD[key] = !open; hb.setAttribute("aria-expanded", String(open)); c.classList.toggle("open", open); body.hidden = !open; });
+}
+var profCard1 = profCard;
+profCard = function(u, root){
+  profCard1(u, root); var c = root.lastElementChild, p = prof(u);
+  var w = PF_WHERE.filter(function(x){ return (p.where || []).indexOf(x[0]) >= 0; }).map(function(x){ return L(x[1], x[2]); });
+  foldCard(c, "prof", w.length ? w.join(" · ") : L("Tap to see or change your answers", "แตะเพื่อดูหรือเปลี่ยนคำตอบ"));
+};
+var recordsCard0 = recordsCard;
+recordsCard = function(u, root){
+  recordsCard0(u, root); var c = root.lastElementChild, R = u.path === "new" ? null : u.records;
+  /* stays open while there is something to do: nothing pulled yet, or lines still to confirm */
+  if (!c || !R || R.miss || !R.ok) return;
+  var d = (R.directors || []).length, h = (R.holders || []).length;
+  foldCard(c, "recs", L(d + (d === 1 ? " director" : " directors") + " · " + h + (h === 1 ? " shareholder" : " shareholders"), "กรรมการ " + d + " คน · ผู้ถือหุ้น " + h + " คน"));
+};
 /* ── Audit pass, 30 Nov 2026: small fixes found while walking every screen. Kept in one place so they are easy to review. ── */
 (function(){
   var add = {

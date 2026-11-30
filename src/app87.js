@@ -15,6 +15,15 @@ function syncHead(u, nx){
   if (!nx || nx.k === "mig") return migHead(u);
   return nx.k === "bank" ? L("Connect your bank to get started", "เชื่อมต่อธนาคารเพื่อเริ่มต้น") : nx.k === "setup" ? L("Next: finish setting up your company", "ต่อไป: ตั้งค่าบริษัทให้เสร็จ") : nx.k === "books" ? L("Next: " + nx.t.charAt(0).toLowerCase() + nx.t.slice(1), "ต่อไป: " + nx.t) : L("Add your sales apps", "เพิ่มแอปขาย");
 }
+/* Finance and the Brief keep their own content on top: there the card is one line with the next step. The full card lives on Home. */
+function syncMini(u){
+  var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, nx = S.filter(function(x){ return !x.on && x.k !== "sales"; })[0];
+  var c = el("section", "gsB gsB-mini"), tx = el("div", "tx"); c.setAttribute("data-noi18n", "");
+  tx.appendChild(el("span", "gsB-k", L("Get started · " + n + " of " + S.length, "เริ่มต้นใช้งาน · " + n + " จาก " + S.length)));
+  tx.appendChild(el("b", "", syncHead(u, nx)));
+  c.appendChild(tx); if (nx) c.appendChild(btn("pill acc act", nx.b, nx.fn));
+  return c;
+}
 function syncCard(u){
   var S = syncSteps(u), n = S.filter(function(x){ return x.on; }).length, c = el("section", "gsB"); c.setAttribute("data-noi18n", "");
   var old = Date.now() - coBorn(u) > 864e5;
@@ -49,7 +58,7 @@ function paintSync(u){
     var ep = $(".emptyP", pg);
     // no data yet: the card sits inside the empty state, under its line, in place of the upload button
     if (!u.hasData && ep){ var pp = $("p", ep); ep.insertBefore(syncCard(u), pp ? pp.nextSibling : ep.firstChild); $$(".js-upload", ep).forEach(function(x){ x.hidden = true; }); }
-    else pg.insertBefore(syncCard(u), pg.firstChild);
+    else pg.insertBefore(syncMini(u), pg.firstChild);
   });
   // a gentle reminder, once a day, from the day after sign-up
   var dk = iso(new Date());
