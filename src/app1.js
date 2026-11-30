@@ -121,7 +121,7 @@ var TYPES = [["Restaurant","rest"],["Retail / Shopfront","shop"],["Online / E-co
 var TAKEN = "0105537000123";
 var DEMO = { "0105561023456": { name: "Bangkok Bites Co., Ltd.", addr: "88/12 Sukhumvit Soi 31, Watthana, Bangkok 10110" } };
 var draft = { name: "", email: "", pw: "", agree: false }, suStep = 0, suMoved = false, authMode = "signup";
-function suSteps(u){ return (u && u.path === "new") ? ["account", "fork", "four"] : ["account", "fork", "taxid", "type"]; }
+function suSteps(u){ return (u && u.path === "new") ? ["account", "fork", "four", "type", "how"] : ["account", "fork", "taxid", "type", "how", "books"]; }
 function taxTaken(id, self){
   if (id === TAKEN) return true;
   for (var k in db.users) if (db.users[k] !== self && db.users[k].company && db.users[k].company.taxid === id) return true;
@@ -222,7 +222,7 @@ function renderAuth(){
     form.appendChild(el("p", "tnote", "Test build: your details stay in this browser and are not sent anywhere. Please use a made-up password."));
   } else if (key === "fork"){
     head("Do you already have a company, " + first(u) + "?", "Either way, I handle the paperwork.");
-    [["have", "Yes, it is registered", "I set it up from your 13-digit tax ID."], ["new", "Not yet", "I register one for you with DBD. It is included in every plan."]].forEach(function(o){
+    [["have", "Yes, it is registered", "I set it up from your 13-digit tax ID."], ["new", "Not yet", "I register one for you with DBD. Free on the annual plan."]].forEach(function(o){
       var b = el("button", "su-choice"); b.type = "button";
       b.appendChild(el("b", "", o[1])); b.appendChild(el("span", "", o[2]));
       b.insertAdjacentHTML("beforeend", '<svg class="i su-chev"><use href="#i-chevr"/></svg>');
@@ -255,7 +255,7 @@ function renderAuth(){
     valid = function(){ return c.taxid.length === 13 && !taxTaken(c.taxid, u) && c.name.trim().length >= 2 && c.addr.trim().length >= 5; };
     form.appendChild(nextBtn("Continue")); syncT();
   } else if (key === "type"){
-    head("Last one. What kind of business?", "So I can pick the right tax forms, accounts and vendor categories for you.");
+    head("What kind of business?", "So I can pick the right tax forms, accounts and vendor categories for you.");
     var grid = el("div", "ob-types");
     TYPES.forEach(function(t){
       var b = el("button", "ob-type"); b.type = "button"; b.setAttribute("aria-pressed", String(u.company.type === t[0]));
@@ -276,7 +276,9 @@ function renderAuth(){
     });
     form.appendChild(rows);
     valid = function(){ return !!(u.four.foreign && u.four.licence && u.four.premises && u.four.thaiid); };
-    form.appendChild(nextBtn("Take me in"));
+    form.appendChild(nextBtn("Continue"));
+  } else if (key === "how" || key === "books"){
+    valid = obStep(key, u, { head: head, qt: qt, form: form, nextBtn: nextBtn, check: function(){ check(); }, next: function(){ suGo(1); } }) || valid;
   }
   form.addEventListener("submit", function(ev){ ev.preventDefault(); if (valid()) submit(); });
   check();
