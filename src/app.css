@@ -1503,3 +1503,7 @@ html.night .st-sec .stF-no{color:#8ED9D0}
 /* the two buttons at the foot of a sheet: a long label (Thai especially) wraps inside its button instead of spilling out of it */
 .shB-f .pill{white-space:normal;min-width:0;line-height:1.25;text-align:center;text-wrap:balance}
 .shB-f{align-items:stretch}
+/* audit pass: the first chat line ran under the close button when it filled the row */
+.popB>.me[hidden]+.tgm{padding-right:26px}
+/* audit pass: an empty list showed as a grey bar (Team with no staff yet) */
+.ob-rows:empty{display:none}

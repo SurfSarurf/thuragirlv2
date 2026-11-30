@@ -137,7 +137,7 @@ function taxCard(u, B){
   var h = el("div", "cardh"); h.appendChild(el("h2", "", L("Taxes", "ภาษี"))); var tt = el("span", "tot num", baht(due)); h.appendChild(tt);
   h.appendChild(el("div", "sub", L("Still to pay, each tax below", "ยอดที่ยังต้องจ่าย แยกตามภาษีด้านล่าง"))); c.appendChild(h);
   var steps = el("div", "tx-steps"); ["estimated", "confirmed", "filed", "paid"].forEach(function(s, i){ steps.appendChild(stChip(s)); if (i < 3) steps.appendChild(el("i", "tx-ar")); }); c.appendChild(steps);
-  var ul = el("ul", "txl"), paid = T.list.filter(function(f){ return f.st === "paid"; });
+  var ul = el("ul", "txl"), _r = ul.setAttribute("role", "group"), paid = T.list.filter(function(f){ return f.st === "paid"; });
   function row(f){
     var li = el("li", "tap"); li.tabIndex = 0; li.setAttribute("role", "button");
     var tx = el("div"), nb = el("b", "", L(f.name, TAX_TH[f.name] || f.name)); nb.appendChild(el("span", "tech", " (" + formTx(f) + ")")); tx.appendChild(nb);
@@ -153,7 +153,7 @@ function taxCard(u, B){
   if (paid.length){
     var dl = el("details", "txpaid"), sm = el("summary"), pt = paid.reduce(function(s, f){ return s + f.amt; }, 0);
     sm.appendChild(el("span", "", L("Paid", "จ่ายแล้ว") + " · " + paid.length + L(paid.length === 1 ? " filing" : " filings", " แบบ"))); sm.appendChild(el("b", "num", baht(pt))); dl.appendChild(sm);
-    var pu = el("ul", "txl"); paid.forEach(function(f){ pu.appendChild(row(f)); }); dl.appendChild(pu); c.appendChild(dl);
+    var pu = el("ul", "txl"); pu.setAttribute("role", "group"); paid.forEach(function(f){ pu.appendChild(row(f)); }); dl.appendChild(pu); c.appendChild(dl);
   }
 }
 function taxSheet(u, f){
@@ -165,7 +165,7 @@ function taxSheet(u, f){
   var ul = el("ul", "shB-l");
   function li(a, v){ var x = el("li"); x.appendChild(el("span", "", a)); x.appendChild(el("b", "num", v)); ul.appendChild(x); }
   if (f.k === "vat"){ li(L("VAT on your sales (output)", "ภาษีขาย"), baht(f.out)); li(L("VAT on your purchases (input)", "ภาษีซื้อ"), "−" + baht(f.in)); }
-  li(L("Amount", "ยอดเงิน"), baht(f.amt)); li(f.st === "paid" ? L("Paid on", "จ่ายเมื่อ") : L("Due", "ครบกำหนด"), f.st === "paid" ? niceY(f.paidOn) : niceY(f.due));
+  li(L("Amount", "ยอดเงิน"), baht(f.amt)); li(f.st === "paid" ? L("Paid on", "จ่ายเมื่อ") : L("Due", "ครบกำหนด"), L(niceY(f.st === "paid" ? f.paidOn : f.due), dates(niceY(f.st === "paid" ? f.paidOn : f.due))));
   b.appendChild(ul);
   if (f.k === "pnd50") b.appendChild(el("p", "tnote", L("An estimate from this year's profit so far, at SME rates (0% on the first ฿300,000, then 15% up to ฿3M, 20% above). Half-year PND.51 is due in August.", "ประมาณการจากกำไรปีนี้ถึงตอนนี้ ตามอัตรา SME (0% สำหรับ 300,000 บาทแรก 15% ถึง 3 ล้านบาท และ 20% ส่วนที่เกิน) แบบ ภ.ง.ด.51 ครึ่งปีครบกำหนดเดือนสิงหาคม")));
   b.appendChild(foot(btn("pill soft", L("Close", "ปิด"), closeGS)));

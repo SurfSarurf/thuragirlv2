@@ -60,8 +60,8 @@ function dateUI(inp, o){
       }
       pop.appendChild(g);
       var ft = el("div", "dp-f");
-      if (ok(t)) ft.appendChild(btn("lnk", "Today", function(){ set(t); }));
-      if (inp.value && !o.required) ft.appendChild(btn("lnk", "Clear", function(){ set(""); }));
+      if (ok(t)) ft.appendChild(btn("lnk", L("Today", "วันนี้"), function(){ set(t); }));
+      if (inp.value && !o.required) ft.appendChild(btn("lnk", L("Clear", "ล้าง"), function(){ set(""); }));
       pop.appendChild(ft);
       if (focusSel !== false) setTimeout(function(){ try { (selBtn || $(".dp-d:not([disabled])", pop)).focus({ preventScroll: true }); } catch (e) {} }, 0);
     }

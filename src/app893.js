@@ -370,7 +370,7 @@ openPayroll = function(){
     var paid = RUN.paid, bank = hrEnsure(u).set.bank;
     b.appendChild(el("p", "okt", L("Approved " + ago(done, true) + (paid ? ". Marked as paid." : "."), "อนุมัติแล้ว" + (paid ? " และทำเครื่องหมายว่าจ่ายแล้ว" : ""))));
     var fileB = btn("pill soft act", L("Download the " + bank + " file", "ดาวน์โหลดไฟล์ " + bank), function(){ bankFile(u, R, bank); }, "i-up");
-    var paidB = btn("pill acc", paid ? L("Close", "ปิด") : L("Mark as paid", "ทำเครื่องหมายว่าจ่ายแล้ว"), function(){ if (!paid){ RUN.paid = Date.now(); save(); toast(L("Payroll marked as paid. ThuraGirl matches it to the bank statement.", "ทำเครื่องหมายว่าจ่ายแล้ว ธุระเกิร์ลจะจับคู่กับสเตทเมนต์ให้")); } closeGS(); refresh(); });
+    var paidB = btn("pill acc", paid ? L("Close", "ปิด") : L("Mark as paid", "บันทึกว่าจ่ายแล้ว"), function(){ if (!paid){ RUN.paid = Date.now(); save(); toast(L("Payroll marked as paid. ThuraGirl matches it to the bank statement.", "ทำเครื่องหมายว่าจ่ายแล้ว ธุระเกิร์ลจะจับคู่กับสเตทเมนต์ให้")); } closeGS(); refresh(); });
     b.appendChild(el("p", "tnote", L("Upload the file in " + bank + "'s business banking. The bank pays everyone in one batch. ThuraGirl never moves money.", "อัปโหลดไฟล์ในบริการธนาคารธุรกิจของ " + bank + " ธนาคารจะโอนให้ทุกคนในครั้งเดียว ธุระเกิร์ลไม่ได้โอนเงินเอง")));
     b.appendChild(foot(fileB, paidB)); return;
   }

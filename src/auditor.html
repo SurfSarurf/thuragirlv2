@@ -4,7 +4,7 @@
 <style>
   /* Layout: a work desk. Queue of companies on the left, the selected company's document checklist on the right. */
   :root{
-    --bg:#F4F5F5; --surface:#FFFFFF; --soft:#EFF1F1; --ink:#0F1514; --mute:#667270; --line:#E2E6E5; --accent:#0FBFB6; --accent-ink:#04201D; --hint:#067A73; --tint:#E3F6F4;
+    --bg:#F4F5F5; --surface:#FFFFFF; --soft:#EFF1F1; --ink:#0F1514; --mute:#5F6B69; --line:#E2E6E5; --accent:#0FBFB6; --accent-ink:#04201D; --hint:#067A73; --tint:#E3F6F4;
     --bad:#C92342; --bad-bg:#FCE9ED; --warn:#96590A; --warn-bg:#FBEFD9; --shadow:0 12px 34px rgba(15,21,20,.10);
     --font:"Manrope","Anuphan","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif; --num:"DM Sans","Anuphan","Noto Sans Thai","Manrope",system-ui,sans-serif;
   }
@@ -82,7 +82,7 @@
   .co[aria-current="true"] .fs{background:var(--surface)}
   @media (hover:hover) and (pointer:fine){ .co:hover .fs{background:var(--surface)} }
   .fs::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-  .fs.done{color:var(--hint)} .fs.miss{color:var(--bad)} .fs.ask{color:var(--warn)} .fs.na{opacity:.55} .fs.na::before{display:none}
+  .fs.done{color:var(--hint)} .fs.miss{color:var(--bad)} .fs.ask{color:var(--warn)} .fs.na{color:var(--mute);font-weight:500} .fs.na::before{display:none}
   .none{padding:28px 12px;text-align:center;color:var(--mute);font-size:14px}
 
   .dh{display:grid;gap:12px;padding:4px 6px 14px}

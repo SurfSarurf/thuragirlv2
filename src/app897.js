@@ -5,11 +5,29 @@
     "Tap again to delete": "แตะอีกครั้งเพื่อลบ", "Receipt": "ใบเสร็จ", "just now": "เมื่อสักครู่"
   };
   for (var k in add) TH[k] = add[k];
+  /* Thai button labels that were longer than their buttons on a phone */
+  TH["Mark as paid"] = "บันทึกว่าจ่ายแล้ว"; TH["Printable invoice"] = "พิมพ์ใบแจ้งหนี้"; TH["Mark as unpaid"] = "ยกเลิกว่าจ่ายแล้ว"; TH["Send invoice"] = "ส่งใบแจ้งหนี้";
+  TH["Check your company records"] = "ตรวจข้อมูลบริษัท"; TH["Takes a minute"] = "ใช้เวลาไม่นาน"; TH["Check"] = "ตรวจ";
+  TH["Directors and shareholders from DBD"] = "กรรมการและผู้ถือหุ้นจากกรมพัฒน์ฯ"; TH["DBD didn't find them. Add them in Settings"] = "กรมพัฒน์ฯ ไม่พบข้อมูล เพิ่มเองได้ในตั้งค่า";
+  TH["Tap again to erase everything"] = "แตะอีกครั้งเพื่อลบทั้งหมด"; TH["You confirmed these just now."] = "ยืนยันข้อมูลเมื่อสักครู่";
+  RULES.unshift([/^(฿[\d,]+)\. A photo or PDF of the receipt or tax invoice\.$/, "$1 รูปถ่ายหรือ PDF ของใบเสร็จหรือใบกำกับภาษี"]);
+  RULES.unshift(
+    [/^Paid on (\d{1,2} [A-Z][a-z]{2} \d{4})\.$/, function(m){ return "จ่ายแล้วเมื่อ " + dates(m[1]); }],
+    [/^Paid on (\d{1,2} [A-Z][a-z]{2} \d{4})\. I found the payment in your bank statement\.$/, function(m){ return "จ่ายแล้วเมื่อ " + dates(m[1]) + " พบรายการรับเงินในสเตทเมนต์ธนาคารแล้วค่ะ"; }],
+    [/^Payment slip filed: (.+)\.$/, "เก็บสลิปแล้ว: $1"]
+  );
+  /* invoice status line: "Due in 15 days." stayed English because of the full stop */
+  var DUE = "(Due in \\d+ days?|Due today|\\d+ days? late)";
+  RULES.unshift(
+    [new RegExp("^" + DUE + "\\.$"), function(m){ return T(m[1]); }],
+    [new RegExp("^" + DUE + "\\. Reminder sent (.+)\\.$"), function(m){ return T(m[1]) + " ส่งข้อความทวงแล้วเมื่อ " + T(m[2]); }]
+  );
   /* "3 minutes ago" and friends had no Thai at all */
   var UNIT = { minute: "นาที", hour: "ชั่วโมง", day: "วัน", m: "นาที", h: "ชม.", d: "วัน" };
   function agoTh(x){ if (x === "just now") return "เมื่อสักครู่"; var m = /^(\d+) ?(minute|hour|day|m|h|d)s? ago$/.exec(x); return m ? m[1] + " " + UNIT[m[2]] + "ที่แล้ว" : x; }
   var AGO = "(just now|\\d+ ?(?:minute|hour|day|m|h|d)s? ago)";
   var VERB = { "uploaded": "อัปโหลด", "Uploaded": "อัปโหลด", "Last uploaded": "อัปโหลดล่าสุด", "Requested": "ขอไว้", "Added": "เพิ่ม", "Approved": "อนุมัติ", "last used": "ใช้ล่าสุด" };
+  RULES.unshift([new RegExp("^You confirmed these " + AGO + "\\.$"), function(m){ return "ยืนยันข้อมูลแล้ว " + agoTh(m[1]); }]);
   RULES.unshift(
     [new RegExp("^" + AGO + "$"), function(m){ return agoTh(m[1]); }],
     [new RegExp("^(uploaded|Uploaded|Last uploaded|Requested|Added|Approved|last used) " + AGO + "\\.?$"), function(m){ return VERB[m[1]] + "เมื่อ " + agoTh(m[2]).replace(/^เมื่อ/, ""); }],

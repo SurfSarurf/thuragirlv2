@@ -183,7 +183,7 @@ function profileCard(u, root){
   g.appendChild(fld("What I call you", u.nick || first(u), { saved: 1, on: function(v){ u.nick = v.trim(); save(); } }));
   g.appendChild(fld("Email", u.email, { ro: 1 }));
   g.appendChild(fld("Phone", u.phone || "", { saved: 1, mode: "tel", ph: "081 234 5678", on: function(v, inp){ inp.value = v.replace(/[^\d+ ]/g, ""); u.phone = inp.value; save(); return u.phone && u.phone.replace(/\D/g, "").length < 9 ? "At least 9 digits" : ""; } }));
-  g.appendChild(fld("Role", u.path === "new" && !(u.reg && u.reg.submitted) ? "Founder" : "Owner", { ro: 1 }));
+  g.appendChild(fld("Role", u.path === "new" && !(u.reg && u.reg.submitted) ? L("Founder", "ผู้ก่อตั้ง") : L("Owner", "เจ้าของ"), { ro: 1 }));
   g.appendChild(fld("Time zone", "Bangkok (GMT+7)", { ro: 1 }));
   c.appendChild(g);
   var lr = el("div", "frow"); lr.appendChild(el("b", "", "Language")); lr.appendChild(langSeg()); c.appendChild(lr);

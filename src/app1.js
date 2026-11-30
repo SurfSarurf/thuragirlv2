@@ -6,7 +6,7 @@ var $$ = function(s, r){ return Array.prototype.slice.call((r || document).query
 function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function money(n){ return Math.round(n).toLocaleString("en-US"); }
-function baht(n){ return "฿" + money(n); }
+function baht(n){ n = Math.round(n) || 0; return (n < 0 ? "-" : "") + "฿" + money(Math.abs(n)); }
 function num(v){ var n = parseFloat(String(v).replace(/,/g, "")); return isFinite(n) ? n : NaN; }
 function size(b){ return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
 var calm = false; try { calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
