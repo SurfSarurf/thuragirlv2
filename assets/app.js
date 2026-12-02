@@ -121,7 +121,8 @@ var TYPES = [["Restaurant","rest"],["Retail / Shopfront","shop"],["Online / E-co
 var TAKEN = "0105537000123";
 var DEMO = { "0105561023456": { name: "Bangkok Bites Co., Ltd.", addr: "88/12 Sukhumvit Soi 31, Watthana, Bangkok 10110" } };
 var draft = { name: "", email: "", pw: "", agree: false }, suStep = 0, suMoved = false, authMode = "signup";
-function suSteps(u){ return (u && u.path === "new") ? ["account", "fork", "four", "type", "how"] : ["account", "fork", "taxid", "type", "how", "books"]; }
+/* "vat" is the one place the owner is asked whether the business is VAT registered (Chet, 2 Dec 2026). The step itself is vatStep in app896.js */
+function suSteps(u){ return (u && u.path === "new") ? ["account", "fork", "four", "type", "how", "vat"] : ["account", "fork", "taxid", "vat", "type", "how", "books"]; }
 function taxTaken(id, self){
   if (id === TAKEN) return true;
   for (var k in db.users) if (db.users[k] !== self && db.users[k].company && db.users[k].company.taxid === id) return true;
@@ -138,7 +139,8 @@ function renderAuth(){
   var top = el("div", "su-top");
   var back = el("button", "su-back", "‹"); back.type = "button"; back.setAttribute("aria-label", "Back");
   back.disabled = key === "login" || suStep <= (u ? 1 : 0);
-  back.addEventListener("click", function(){ suGo(-1); });
+  var onBack = null;
+  back.addEventListener("click", function(){ if (onBack && onBack()) return; suGo(-1); });
   var logo = el("div", "logo"); logo.innerHTML = '<svg class="tg" width="26" height="27"><use href="#tg"/></svg><span>thuragirl<i>.</i></span>';
   top.appendChild(back); top.appendChild(logo);
   if (key !== "login"){
@@ -277,8 +279,8 @@ function renderAuth(){
     form.appendChild(rows);
     valid = function(){ return !!(u.four.foreign && u.four.licence && u.four.premises && u.four.thaiid); };
     form.appendChild(nextBtn("Continue"));
-  } else if (key === "how" || key === "books"){
-    valid = obStep(key, u, { head: head, qt: qt, form: form, nextBtn: nextBtn, check: function(){ check(); }, next: function(){ suGo(1); } }) || valid;
+  } else if (key === "how" || key === "books" || key === "vat"){
+    valid = obStep(key, u, { head: head, qt: qt, form: form, nextBtn: nextBtn, check: function(){ check(); }, next: function(){ suGo(1); }, again: renderAuth, back: function(fn){ onBack = fn; } }) || valid;
   }
   form.addEventListener("submit", function(ev){ ev.preventDefault(); if (valid()) submit(); });
   check();
@@ -5561,6 +5563,7 @@ function pfOk(u){ var p = prof(u); return !!(p.where.length && p.paid.length && 
 
 /* the two sign-up steps added to renderAuth (app1). Returns the step's own "can continue" test */
 function obStep(key, u, x){
+  if (key === "vat") return vatStep(u, x);
   if (key === "how"){
     var t = u.company.type || "Other", guessed = t !== "Other";
     x.head(guessed ? L("Does this sound like you?", "แบบนี้ใช่ไหมคะ") : L("A few quick taps", "แตะสั้น ๆ ไม่กี่ข้อ"),
@@ -5587,6 +5590,52 @@ function obStep(key, u, x){
       if ((o[0] === "firm" || o[0] === "other") && !c.flow && !c.peak){ c.tgbooks = c.tgbooks || Date.now(); mig(u).autoBooks = true; }
       else if (mig(u).autoBooks){ delete c.tgbooks; mig(u).autoBooks = false; }
       save(); x.next(); });
+    x.form.appendChild(b);
+  });
+  $$("*", x.qt).forEach(function(e){ e.setAttribute("data-noi18n", ""); });
+  return null;
+}
+
+/* VAT is asked once, here at sign-up, and never again on the setup card (Chet, 2 Dec 2026). Three answers, one tap each.
+   "Not sure" never blocks. For a company that already exists ThuraGirl or the auditor finds out. For a new one ThuraGirl says the rule
+   in two lines and offers two buttons.
+   WORDING PENDING CPA REVIEW (thuragirl-backend issue #34): the ฿1.8 million line and the advice on who should register must be confirmed before this goes live.
+   Backend: POST /companies takes vatRegistered true or false, or leaves it out for "not sure". Here: u.setup.vat "Yes" / "No" / "Check".
+   u.setup.vatPlan ("register" / "wait") is kept for a company that is not registered yet, so the backend knows what the founder chose. */
+var vatHelp = false;
+function vatSet(u, v, plan){ u.setup.vat = v; if (plan) u.setup.vatPlan = plan; else delete u.setup.vatPlan; save(); }
+function vatStep(u, x){
+  var isNew = u.path === "new", cur = u.setup.vat, done = function(v, plan){ vatHelp = false; vatSet(u, v, plan); x.next(); };
+  if (!isNew) vatHelp = false;
+  if (vatHelp){
+    x.head(L("You only have to register once sales pass ฿1.8 million a year.", "ต้องจด VAT ก็ต่อเมื่อยอด\u2060ขายเกิน 1.8 ล้านบาทต่อปีค่ะ"),
+      L("Most new shops that sell to consumers wait. If your customers are companies that need tax invoices, register now.", "ร้านเปิดใหม่ที่ขายให้ลูกค้าทั่วไปส่วนใหญ่ยังไม่จด แต่ถ้าลูกค้าเป็นบริษัทที่ต้องใช้ใบกำกับภาษี แนะนำให้จดเลยค่ะ"));
+    x.qt.classList.add("vat-say");
+    var two = el("div", "vat-two"); two.setAttribute("data-noi18n", "");
+    var w8 = el("button", "pill acc", L("Wait for now", "ยังไม่จดตอนนี้")); w8.type = "button"; w8.addEventListener("click", function(){ done("No", "wait"); });
+    var rg = el("button", "pill soft", L("Register now", "จดเลย")); rg.type = "button"; rg.addEventListener("click", function(){ done("Yes", "register"); });
+    two.appendChild(w8); two.appendChild(rg); x.form.appendChild(two);
+    var cn = el("p", "tnote", L("Test build: this guidance is waiting for a CPA to confirm it.", "เวอร์ชันทดสอบ: คำแนะนำนี้รอผู้สอบบัญชีตรวจยืนยันอยู่ค่ะ")); cn.setAttribute("data-noi18n", ""); x.form.appendChild(cn);
+    x.back(function(){ vatHelp = false; x.again(); return true; });
+    $$("*", x.qt).forEach(function(e){ e.setAttribute("data-noi18n", ""); });
+    return null;
+  }
+  if (isNew) x.head(L("Should the new company register for VAT?", "บริษัทใหม่จะจด\u2060ทะเบียน VAT เลยไหมคะ"), L("Registered companies add 7% VAT to their prices.", "บริษัทที่จด VAT ต้องบวก VAT 7% ในราคาขาย"));
+  else x.head(L("Is the company registered for VAT?", "บริษัทจดทะเบียน VAT แล้วหรือยังคะ"), L("It is if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้วค่ะ"));
+  (isNew ? [["Yes", L("Yes", "จดเลย"), L("Register from the start.", "จด VAT ตั้งแต่เริ่มต้น")],
+            ["No", L("No", "ยังไม่จด"), L("Not for now.", "ไว้ก่อน ยังไม่จดตอนนี้")],
+            ["Check", L("Not sure", "ไม่แน่ใจ"), L("I help you decide.", "ธุระเกิร์ลช่วยตัดสินใจให้ค่ะ")]]
+         : [["Yes", L("Yes", "จดแล้ว"), L("You add 7% VAT to your sales.", "คิด VAT 7% กับลูกค้าอยู่")],
+            ["No", L("No", "ยังไม่ได้จด"), L("No VAT on your sales.", "ไม่ได้คิด VAT กับลูกค้า")],
+            ["Check", L("Not sure", "ไม่แน่ใจ"), L("That's fine. I find out for you.", "ไม่เป็นไรค่ะ ธุระเกิร์ลตรวจให้เอง")]]).forEach(function(o){
+    var b = el("button", "su-choice"); b.type = "button"; b.setAttribute("data-noi18n", ""); b.setAttribute("data-vat", o[0]);
+    if (cur && cur === o[0]) b.setAttribute("aria-pressed", "true");
+    b.appendChild(el("b", "", o[1])); b.appendChild(el("span", "", o[2]));
+    b.insertAdjacentHTML("beforeend", '<svg class="i su-chev"><use href="#i-chevr"/></svg>');
+    b.addEventListener("click", function(){
+      if (o[0] === "Check" && isNew){ vatHelp = true; x.again(); return; }
+      done(o[0], isNew ? (o[0] === "Yes" ? "register" : "wait") : "");
+    });
     x.form.appendChild(b);
   });
   $$("*", x.qt).forEach(function(e){ e.setAttribute("data-noi18n", ""); });
@@ -5977,45 +6026,42 @@ renderUpload = function(){
   if (note){ note.setAttribute("data-noi18n", ""); note.textContent = L("Test build: the file is read in your browser and is not sent anywhere. PDF statements are not read yet.", "เวอร์ชันทดสอบ: ไฟล์ถูกอ่านในเบราว์เซอร์ของคุณ ไม่ได้ส่งไปที่ใด และยังอ่านสเตทเมนต์แบบ PDF ไม่ได้ค่ะ"); body.appendChild(note); }
 };
 
-/* 2. Company setup: two plain questions and one photo. Connections are their own steps on the card. */
+/* 2. Company setup: one plain question and one photo. Connections are their own steps on the card.
+   VAT is not asked here: it is asked once at sign-up (vatStep above), and an owner who was not sure is never asked again. */
 var setupLeft0 = setupLeft;
-setupLeft = function(u){ return u.path === "have" ? (u.setup.vat && u.setup.sso ? 0 : 1) + (u.setup.verify ? 0 : 1) : setupLeft0(u); };
-/* ThuraGirl answers what she can herself: VAT from the Revenue Department's list (test build: the sample company only), social security from what the owner said about staff */
+setupLeft = function(u){ return u.path === "have" ? (u.setup.sso ? 0 : 1) + (u.setup.verify ? 0 : 1) : setupLeft0(u); };
+/* ThuraGirl answers what she can herself: social security from what the owner said about staff */
 var setupAsk = false, calmNote = true;
-function setupGuess(u){ var st = prof(u).staff, known = !!(u.company && DBDDEMO[u.company.taxid]); return { vat: known ? "Yes" : "", sso: st === "none" ? "No" : st ? "Yes" : "" }; }
-/* the same two questions wherever they show (setup, Settings): plain words, the official name in small brackets */
-vatRows = function(u, again){
-  var r = el("div", "ob-rows");
-  r.appendChild(qrow(L("Is the company registered for VAT? (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้วใช่ไหม (ภ.พ.20)"), u.setup.vat === "Check" ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้ว"), ["Yes", "No"], u.setup.vat, function(v){ u.setup.vat = v; save(); again(); }));
-  r.appendChild(qrow(L("Do you pay social security for staff? (SSO)", "จ่ายประกันสังคมให้พนักงานอยู่ใช่ไหม (สปส.)"), u.setup.sso === "Check" ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if you have staff on a salary.", "ถ้ามีพนักงานประจำ ปกติคือจ่ายอยู่"), ["Yes", "No"], u.setup.sso, function(v){ u.setup.sso = v; save(); again(); }));
-  techSmall(r); $$(".tx", r).forEach(function(t){ t.setAttribute("data-noi18n", ""); });
-  return r;
-};
+function setupGuess(u){ var st = prof(u).staff; return { sso: st === "none" ? "No" : st ? "Yes" : "" }; }
+function vatRow(u, again){ return qrow(L("Is the company registered for VAT? (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้วใช่ไหม (ภ.พ.20)"), u.setup.vat === "Check" || !u.setup.vat ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if your receipts show 7% VAT.", "ถ้าใบเสร็จของคุณมี VAT 7% แสดงว่าจดแล้ว"), ["Yes", "No"], u.setup.vat, function(v){ u.setup.vat = v; delete u.setup.vatPlan; save(); again(); }); }
+function ssoRow(u, again){ return qrow(L("Do you pay social security for staff? (SSO)", "จ่ายประกันสังคมให้พนักงานอยู่ใช่ไหม (สปส.)"), u.setup.sso === "Check" ? L("ThuraGirl is checking this for you.", "ธุระเกิร์ลกำลังตรวจให้ค่ะ") : L("Yes if you have staff on a salary.", "ถ้ามีพนักงานประจำ ปกติคือจ่ายอยู่"), ["Yes", "No"], u.setup.sso, function(v){ u.setup.sso = v; save(); again(); }); }
+function setupRows(rows){ var r = el("div", "ob-rows"); rows.forEach(function(x){ r.appendChild(x); }); techSmall(r); $$(".tx", r).forEach(function(t){ t.setAttribute("data-noi18n", ""); }); return r; }
+/* Settings keeps both answers, so the owner can correct one. Plain words, the official name in small brackets */
+vatRows = function(u, again){ return setupRows([vatRow(u, again), ssoRow(u, again)]); };
 var renderSetup0 = renderSetup;
 renderSetup = function(){
   var u = me(); if (!u || u.path !== "have") return renderSetup0();
   var b = $("#st-body"), again = function(){ renderSetup(); paintSetup(); setCount(); paintSync(u); }; b.textContent = "";
   var n = setupLeft(u), sub = $("#st-sub"); sub.setAttribute("data-noi18n", "");
-  sub.textContent = n ? L("Two quick things, then your company is set.", "อีกแค่ 2 เรื่องสั้น ๆ บริษัทของคุณก็พร้อมค่ะ") : L("All done. You can change these in Settings.", "เรียบร้อยแล้ว เปลี่ยนได้ในการตั้งค่าค่ะ");
-  var answered = !!(u.setup.vat && u.setup.sso), g = setupGuess(u), found = !answered && g.vat && g.sso && !setupAsk;
-  if (n) sub.textContent = found ? L("I checked what I could. Confirm it and add your company certificate, then your company is set.", "ธุระเกิร์ลตรวจให้แล้วเท่าที่ทำได้ ยืนยันข้อมูล แล้วเพิ่มหนังสือรับรองบริษัท บริษัทของคุณก็พร้อมค่ะ") : sub.textContent;
-  var s1 = stSec(found ? L("What ThuraGirl found", "สิ่งที่ธุระเกิร์ลตรวจพบ") : L("Tax and staff", "ภาษีและพนักงาน"), "", answered);
+  var answered = !!u.setup.sso, g = setupGuess(u), found = !answered && g.sso && !setupAsk;
+  sub.textContent = !n ? L("All done. You can change these in Settings.", "เรียบร้อยแล้ว เปลี่ยนได้ในการตั้งค่าค่ะ")
+    : found ? L("I checked what I could. Confirm it and add your company certificate, then your company is set.", "ธุระเกิร์ลตรวจให้แล้วเท่าที่ทำได้ ยืนยันข้อมูล แล้วเพิ่มหนังสือรับรองบริษัท บริษัทของคุณก็พร้อมค่ะ")
+    : n === 1 ? L("One quick thing, then your company is set.", "อีกแค่เรื่องเดียวสั้น ๆ บริษัทของคุณก็พร้อมค่ะ") : L("Two quick things, then your company is set.", "อีกแค่ 2 เรื่องสั้น ๆ บริษัทของคุณก็พร้อมค่ะ");
+  var s1 = stSec(found ? L("What ThuraGirl found", "สิ่งที่ธุระเกิร์ลตรวจพบ") : L("Staff", "พนักงาน"), "", answered);
   if (found){
     var w = el("div", "mgi stF"); w.setAttribute("data-noi18n", "");
-    [[g.vat === "Yes" ? L("Your company is registered for VAT (ภ.พ.20)", "บริษัทจดทะเบียน VAT แล้ว (ภ.พ.20)") : L("Your company is not registered for VAT (ภ.พ.20)", "บริษัทยังไม่ได้จดทะเบียน VAT (ภ.พ.20)"), L("From the Revenue Department's list.", "ตรวจจากรายชื่อของกรมสรรพากร")],
-     [g.sso === "Yes" ? L("You pay social security for your staff (SSO)", "บริษัทจ่ายประกันสังคมให้พนักงาน (สปส.)") : L("No social security to pay yet (SSO)", "ยังไม่ต้องจ่ายประกันสังคม (สปส.)"), g.sso === "Yes" ? L("Because you told me you have staff.", "เพราะคุณบอกว่ามีพนักงาน") : L("Because you told me you have no staff.", "เพราะคุณบอกว่าไม่มีพนักงาน")]].forEach(function(x){
+    [[g.sso === "Yes" ? L("You pay social security for your staff (SSO)", "บริษัทจ่ายประกันสังคมให้พนักงาน (สปส.)") : L("No social security to pay yet (SSO)", "ยังไม่ต้องจ่ายประกันสังคม (สปส.)"), g.sso === "Yes" ? L("Because you told me you have staff.", "เพราะคุณบอกว่ามีพนักงาน") : L("Because you told me you have no staff.", "เพราะคุณบอกว่าไม่มีพนักงาน")]].forEach(function(x){
       var r0 = el("div", "mgi-r num"); r0.innerHTML = '<i><svg class="i"><use href="#i-check"/></svg></i>'; var t = el("div", "tx"); t.appendChild(el("b", "", x[0])); t.appendChild(el("span", "", x[1])); r0.appendChild(t); w.appendChild(r0);
     });
     s1.appendChild(techSmall(w));
-    var ok = btn("pill acc stF-ok", L("Yes, that's right", "ใช่ ถูกต้อง"), function(){ u.setup.vat = g.vat; u.setup.sso = g.sso; save(); again(); });
+    var ok = btn("pill acc stF-ok", L("Yes, that's right", "ใช่ ถูกต้อง"), function(){ u.setup.sso = g.sso; save(); again(); });
     var no = el("button", "alt stF-no", L("Something is different", "มีบางอย่างไม่ตรง")); no.type = "button"; no.addEventListener("click", function(){ setupAsk = true; again(); });
     var acts = el("div", "stF-a"); acts.setAttribute("data-noi18n", ""); acts.appendChild(ok); acts.appendChild(no); s1.appendChild(acts);
-    var tn = el("p", "tnote", L("Test build: only the sample company is looked up. The live app checks every company.", "เวอร์ชันทดสอบ: ตรวจได้เฉพาะบริษัทตัวอย่าง แอปจริงจะตรวจให้ทุกบริษัทค่ะ")); tn.setAttribute("data-noi18n", ""); s1.appendChild(tn);
   } else {
-    s1.appendChild(vatRows(u, again));
+    s1.appendChild(setupRows([ssoRow(u, again)]));
     if (!answered){
       var ns = el("button", "alt stF-no", L("Not sure? Leave it to ThuraGirl. I check and tell you.", "ไม่แน่ใจใช่ไหม ปล่อยให้ธุระเกิร์ลตรวจให้ แล้วจะแจ้งผลค่ะ")); ns.type = "button"; ns.setAttribute("data-noi18n", "");
-      ns.addEventListener("click", function(){ u.setup.vat = u.setup.vat || g.vat || "Check"; u.setup.sso = u.setup.sso || g.sso || "Check"; save(); again(); toast(L("Left with me. I check and tell you.", "ธุระเกิร์ลรับไปตรวจให้ แล้วจะแจ้งผลนะคะ")); });
+      ns.addEventListener("click", function(){ u.setup.sso = u.setup.sso || g.sso || "Check"; save(); again(); toast(L("Left with me. I check and tell you.", "ธุระเกิร์ลรับไปตรวจให้ แล้วจะแจ้งผลนะคะ")); });
       s1.appendChild(ns);
     }
   }

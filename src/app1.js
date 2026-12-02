@@ -121,7 +121,8 @@ var TYPES = [["Restaurant","rest"],["Retail / Shopfront","shop"],["Online / E-co
 var TAKEN = "0105537000123";
 var DEMO = { "0105561023456": { name: "Bangkok Bites Co., Ltd.", addr: "88/12 Sukhumvit Soi 31, Watthana, Bangkok 10110" } };
 var draft = { name: "", email: "", pw: "", agree: false }, suStep = 0, suMoved = false, authMode = "signup";
-function suSteps(u){ return (u && u.path === "new") ? ["account", "fork", "four", "type", "how"] : ["account", "fork", "taxid", "type", "how", "books"]; }
+/* "vat" is the one place the owner is asked whether the business is VAT registered (Chet, 2 Dec 2026). The step itself is vatStep in app896.js */
+function suSteps(u){ return (u && u.path === "new") ? ["account", "fork", "four", "type", "how", "vat"] : ["account", "fork", "taxid", "vat", "type", "how", "books"]; }
 function taxTaken(id, self){
   if (id === TAKEN) return true;
   for (var k in db.users) if (db.users[k] !== self && db.users[k].company && db.users[k].company.taxid === id) return true;
@@ -138,7 +139,8 @@ function renderAuth(){
   var top = el("div", "su-top");
   var back = el("button", "su-back", "‹"); back.type = "button"; back.setAttribute("aria-label", "Back");
   back.disabled = key === "login" || suStep <= (u ? 1 : 0);
-  back.addEventListener("click", function(){ suGo(-1); });
+  var onBack = null;
+  back.addEventListener("click", function(){ if (onBack && onBack()) return; suGo(-1); });
   var logo = el("div", "logo"); logo.innerHTML = '<svg class="tg" width="26" height="27"><use href="#tg"/></svg><span>thuragirl<i>.</i></span>';
   top.appendChild(back); top.appendChild(logo);
   if (key !== "login"){
@@ -277,8 +279,8 @@ function renderAuth(){
     form.appendChild(rows);
     valid = function(){ return !!(u.four.foreign && u.four.licence && u.four.premises && u.four.thaiid); };
     form.appendChild(nextBtn("Continue"));
-  } else if (key === "how" || key === "books"){
-    valid = obStep(key, u, { head: head, qt: qt, form: form, nextBtn: nextBtn, check: function(){ check(); }, next: function(){ suGo(1); } }) || valid;
+  } else if (key === "how" || key === "books" || key === "vat"){
+    valid = obStep(key, u, { head: head, qt: qt, form: form, nextBtn: nextBtn, check: function(){ check(); }, next: function(){ suGo(1); }, again: renderAuth, back: function(fn){ onBack = fn; } }) || valid;
   }
   form.addEventListener("submit", function(ev){ ev.preventDefault(); if (valid()) submit(); });
   check();

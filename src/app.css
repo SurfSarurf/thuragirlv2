@@ -1611,6 +1611,11 @@ html.night .demo-bar a{background:#0F1514;color:#fff}
 
 /* Home screen app on iPhone: the system lays a soft blur under the status bar that reaches a little way into the page.
    Start the page lower so the logo and the round buttons sit clear of it. With the demo strip on top, the strip takes the extra room. */
+/* sign-up, VAT step: the answer already given stays marked when the owner steps back; "Not sure" help has one main button and one quiet one */
+.su-choice[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--m-ink)}
+.su-choice[aria-pressed="true"] .su-chev{color:var(--m-ink)}
+.vat-two{display:grid;gap:10px}
+.vat-two .pill{width:100%;justify-content:center;min-height:54px;font-size:15.5px;font-weight:800}
 @media (display-mode:standalone){ @supports (-webkit-touch-callout:none){
   .mock{padding-top:18px}
   body:has(> .demo-bar) .mock{padding-top:0}
