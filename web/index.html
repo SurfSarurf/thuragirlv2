@@ -595,6 +595,75 @@
   .early-ok{width:56px;height:56px;border-radius:50%;background:var(--teal);color:var(--teal-ink);display:grid;place-items:center;margin-bottom:16px}
   .early-ok .i{width:28px;height:28px;stroke-width:2.4}
   .early-done .btn{margin-top:22px}
+  /* early access, step two: a few questions, one at a time */
+  dialog.early{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  dialog.early::-webkit-scrollbar{display:none}
+  .qs-top{display:flex;align-items:center;gap:12px;height:40px;margin:-22px 36px 26px 0}
+  .qs-lead{position:relative;width:40px;height:40px;margin-left:-16px;flex:none}
+  .qs-lead .tg{position:absolute;left:16px;top:6px;width:28px;height:28px;margin:0;transition:opacity .25s ease,transform .45s var(--ease)}
+  .qs-back{position:absolute;inset:0;width:40px;height:40px;border-radius:50%;border:0;padding:0;background:var(--soft);display:grid;place-items:center;cursor:pointer;color:var(--ink);opacity:0;transform:scale(.7);pointer-events:none;transition:opacity .25s ease,transform .45s var(--ease),background .2s ease}
+  .qs-back .i{transform:rotate(180deg)}
+  .qs-lead.on .tg{opacity:0;transform:scale(.7)}
+  .qs-lead.on .qs-back{opacity:1;transform:none;pointer-events:auto}
+  @media (hover:hover){ .qs-lead.on .qs-back:hover{background:var(--line)} }
+  .qs-bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+  .qs-bar i{display:block;height:100%;border-radius:4px;background:var(--ink);transform:translateX(-100%);transition:transform .6s var(--ease);will-change:transform}
+  .qs-wrap.measure .qs{display:block!important;visibility:hidden}
+  .qs{transition:opacity .15s ease,transform .15s ease}
+  .qs.out{opacity:0;transform:translateX(-14px)}
+  .qs.out.rev{transform:translateX(14px)}
+  .qs.in{animation:qin .42s var(--ease) both}
+  .qs.in.rev{animation-name:qinr}
+  @keyframes qin{from{opacity:0;transform:translateX(18px)}}
+  @keyframes qinr{from{opacity:0;transform:translateX(-18px)}}
+  @keyframes qfade{from{opacity:0}}
+  #early-more:not([hidden]){animation:qfade .4s .12s ease both}
+  html.early-open body>:not(dialog),html.early-open body>:not(dialog) *,html.early-open body>:not(dialog) *::before,html.early-open body>:not(dialog) *::after{animation-play-state:paused!important}
+  /* a plain scrim: blurring the moving page behind cost frames on every step change */
+  dialog.early::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(15,21,20,.56)}
+  dialog.early.morph{transition:height .46s var(--ease)!important;overflow:hidden!important}
+  .qs[hidden]{display:none}
+  .qs-k{display:inline-flex;align-items:center;gap:7px;margin:0 0 16px!important;padding:6px 13px 6px 9px;border-radius:999px;background:var(--mint);color:var(--deep)!important;font:700 13.5px/1.4 var(--body)!important}
+  .qs-k .i{width:16px;height:16px;stroke-width:2.6}
+  .early .qs h2{font-size:28px;outline:none}
+  html[lang="th"] .early .qs h2{font-size:25px}
+  .qs-f{display:grid;gap:14px;margin-top:22px}
+  .q-f{display:grid;gap:7px;min-width:0}
+  .q-f>span{font:600 14px/1.35 var(--body);color:var(--ink2)}
+  .early .q-f input{width:100%;height:54px;border-radius:16px;border:0;padding:0 16px;font:500 16px var(--body);color:var(--ink);background:var(--soft);box-shadow:inset 0 0 0 1.5px transparent;transition:background .2s ease,box-shadow .25s ease}
+  .early .q-f input:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 1.5px var(--deep),0 0 0 4px rgba(6,122,115,.14)}
+  .early .q-f input::placeholder{color:#9AA4A1;opacity:1}
+  .q-ph{display:flex;gap:8px;min-width:0}
+  .q-ph input{flex:1;min-width:0}
+  .q-cc{position:relative;flex:none;display:flex;align-items:center;gap:4px;height:54px;padding:0 12px 0 16px;border-radius:16px;background:var(--soft);font:600 16px var(--body);color:var(--ink);cursor:pointer;transition:background .2s ease,box-shadow .25s ease}
+  .q-cc b{font-weight:600;font-variant-numeric:tabular-nums}
+  .q-cc .i{width:16px;height:16px;color:var(--mute);stroke-width:2.2}
+  .q-cc select{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;opacity:0;cursor:pointer;font:500 16px var(--body)}
+  .q-cc:focus-within{background:#fff;box-shadow:inset 0 0 0 1.5px var(--deep),0 0 0 4px rgba(6,122,115,.14)}
+  @media (hover:hover){ .q-cc:hover{background:#E8ECEA} }
+  .q-c{display:grid;gap:8px;margin-top:22px}
+  .q-c label{position:relative;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .q-c input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .q-c label>span{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:12px 16px 12px 18px;border-radius:16px;background:var(--soft);font:600 16px/1.35 var(--body);color:var(--ink);transition:background .16s ease,color .16s ease,transform .3s var(--ease)}
+  .q-c label>span::after{content:"";width:22px;height:22px;border-radius:50%;flex:none;background:transparent center/14px no-repeat;opacity:0;transform:scale(.5);transition:opacity .2s ease,transform .45s var(--ease)}
+  @media (hover:hover){ .q-c label:hover>span{background:#E8ECEA} .q-c label:hover>input:checked+span{background:var(--ink)} }
+  .q-c label:active>span{transform:scale(.985)}
+  .q-c input:checked+span{background:var(--ink);color:#fff}
+  .q-c input:checked+span::after{background-color:var(--teal);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2304201D' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 12.5 4.2 4.2L18.5 8'/%3E%3C/svg%3E");opacity:1;transform:none}
+  .q-c input:focus-visible+span{outline:2px solid var(--deep);outline-offset:2px}
+  .qs-foot{display:grid;gap:4px;position:sticky;bottom:0;z-index:1;margin:6px 0 -12px;padding:16px 0 12px;background:linear-gradient(rgba(255,255,255,0),#fff 16px)}
+  .qs-foot .early-err{margin-bottom:6px}
+  .qs-foot [hidden]{display:none}
+  .qs-foot .btn.off{background:var(--soft);color:#9AA4A1;cursor:default;pointer-events:none;box-shadow:none}
+  .early-skip{justify-self:center;border:0;background:none;min-height:44px;padding:0 18px;font:600 15px var(--body);color:var(--mute);cursor:pointer;border-radius:999px;transition:color .2s ease,background .2s ease}
+  @media (hover:hover){ .early-skip:hover{color:var(--ink);background:var(--soft)} }
+  .early-skip:focus-visible,.qs-back:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+  .early-more .early-s{margin-top:14px}
+  .early-more{margin-bottom:-6px}
+  .early-done h2[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){ .qs,.qs-bar i,.qs-lead .tg,.qs-back{transition:none} .qs.in,#early-more:not([hidden]){animation:none} }
+  @media (max-width:520px){ dialog.early{padding:36px 22px 24px} .early .qs h2{font-size:26px} html[lang="th"] .early .qs h2{font-size:23px} }
+  @media (max-height:620px){ .q-c label>span{min-height:48px;padding:9px 14px 9px 16px} .q-c{gap:6px;margin-top:16px} .early .q-f input,.q-cc{height:48px} .qs-f{gap:10px;margin-top:16px} .qs-top{margin-bottom:18px} .early .qs h2{font-size:23px} html[lang="th"] .early .qs h2{font-size:22px} .early-skip{min-height:38px} }
 
   /* ---------- polish: feel and motion ---------- */
   :root{accent-color:var(--deep);caret-color:var(--deep)}
@@ -746,7 +815,6 @@
   <symbol id="s-tiktok" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
   <symbol id="s-instagram" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol>
 </svg>
-<script src="festive.js"></script>
 <a class="skip" href="#main"><span class="en">Skip to content</span><span class="th">ข้ามไปยังเนื้อหา</span></a>
 
 <header class="nav" id="nav">
@@ -1085,9 +1153,75 @@
     </form>
     <p class="early-s"><span class="en">We only use your email to tell you about ThuraGirl. No spam.</span><span class="th">เราใช้อีเมลนี้แจ้งข่าวของ<span class="nw">ธุระเกิร์ล</span>เท่านั้น ไม่มีสแปม</span> <a href="privacy/"><span class="en">Privacy</span><span class="th">ความเป็นส่วนตัว</span></a></p>
   </div>
+  <div id="early-more" class="early-more" hidden>
+    <div class="qs-top">
+      <div class="qs-lead" id="qs-lead"><svg class="tg" viewBox="7 4 50 52" aria-hidden="true"><use href="#tg" x="7" y="4"/></svg><button type="button" class="qs-back" id="qs-back" aria-label="Back" disabled><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+      <div class="qs-bar" id="qs-bar" role="progressbar" aria-valuemin="1"><i></i></div>
+    </div>
+    <form id="early-q" novalidate>
+     <div class="qs-wrap" id="qs-wrap">
+      <section class="qs" data-step="about">
+        <p class="qs-k"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span class="en">You're on the list</span><span class="th">ลงชื่อเรียบร้อยแล้ว</span></p>
+        <h2 id="qs-about" tabindex="-1"><span class="en">Tell us a little about you</span><span class="th">ขอรู้จักกันอีกนิดนะคะ</span></h2>
+        <p><span class="en">It takes about 30 seconds and helps us get your set-up ready. Skip anything you like.</span><span class="th">ใช้เวลาราว 30 วินาที <span class="nw">ช่วยให้เราเตรียมระบบได้ตรงกับธุรกิจ</span> ข้อไหนไม่สะดวกข้ามได้เลยค่ะ</span></p>
+        <div class="qs-f">
+          <label class="q-f"><span><span class="en">Name</span><span class="th">ชื่อ</span></span><input name="name" type="text" autocomplete="name" maxlength="80"></label>
+          <label class="q-f"><span><span class="en">Company or shop name</span><span class="th">ชื่อบริษัทหรือร้าน</span></span><input name="biz" type="text" autocomplete="organization" maxlength="120"></label>
+        </div>
+        <p class="early-s"><span class="en">We use these answers only to get your ThuraGirl set-up ready.</span><span class="th">เราใช้คำตอบนี้เพื่อเตรียมการเริ่มใช้งาน<span class="nw">ธุระเกิร์ล</span>ให้คุณเท่านั้น</span> <a href="privacy/"><span class="en">Privacy</span><span class="th">ความเป็นส่วนตัว</span></a></p>
+      </section>
+      <section class="qs" data-step="reach" hidden>
+        <h2 id="qs-reach" tabindex="-1"><span class="en">What's the best way to reach you?</span><span class="th">ติดต่อทางไหนสะดวกคะ</span></h2>
+        <p><span class="en">Only so we can help you get started.</span><span class="th">ใช้ติดต่อเรื่องการเริ่มใช้งานเท่านั้นค่ะ</span></p>
+        <div class="qs-f">
+          <div class="q-f"><span id="q-phone-l"><span class="en">Phone</span><span class="th">เบอร์โทร</span></span>
+            <div class="q-ph">
+              <label class="q-cc"><span class="sr"><span class="en">Country code</span><span class="th">รหัสประเทศ</span></span><b id="q-cc-v" aria-hidden="true">+66</b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg><select name="cc" id="q-cc" autocomplete="tel-country-code"><option value="66" data-c="TH" selected>Thailand (+66)</option></select></label>
+              <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="081 234 5678" aria-labelledby="q-phone-l">
+            </div>
+          </div>
+          <label class="q-f"><span>LINE ID</span><input name="line" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60"></label>
+        </div>
+      </section>
+      <section class="qs" data-step="biz_type" role="radiogroup" aria-labelledby="qs-biz_type" hidden>
+        <h2 id="qs-biz_type" tabindex="-1"><span class="en">What kind of business is it?</span><span class="th">ธุรกิจเป็นแบบไหนคะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="biz_type" value="shop"><span><span class="en">Shop or online store</span><span class="th">ร้านค้าหรือขายออนไลน์</span></span></label><label><input type="radio" name="biz_type" value="food"><span><span class="en">Restaurant or café</span><span class="th">ร้านอาหารหรือคาเฟ่</span></span></label><label><input type="radio" name="biz_type" value="services"><span><span class="en">Services</span><span class="th">งานบริการ</span></span></label><label><input type="radio" name="biz_type" value="trading"><span><span class="en">Trading or wholesale</span><span class="th">ซื้อมาขายไปหรือค้าส่ง</span></span></label><label><input type="radio" name="biz_type" value="other"><span><span class="en">Something else</span><span class="th">อย่างอื่น</span></span></label></div>
+      </section>
+      <section class="qs" data-step="years" role="radiogroup" aria-labelledby="qs-years" hidden>
+        <h2 id="qs-years" tabindex="-1"><span class="en">How long has it been running?</span><span class="th">เปิดกิจการมานานแค่ไหนแล้วคะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="years" value="lt1"><span><span class="en">Under 1 year</span><span class="th">ไม่ถึง 1 ปี</span></span></label><label><input type="radio" name="years" value="1to3"><span><span class="en">1 to 3 years</span><span class="th">1 ถึง 3 ปี</span></span></label><label><input type="radio" name="years" value="gt3"><span><span class="en">Over 3 years</span><span class="th">มากกว่า 3 ปี</span></span></label></div>
+      </section>
+      <section class="qs" data-step="vat" role="radiogroup" aria-labelledby="qs-vat" hidden>
+        <h2 id="qs-vat" tabindex="-1"><span class="en">Is it registered for VAT?</span><span class="th">จด VAT แล้วหรือยังคะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="vat" value="yes"><span><span class="en">Yes</span><span class="th">จดแล้ว</span></span></label><label><input type="radio" name="vat" value="no"><span><span class="en">No</span><span class="th">ยังไม่จด</span></span></label><label><input type="radio" name="vat" value="unsure"><span><span class="en">Not sure</span><span class="th">ไม่แน่ใจ</span></span></label></div>
+      </section>
+      <section class="qs" data-step="books" role="radiogroup" aria-labelledby="qs-books" hidden>
+        <h2 id="qs-books" tabindex="-1"><span class="en">Who does the books right now?</span><span class="th">ตอนนี้ใครทำบัญชีให้คะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="books" value="me"><span><span class="en">I do them myself</span><span class="th">ทำเอง</span></span></label><label><input type="radio" name="books" value="firm"><span><span class="en">An accounting firm</span><span class="th">สำนักงานบัญชี</span></span></label><label><input type="radio" name="books" value="team"><span><span class="en">Someone on my team</span><span class="th">พนักงานในทีม</span></span></label><label><input type="radio" name="books" value="nobody"><span><span class="en">Nobody yet</span><span class="th">ยังไม่มีใครทำ</span></span></label></div>
+      </section>
+      <section class="qs" data-step="app" role="radiogroup" aria-labelledby="qs-app" hidden>
+        <h2 id="qs-app" tabindex="-1"><span class="en">What are the books kept in?</span><span class="th">ตอนนี้ทำบัญชีด้วยอะไรคะ</span></h2>
+        <div class="q-c"><label><input type="radio" name="app" value="flowaccount"><span>FlowAccount</span></label><label><input type="radio" name="app" value="peak"><span>PEAK</span></label><label><input type="radio" name="app" value="excel"><span>Excel</span></label><label><input type="radio" name="app" value="paper"><span><span class="en">Paper</span><span class="th">กระดาษ</span></span></label><label><input type="radio" name="app" value="other"><span><span class="en">Something else</span><span class="th">อย่างอื่น</span></span></label></div>
+      </section>
+      <section class="qs" data-step="ref" hidden>
+        <h2 id="qs-ref" tabindex="-1"><span class="en">Got a friend code?</span><span class="th">มีรหัสจากเพื่อนไหมคะ</span></h2>
+        <p><span class="en">If a friend sent you here, add their code. If not, just send.</span><span class="th">ถ้าเพื่อนแนะนำมา ใส่รหัสของเพื่อนได้เลย ถ้าไม่มีกดส่งได้เลยค่ะ</span></p>
+        <div class="qs-f">
+          <label class="q-f"><span><span class="en">Friend code</span><span class="th">รหัสจากเพื่อน</span></span><input name="ref" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"></label>
+        </div>
+      </section>
+     </div>
+      <div class="qs-foot">
+        <p class="early-err" id="early-q-err" role="alert" hidden></p>
+        <button class="btn btn-ink" type="submit" id="early-q-go"><span id="qs-next"><span class="en">Continue</span><span class="th">ถัดไป</span></span><span id="qs-send" hidden><span class="en">Send</span><span class="th">ส่งคำตอบ</span></span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button type="button" class="early-skip" id="early-skip"><span class="en">Skip</span><span class="th">ข้าม</span></button>
+      </div>
+    </form>
+  </div>
   <div id="early-done" class="early-done" hidden>
     <div class="early-ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></div>
-    <h2><span class="en">You're on the list.</span><span class="th">ลงชื่อเรียบร้อยแล้ว</span></h2>
+    <h2 id="early-done-h"><span class="en">You're on the list.</span><span class="th">ลงชื่อเรียบร้อยแล้ว</span></h2>
+    <h2 id="early-done-h2" hidden><span class="en">All set. Thank you.</span><span class="th">เรียบร้อย ขอบคุณค่ะ</span></h2>
     <p><span class="en">We'll email you the app link as soon as it opens. Questions? Write to hello@thuragirl.com.</span><span class="th">เราจะส่งลิงก์เข้าแอปให้ทางอีเมลทันทีที่เปิด มีคำถามเขียนมาได้ที่ hello@thuragirl.com</span></p>
     <button type="button" class="btn btn-line" id="early-close"><span class="en">Done</span><span class="th">ปิด</span></button>
   </div>
@@ -1110,6 +1244,7 @@
     $("#l-en").setAttribute("aria-pressed", String(l === "en")); $("#l-th").setAttribute("aria-pressed", String(l === "th"));
     document.title = l === "th" ? "ธุระเกิร์ล · ธุรกิจของคุณคือธุระของเธอ" : "ThuraGirl · Your business is her business";
     $("#early-x").setAttribute("aria-label", l === "th" ? "ปิด" : "Close");
+    $("#qs-back").setAttribute("aria-label", l === "th" ? "ย้อนกลับ" : "Back"); qsLang();
     $("#menu-b").setAttribute("aria-label", l === "th" ? "เมนู" : "Menu");
     store("tg.web.lang", l); splitSay(); if (window.finLang) window.finLang(); chatRestart(); measureDeck();
   }
@@ -1329,16 +1464,42 @@
   fill("#m1", T1); fill("#m2", T2);
 
   /* ---------- early access ---------- */
-  var MSG = { bad: ["Please check your email address.", "กรุณาตรวจสอบอีเมลอีกครั้ง"], net: ["Couldn't save just now. Please try again, or email hello@thuragirl.com.", "บันทึกไม่สำเร็จ ลองอีกครั้ง หรืออีเมลมาที่ hello@thuragirl.com"] };
+  var MSG = { phone: ["Please check the phone number.", "กรุณาตรวจสอบเบอร์โทรอีกครั้ง"], bad: ["Please check your email address.", "กรุณาตรวจสอบอีเมลอีกครั้ง"], net: ["Couldn't save just now. Please try again, or email hello@thuragirl.com.", "บันทึกไม่สำเร็จ ลองอีกครั้ง หรืออีเมลมาที่ hello@thuragirl.com"] };
   function t(m){ return MSG[m][th() ? 1 : 0]; }
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var dlg = $("#early"), plan = "", form = $("#early-form"), em = $("#early-email"), err = $("#early-err"), go = $("#early-go");
+  var more = $("#early-more"), qf = $("#early-q"), qerr = $("#early-q-err"), qgo = $("#early-q-go"), skip = $("#early-skip"), saved = null, sent = false;
+  /* preview copies of the site have no database: there the form is shown but nothing is saved */
+  var TRIAL = !/(^|\.)thuragirl\.com$/.test(location.hostname);
+  /* a friend's link can carry the code: thuragirl.com/?ref=CODE#early */
+  var ref = ((/[?&]ref=([A-Za-z0-9_-]{2,24})(?:&|$)/.exec(location.search) || [])[1] || "").toUpperCase();
+  if (ref) qf.elements.ref.value = ref;
+  function post(body, keep){ return fetch("/api/early", { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) throw r; return r.json(); }); }
   function showErr(m){ err.textContent = t(m); err.hidden = false; em.setAttribute("aria-invalid", "true"); }
+  function panel(which){
+    $("#early-form-w").hidden = which !== "form"; more.hidden = which !== "more"; $("#early-done").hidden = which !== "done";
+    dlg.scrollTop = 0;
+    dlg.setAttribute("aria-labelledby", which === "more" ? "qs-about" : which === "done" ? ($("#early-done-h").hidden ? "early-done-h2" : "early-done-h") : "early-h");
+  }
+  /* the dialog grows or shrinks to its new content in one smooth move instead of jumping */
+  var mt = 0;
+  function morph(fn){
+    if (RM.matches || !dlg.open){ fn(); return; }
+    var h0 = dlg.getBoundingClientRect().height; fn(); var h1 = dlg.getBoundingClientRect().height;
+    if (Math.abs(h0 - h1) < 2) return;
+    dlg.classList.add("morph"); dlg.style.height = h0 + "px"; void dlg.offsetHeight; dlg.style.height = h1 + "px";
+    clearTimeout(mt); mt = setTimeout(function(){ dlg.classList.remove("morph"); dlg.style.height = ""; }, 500);
+  }
+  function done(answered){
+    morph(function(){ $("#early-done-h").hidden = !!answered; $("#early-done-h2").hidden = !answered; panel("done"); });
+    if (dlg.open) $("#early-close").focus({ preventScroll: true });
+  }
   function openEarly(p){
     plan = p || ""; menu(false);
     if (!dlg || typeof dlg.showModal !== "function"){ location.href = "mailto:hello@thuragirl.com"; return; }
     if (!dlg.open) dlg.showModal();
-    if (!$("#early-done").hidden) return;
+    root.classList.add("early-open");   /* the page behind rests while the dialog is up, so the dialog stays smooth */
+    if ($("#early-form-w").hidden) return;
     err.hidden = true; em.removeAttribute("aria-invalid");
     setTimeout(function(){ em.focus(); }, 30);
   }
@@ -1352,12 +1513,122 @@
     var v = em.value.trim();
     if (!EMAIL.test(v) || v.length > 254){ showErr("bad"); em.focus(); return; }
     go.disabled = true;
-    fetch("/api/early", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v, plan: plan || "", lang: root.lang, company: form.company.value || "" }) })
-      .then(function(r){ if (!r.ok) throw r; return r.json(); })
-      .then(function(){ $("#early-form-w").hidden = true; $("#early-done").hidden = false; $("#early-close").focus(); })
-      .catch(function(r){ showErr(r && r.status === 400 ? "bad" : "net"); })
+    post({ email: v, plan: plan || "", lang: root.lang, ref: ref, company: form.company.value || "" })
+      .then(function(d){
+        /* the email is saved from here on; the questions are extra and never block it */
+        if (d && d.token){ saved = { email: v, token: d.token }; startQs(); }
+        else done(false);
+      })
+      .catch(function(r){
+        if (TRIAL && !(r && r.status === 400)){ saved = { trial: true }; startQs(); return; }
+        showErr(r && r.status === 400 ? "bad" : "net");
+      })
       .then(function(){ go.disabled = false; });
   });
+
+  /* the questions: one at a time. A friend's link already carries the code, so that step is left out. */
+  var steps = $$(".qs", qf).filter(function(s){ return !(ref && s.getAttribute("data-step") === "ref"); });
+  var si = 0, wrap = $("#qs-wrap"), lead = $("#qs-lead"), back = $("#qs-back"), bar = $("#qs-bar"), fill = $("i", bar), busy = false, auto = false, st = 0;
+  bar.setAttribute("aria-valuemax", steps.length);
+  var FINE = window.matchMedia ? matchMedia("(hover:hover) and (pointer:fine)") : { matches: true };
+  function pick(n){ var c = qf.querySelector('input[name="' + n + '"]:checked'); return c ? c.value : ""; }
+  function isTap(s){ return s.getAttribute("role") === "radiogroup"; }
+  function foot(){
+    var s = steps[si], last = si === steps.length - 1, tap = isTap(s), off = tap && !pick(s.getAttribute("data-step"));
+    /* a tap question moves on by itself; Continue wakes up once it has an answer */
+    qgo.classList.toggle("off", off); qgo.setAttribute("aria-disabled", String(off));
+    $("#qs-next").hidden = last; $("#qs-send").hidden = !last;
+    skip.style.visibility = last && !tap ? "hidden" : "";
+  }
+  /* every step gets the height of the tallest one, so the dialog never changes size between questions */
+  function measure(){
+    wrap.style.minHeight = ""; wrap.classList.add("measure");
+    var m = 0; steps.forEach(function(s){ m = Math.max(m, s.offsetHeight); });
+    wrap.classList.remove("measure"); wrap.style.minHeight = m + "px";
+  }
+  function land(i){
+    fill.style.transform = "translateX(-" + (100 - (i + 1) / steps.length * 100) + "%)"; bar.setAttribute("aria-valuenow", i + 1);
+    lead.classList.toggle("on", i > 0); back.disabled = i === 0; qerr.hidden = true; foot();
+  }
+  function focusStep(){ var s = steps[si], f = !isTap(s) && FINE.matches ? s.querySelector("input:not([type=radio])") : s.querySelector("h2"); if (f) f.focus({ preventScroll: true }); }
+  function show(i, instant){
+    var cur = steps[si], nxt = steps[i], rev = i < si;
+    si = i; land(i);
+    if (instant || RM.matches || cur === nxt){
+      steps.forEach(function(s){ s.hidden = s !== nxt; s.classList.remove("out", "in", "rev"); });
+      dlg.scrollTop = 0; if (!instant) focusStep(); return;
+    }
+    busy = true; cur.classList.toggle("rev", rev); cur.classList.add("out");
+    clearTimeout(st); st = setTimeout(function(){
+      steps.forEach(function(s){ s.hidden = s !== nxt; s.classList.remove("out", "in", "rev"); });
+      nxt.classList.toggle("rev", rev); nxt.classList.add("in");
+      dlg.scrollTop = 0; busy = false; focusStep();
+    }, 150);
+  }
+  $$(".qs", qf).forEach(function(s){ s.addEventListener("animationend", function(e){ if (e.target === s) s.classList.remove("in", "rev"); }); });
+  function startQs(){ morph(function(){ panel("more"); show(0, true); measure(); }); focusStep(); }
+  var rz = 0; addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(function(){ if (!more.hidden) measure(); }, 120); });
+
+  /* phone: country code picker, Thailand first; names come from the browser in the page's language */
+  var CC = "TH66 SG65 MY60 ID62 VN84 PH63 LA856 KH855 MM95 CN86 HK852 TW886 JP81 KR82 IN91 AU61 NZ64 AE971 SA966 IL972 TR90 GB44 IE353 FR33 DE49 NL31 BE32 CH41 AT43 IT39 ES34 PT351 SE46 NO47 DK45 FI358 PL48 RU7 US1 CA1 MX52 BR55 ZA27".split(" ");
+  function ccFill(){
+    var sel = $("#q-cc"); if (!sel) return;
+    var keep = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].getAttribute("data-c") : "TH", names = null;
+    try { names = new Intl.DisplayNames([th() ? "th" : "en"], { type: "region" }); } catch (e) {}
+    sel.innerHTML = CC.map(function(x){ var c = x.slice(0, 2), n = x.slice(2), nm = c; try { if (names) nm = names.of(c) || c; } catch (e) {} return '<option value="' + n + '" data-c="' + c + '"' + (c === keep ? " selected" : "") + ">" + nm + " (+" + n + ")</option>"; }).join("");
+  }
+  function qsLang(){ ccFill(); if (!more.hidden) measure(); }
+  function ccShow(){ var sel = $("#q-cc"); $("#q-cc-v").textContent = "+" + sel.value; qf.elements.phone.placeholder = sel.value === "66" ? "081 234 5678" : ""; }
+  $("#q-cc").addEventListener("change", ccShow);
+  /* 081 234 5678 with +66 becomes +66812345678; a number typed with its own + is kept */
+  function phone(){
+    var raw = qf.elements.phone.value.trim(); if (!raw) return "";
+    var d = raw.replace(/\D/g, "");
+    return raw.charAt(0) === "+" ? "+" + d : "+" + $("#q-cc").value + d.replace(/^0+/, "");
+  }
+  function phoneOk(p){ return /^\+[1-9]\d{6,14}$/.test(p); }
+  function answers(){
+    var e = qf.elements, ph = phone();
+    return { name: e.name.value.trim(), biz: e.biz.value.trim(), phone: phoneOk(ph) ? ph : "", line: e.line.value.trim(), ref: e.ref.value.trim(), biz_type: pick("biz_type"), years: pick("years"), vat: pick("vat"), books: pick("books"), app: pick("app") };
+  }
+  function any(a){ for (var k in a) if (a[k] && !(k === "ref" && a[k].toUpperCase() === ref)) return true; return false; }
+  function send(quiet){
+    var a = answers();
+    if (sent || !saved || !any(a)){ done(sent); return; }
+    if (saved.trial){ sent = true; done(true); return; }
+    qgo.disabled = true; qerr.hidden = true;
+    post({ email: saved.email, token: saved.token, answers: a, company: "" }, quiet)
+      .then(function(){ sent = true; done(true); })
+      .catch(function(r){
+        /* 403: this email has been answered or re-entered elsewhere; the sign-up itself is safe */
+        if (quiet || (r && (r.status === 403 || r.status === 400))){ done(false); return; }
+        qerr.textContent = t("net"); qerr.hidden = false;
+      })
+      .then(function(){ qgo.disabled = false; });
+  }
+  function next(){ if (busy) return; if (si < steps.length - 1) show(si + 1); else send(); }
+  $$(".q-c label", qf).forEach(function(l){
+    var r = l.querySelector("input");
+    l.addEventListener("click", function(e){
+      if (e.target === r) return;                                   /* keyboard: Continue moves on */
+      if (busy){ e.preventDefault(); return; }
+      if (r.checked){ e.preventDefault(); r.checked = false; foot(); return; }   /* tap again clears */
+      /* the answer moves on by itself, so Continue stays quiet instead of flashing awake for a moment */
+      var at = si; auto = true; setTimeout(function(){ auto = false; if (si === at && r.checked && !more.hidden) next(); else foot(); }, 360);
+    });
+    r.addEventListener("change", function(){ if (!auto) foot(); });
+  });
+  qf.addEventListener("submit", function(e){
+    e.preventDefault();
+    if (qgo.classList.contains("off")) return;
+    if (steps[si].getAttribute("data-step") === "reach" && phone() && !phoneOk(phone())){ qerr.textContent = t("phone"); qerr.hidden = false; qf.elements.phone.focus(); return; }
+    next();
+  });
+  qf.elements.phone.addEventListener("input", function(){ qerr.hidden = true; });
+  skip.addEventListener("click", next);
+  back.addEventListener("click", function(){ if (!busy && si > 0) show(si - 1); });
+  /* closing part-way keeps what was answered so far */
+  dlg.addEventListener("close", function(){ root.classList.remove("early-open"); if (!more.hidden && !sent && saved && any(answers())) send(true); });
   if (location.hash === "#early") setTimeout(function(){ openEarly(); }, 0);
 
   $("#l-en").addEventListener("click", function(){ swap("en"); });
