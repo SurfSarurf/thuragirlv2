@@ -1621,3 +1621,55 @@ html.night .demo-bar a{background:#0F1514;color:#fff}
   body:has(> .demo-bar) .mock{padding-top:0}
   .demo-bar{padding-top:32px}
 } }
+/* morning brief: the day's asks live in the first card, each with its button */
+.mb-acts{display:grid;gap:8px;position:relative;z-index:1}
+.mb-al{font:700 12.5px var(--font-display);color:var(--m-mute);padding:0 4px}
+.mb-act{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;background:var(--m-surface);border-radius:20px;padding:12px 12px 12px 14px;box-shadow:0 1px 2px rgba(15,21,20,.05),0 10px 28px -14px rgba(15,21,20,.18)}
+html.night .mb-act{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -10px rgba(0,0,0,.7)}
+.mb-act .mb-bi{width:34px;height:34px}.mb-act .mb-bi .i{width:17px;height:17px}
+.mb-act .mb-tx{border:0;background:none;color:inherit;text-align:left;padding:2px 0;display:grid;gap:3px;min-width:0;cursor:pointer;font:inherit}
+.mb-act .mb-tx:disabled{cursor:default}
+.mb-act .mb-tx h3{font:700 15.5px/1.3 var(--font-display);letter-spacing:-.01em;margin:0}
+.mb-as{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px}
+.mb-as b{font:800 14px var(--font-num)}
+.mb-act > .pill.act{min-width:88px;min-height:42px;justify-content:center;padding:0 16px}
+.mb-act .mb-p{grid-column:1/-1;margin:2px 0 0;background:var(--m-soft);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5}
+.mb-act .mb-p[hidden]{display:none}
+.mb-acts .mb-more{margin-top:-2px}
+@media (max-width:360px){ .mb-act{grid-template-columns:minmax(0,1fr) auto} .mb-act .mb-bi{display:none} }
+/* what I took care of: results in groups, each line opens its proof */
+.mb-rcpt.res{gap:14px;padding:18px 18px 20px}
+.mb-rg{display:grid;gap:0}
+.mb-rgh{display:flex;align-items:baseline;gap:8px;padding:0 2px 2px}
+.mb-rgh b{font:800 12.5px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--m-hint)}
+html.night .mb-rgh b{color:#8ED9D0}
+html[lang="th"] .mb-rgh b,.mb-rgh b:lang(th){letter-spacing:0;font-size:13.5px}
+.mb-rgh small{font:600 12.5px var(--font-display);color:var(--m-mute)}
+.mb-rcpt.res .mb-rl{align-items:center;gap:12px;padding:11px 2px;min-height:44px;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.45;color:inherit;background:none;border:0;border-radius:0}
+.mb-rcpt.res .mb-rl + .mb-rl{border-top:1px solid var(--m-line)}
+.mb-rcpt.res .mb-rl span{flex:1;min-width:0}
+.mb-rcpt.res .mb-rl.tap{cursor:pointer}
+.mb-rcpt.res .mb-rl .i.go{width:16px;height:16px;padding:0;background:none;color:var(--m-mute);opacity:.6;margin:0}
+.mb-rcpt.res .mb-rt{margin-top:0;font-size:14px;align-items:center}
+.mb-rcpt.res .mb-rt b{font-size:19px;white-space:nowrap}
+.mb-rcpt.res .mb-how{margin-top:-6px}
+/* brief rows: the same press, focus and reveal as the rest of the app */
+.mb-act > .pill.act{min-height:44px}
+.mb-act .mb-tx,.mb-rcpt.res .mb-rl.tap{transition:scale .16s cubic-bezier(.3,.7,.3,1),opacity .15s}
+.mb-act .mb-tx:active,.mb-rcpt.res .mb-rl.tap:active{scale:.985}
+.mb-act .mb-tx:focus-visible,.mb-rcpt.res .mb-rl.tap:focus-visible{outline:2px solid var(--m-accent);outline-offset:3px;border-radius:10px}
+.mb-cv{width:14px;height:14px;vertical-align:-1px;color:var(--m-mute);transition:transform .2s}
+.mb-act .mb-tx[aria-expanded="true"] .mb-cv{transform:rotate(180deg)}
+.mb-rcpt.res .mb-rl .i.go{transition:transform .18s ease,opacity .15s}
+@media (hover:hover){ .mb-rcpt.res .mb-rl.tap:hover .i.go{transform:translateX(3px);opacity:1} }
+@keyframes mbrev{from{opacity:0;transform:translateY(-4px)}}
+.mb-act .mb-p:not([hidden]){animation:mbrev .22s cubic-bezier(.2,.8,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){ .mb-act .mb-tx,.mb-rcpt.res .mb-rl.tap,.mb-cv,.mb-rcpt.res .mb-rl .i.go{transition:none!important} .mb-act .mb-tx:active,.mb-rcpt.res .mb-rl.tap:active{scale:1} .mb-act .mb-p:not([hidden]){animation:none} }
+@media (min-width:601px){ .mb-act .mb-tx{min-height:44px;align-content:center} }
+.mb-acts .mb-more{min-height:44px}
+.mb-rcpt.res .mb-rt span{flex:1;min-width:0}
+.mb-rcpt.res .mb-rt b{flex:none}
+/* brief headline: the story, then one line on the week's cash */
+.mb-sub{margin:-4px 0 0;font-size:15.5px;line-height:1.55;color:var(--m-ink);opacity:.9;text-wrap:pretty;position:relative;z-index:1}
+.mb-sub b{font-weight:800;font-family:var(--font-num);white-space:nowrap}
+@media screen and (min-width:1024px){ .mb-sub{font-size:16.5px} }
