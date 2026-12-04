@@ -114,11 +114,11 @@
     card.setAttribute("role", "region");
     card.innerHTML =
       '<button type="button" class="tgc-x">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
-      '<div class="tgc-p tgc-l">' + two("We use cookies to measure our ads and make them more relevant.", "เว็บไซต์นี้ใช้คุกกี้เพื่อวัดผลโฆษณา และแสดงโฆษณาที่ตรงกับความสนใจมากขึ้นค่ะ") +
+      '<div class="tgc-p tgc-l">' + two("We use cookies to measure our ads and make them more relevant.", "เว็บไซต์นี้ใช้คุกกี้เพื่อวัดผลโฆษณา และแสดงโฆษณาที่ตรงกับความสนใจของคุณมากขึ้นค่ะ") +
         ' <button type="button" class="tgc-more" aria-expanded="false" aria-controls="tgc-d">' + two("Details", "รายละเอียด") + '</button></div>' +
       '<div class="tgc-p tgc-d" id="tgc-d" hidden>' + two(
         "If you accept, Meta and TikTok cookies show us which ads bring people here and let us show ThuraGirl ads to people who have visited. Nothing is switched on unless you accept, and you can change your mind in Cookie settings at the bottom of any page.",
-        'เมื่อกดยอมรับ คุกกี้ของ Meta และ TikTok จะช่วยให้รู้ว่าโฆษณาไหนพาคนมาที่เว็บไซต์ และแสดงโฆษณาของธุระเกิร์ลให้คนที่เคยแวะมา ถ้าไม่ยอมรับ คุกกี้จะไม่ทำงานเลย และเปลี่ยนใจได้ทุกเมื่อที่ "ตั้งค่าคุกกี้" ท้ายหน้าเว็บค่ะ') +
+        'เมื่อคุณกดยอมรับ คุกกี้ของ Meta และ TikTok จะช่วยให้เรารู้ว่าโฆษณาไหนพาคนมาที่เว็บไซต์ และช่วยแสดงโฆษณาของธุระเกิร์ลให้กับคนที่เคยแวะมา ถ้าคุณไม่ยอมรับ คุกกี้เหล่านี้จะไม่ทำงานเลย และคุณสามารถเปลี่ยนใจได้ทุกเมื่อผ่าน <span style="white-space:nowrap">"ตั้งค่าคุกกี้"</span> ที่ด้านล่างของเว็บไซต์ค่ะ') +
         ' <a href="' + privacyHref() + '">' + two("Privacy", "ความเป็นส่วนตัว") + '</a></div>' +
       '<div class="tgc-now"><i></i><span class="y">' + two("Ad cookies are on", "ตอนนี้เปิดคุกกี้โฆษณาอยู่") + '</span><span class="n">' + two("Ad cookies are off", "ตอนนี้ปิดคุกกี้โฆษณาอยู่") + '</span></div>' +
       '<div class="tgc-b"><button type="button" class="tgc-no">' + two("Reject", "ปฏิเสธ") + '</button><button type="button" class="tgc-yes">' + two("Accept", "ยอมรับ") + '</button></div>';
