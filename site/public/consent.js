@@ -1,6 +1,6 @@
 /* Cookie choice and ad pixels, shared by every page of the website.
 
-   Nothing from Meta or TikTok is loaded, and no cookie is set, until the visitor presses Allow.
+   Nothing from Meta or TikTok is loaded, and no cookie is set, until the visitor presses Accept.
    The choice is kept on the visitor's own device (localStorage "tg.web.consent") and asked again after a year.
    "Cookie settings" links ([data-cookies]) reopen the card so the choice can be changed at any time.
 
@@ -56,7 +56,7 @@
 
   w.tgTrack = function(key){
     var name = EVENTS[key]; if (!name) return;
-    if (loaded) fire(name); else if (choice() !== "no" && queue.length < 10) queue.push(name);   /* sent only if Allow follows in this visit */
+    if (loaded) fire(name); else if (choice() !== "no" && queue.length < 10) queue.push(name);   /* sent only if Accept follows in this visit */
   };
 
   function forget(){
@@ -75,9 +75,10 @@
     "box-shadow:0 30px 60px -24px rgba(15,21,20,.4),0 2px 10px rgba(15,21,20,.06);font:500 14.5px/1.55 var(--body,system-ui,sans-serif);opacity:0;transform:translateY(16px) scale(.98);transition:opacity .3s ease,transform .55s cubic-bezier(.22,1,.36,1);pointer-events:none}" +
     ".tgc.on{opacity:1;transform:none;pointer-events:auto}" +
     ".tgc[hidden]{display:none}" +
-    ".tgc .tgc-h{font:700 19px/1.25 var(--disp,system-ui,sans-serif);letter-spacing:-.02em;margin:0;padding-right:28px}" +
-    "html[lang=th] .tgc .tgc-h{font-weight:500;letter-spacing:0;font-size:18.5px}" +
-    ".tgc .tgc-p{margin:8px 0 0;color:#3E4A47}" +
+    ".tgc .tgc-p{margin:0;color:#3E4A47}" +
+    ".tgc .tgc-l{color:#0F1514;font-size:15px}.tgc[data-now] .tgc-l{padding-right:36px}" +
+    ".tgc .tgc-d{margin-top:8px;font-size:13.5px}html[lang=th] .tgc .tgc-d{font-size:14px}.tgc .tgc-d[hidden]{display:none}" +
+    ".tgc .tgc-more{display:inline;width:auto;min-height:0;margin:0;padding:0;border:0;background:none;color:#067A73;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}" +
     "html[lang=th] .tgc .tgc-p{font-size:15px;line-height:1.65}" +
     ".tgc .tgc-p a{white-space:nowrap;color:#067A73;font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}" +
     ".tgc .tgc-now{display:inline-flex;align-items:center;gap:7px;margin:12px 0 0;padding:5px 11px 5px 9px;border-radius:999px;background:#F1F3F2;color:#3E4A47;font-size:13px;font-weight:700}" +
@@ -96,7 +97,7 @@
     /* inside the early-access dialog on anything but a wide desktop: a quiet block under the form, never on top of it */
     "@media (max-width:1299px),(max-height:759px){dialog>.tgc{position:static;width:auto;margin:22px 0 0;padding:16px 16px 14px;border-radius:18px;background:#F4F6F5;box-shadow:none;font-size:13.5px;transform:none;transition:opacity .35s ease,height .45s cubic-bezier(.22,1,.36,1),margin .45s cubic-bezier(.22,1,.36,1),padding .45s cubic-bezier(.22,1,.36,1)}" +
     "dialog>.tgc.shut{height:0!important;margin-top:0;padding-top:0;padding-bottom:0;overflow:hidden}" +
-    "dialog>.tgc .tgc-h{font-size:16.5px;padding-right:0}html[lang=th] dialog>.tgc .tgc-h{font-size:16.5px}html[lang=th] dialog>.tgc .tgc-p{font-size:14px;line-height:1.6}dialog>.tgc .tgc-p{margin-top:5px}" +
+    "dialog>.tgc .tgc-l{font-size:14px;padding-right:0}html[lang=th] dialog>.tgc .tgc-p{font-size:14px;line-height:1.6}dialog>.tgc .tgc-d{font-size:13px}" +
     "dialog>.tgc .tgc-b{margin-top:12px;gap:8px}dialog>.tgc .tgc-b button{min-height:42px;font-size:14.5px}dialog>.tgc .tgc-no{background:#fff}dialog>.tgc .tgc-x{display:none}}" +
     "@media (prefers-reduced-motion:reduce){.tgc,.tgc .tgc-b button{transition:none}.tgc{transform:none}}" +
     "@media print{.tgc{display:none}}";
@@ -110,24 +111,27 @@
     var st = d.createElement("style"); st.textContent = CSS; d.head.appendChild(st);
     card = d.createElement("div");
     card.className = "tgc"; card.id = "tgc"; card.hidden = true;
-    card.setAttribute("role", "region"); card.setAttribute("aria-labelledby", "tgc-h");
+    card.setAttribute("role", "region");
     card.innerHTML =
       '<button type="button" class="tgc-x">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
-      '<div class="tgc-h" id="tgc-h" role="heading" aria-level="2">' + two("A quick question about cookies", "ขออนุญาตเรื่องคุกกี้นะคะ") + '</div>' +
-      '<div class="tgc-p">' + two(
-        "ThuraGirl would like to use Meta and TikTok cookies to see which ads bring people here, and to show our ads to people who have visited. They stay off unless you allow them.",
-        'ธุระเกิร์ลขอใช้คุกกี้ของ Meta และ TikTok เพื่อดูว่าโฆษณาไหนพาคนมาที่เว็บไซต์ และแสดงโฆษณาให้คนที่เคยแวะมา คุกกี้จะทำงานก็ต่อเมื่อกดอนุญาตเท่านั้นค่ะ') +
+      '<div class="tgc-p tgc-l">' + two("We use cookies to measure our ads and make them more relevant.", "เว็บไซต์นี้ใช้คุกกี้เพื่อวัดผลโฆษณา และแสดงโฆษณาที่ตรงกับความสนใจมากขึ้นค่ะ") +
+        ' <button type="button" class="tgc-more" aria-expanded="false" aria-controls="tgc-d">' + two("Details", "รายละเอียด") + '</button></div>' +
+      '<div class="tgc-p tgc-d" id="tgc-d" hidden>' + two(
+        "If you accept, Meta and TikTok cookies show us which ads bring people here and let us show ThuraGirl ads to people who have visited. Nothing is switched on unless you accept, and you can change your mind in Cookie settings at the bottom of any page.",
+        'เมื่อกดยอมรับ คุกกี้ของ Meta และ TikTok จะช่วยให้รู้ว่าโฆษณาไหนพาคนมาที่เว็บไซต์ และแสดงโฆษณาของธุระเกิร์ลให้คนที่เคยแวะมา ถ้าไม่ยอมรับ คุกกี้จะไม่ทำงานเลย และเปลี่ยนใจได้ทุกเมื่อที่ "ตั้งค่าคุกกี้" ท้ายหน้าเว็บค่ะ') +
         ' <a href="' + privacyHref() + '">' + two("Privacy", "ความเป็นส่วนตัว") + '</a></div>' +
       '<div class="tgc-now"><i></i><span class="y">' + two("Ad cookies are on", "ตอนนี้เปิดคุกกี้โฆษณาอยู่") + '</span><span class="n">' + two("Ad cookies are off", "ตอนนี้ปิดคุกกี้โฆษณาอยู่") + '</span></div>' +
-      '<div class="tgc-b"><button type="button" class="tgc-no">' + two("No thanks", "ไม่อนุญาต") + '</button><button type="button" class="tgc-yes">' + two("Allow", "อนุญาต") + '</button></div>';
+      '<div class="tgc-b"><button type="button" class="tgc-no">' + two("Reject", "ปฏิเสธ") + '</button><button type="button" class="tgc-yes">' + two("Accept", "ยอมรับ") + '</button></div>';
     card.querySelector(".tgc-yes").addEventListener("click", function(){ decide("yes"); });
     card.querySelector(".tgc-no").addEventListener("click", function(){ decide("no"); });
     card.querySelector(".tgc-x").addEventListener("click", function(){ hide(true); });
+    var more = card.querySelector(".tgc-more"), det = card.querySelector(".tgc-d");
+    more.addEventListener("click", function(){ det.hidden = !det.hidden; more.setAttribute("aria-expanded", String(!det.hidden)); });
     card.addEventListener("keydown", function(e){ if (e.key === "Escape" && card.hasAttribute("data-now")) { e.stopPropagation(); e.preventDefault(); hide(true); } });
     label(); new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["lang"] });
     place();
   }
-  function label(){ if (card) card.querySelector(".tgc-x").setAttribute("aria-label", root.lang === "th" ? "ปิด" : "Close"); }
+  function label(){ if (!card) return; var th = root.lang === "th"; card.setAttribute("aria-label", th ? "คุกกี้" : "Cookies"); card.querySelector(".tgc-x").setAttribute("aria-label", th ? "ปิด" : "Close"); }
   /* an open dialog blocks everything outside it, so the card moves inside while the dialog is up */
   function place(){
     var dlg = d.querySelector("dialog[open]"), home = dlg || d.body;
@@ -138,6 +142,7 @@
     clearTimeout(timer);
     var c = choice();
     if (again && c) card.setAttribute("data-now", c); else card.removeAttribute("data-now");
+    var det = card.querySelector(".tgc-d"); det.hidden = !again; card.querySelector(".tgc-more").setAttribute("aria-expanded", String(again));   /* settings opens with the details showing */
     card.classList.remove("shut"); card.style.height = "";
     place(); card.hidden = false; void card.offsetHeight; card.classList.add("on");
     if (again) card.querySelector(c === "yes" ? ".tgc-no" : ".tgc-yes").focus({ preventScroll: true });
