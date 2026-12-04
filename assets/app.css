@@ -2502,4 +2502,31 @@ html.night .mb-pd[aria-pressed="true"]{box-shadow:none}
 .mb-pday.sw .mw-bar i{transform-origin:left;animation:mbbar .5s cubic-bezier(.2,.8,.2,1) backwards}
 @media (prefers-reduced-motion:reduce){ .mb.in > *,.mb.in .mw-bar i,.mb-pday.sw > *,.mb-pday.sw .mw-bar i{animation:none} .mb-pd,.mw-evd,.mw-evt{transition:none} .mb-pd:hover:where(html.hov *){translate:none} }
 
+/* ── morning brief content pass (Dec 2026): insight cards and two-line results ── */
+.mb-ins.v2{gap:10px;padding:18px 18px 20px;align-content:start}
+.mb-ins.v2 .mb-ik{font:700 13px/1.3 var(--font-display);color:var(--m-mute)}
+.mb-ins.v2 .mb-fw{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.mb-ins.v2 .mb-fig{margin:0;font-size:36px;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.mb-ins.v2 .mb-unit{font:700 16px/1 var(--font-display);opacity:1;color:var(--m-hint)}
+html.night .mb-ins.v2 .mb-unit{color:#8ED9D0}
+.mb-ins.v2 p{margin:0;font-size:14.5px;line-height:1.5;color:var(--m-ink);opacity:.82;text-wrap:pretty}
+.mb-ins.v2 p .kd{font-weight:700}
+@media screen and (min-width:1024px){ .mb-ins.v2{padding:22px} .mb-ins.v2 .mb-fig{font-size:40px} }
+@media (max-width:360px){ .mb-ins.v2 .mb-fig{font-size:32px} }
+.mb-rcpt.res .mb-rl .mb-r2{display:grid;gap:2px;min-width:0}
+.mb-r2 b{font:600 15px/1.35 var(--font-display);letter-spacing:-.005em;overflow-wrap:anywhere}
+.mb-r2 small{font-size:13.5px;line-height:1.4;color:var(--m-mute);overflow-wrap:anywhere}
+html[lang="th"] .mb-r2 b{font-weight:500}
+.mw-ch b.num{font:700 17px/1.2 var(--font-num)}
+/* past briefs: each day carries its own figure, so no marks need explaining */
+.mb-pd{padding:10px 0 9px;gap:5px}
+.mb-pn{font:700 11.5px/1 var(--font-num);letter-spacing:-.01em;color:var(--m-mute);white-space:nowrap}
+.mb-pn.up{color:var(--m-hint)}
+html.night .mb-pn.up{color:#8ED9D0}
+.mb-pn.no{opacity:.55}
+.mb-pd[aria-pressed="true"] .mb-pn,html.night .mb-pd[aria-pressed="true"] .mb-pn{color:var(--m-surface);opacity:.85}
+.mb-pday[hidden]{display:none}
+.mb-pdates{max-width:calc(var(--n,7)*76px)}
+@media (max-width:360px){ .mb-pn{font-size:10.5px} }
+
   .dockB[hidden],.toast[hidden],.alt[hidden]{display:none}
