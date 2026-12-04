@@ -1132,6 +1132,7 @@
         <li><a href="support/"><span class="en">Help centre</span><span class="th">ศูนย์ช่วยเหลือ</span></a></li>
         <li><a href="support/#faq"><span class="en">FAQs</span><span class="th">คำถามที่พบบ่อย</span></a></li>
         <li><a href="privacy/"><span class="en">Privacy</span><span class="th">ความเป็นส่วนตัว</span></a></li>
+        <li><a href="#cookie-settings" data-cookies><span class="en">Cookie settings</span><span class="th">ตั้งค่าคุกกี้</span></a></li>
       </ul></div>
     </div>
     <div class="fbot"><span>© 2026 ThuraGirl · <span class="en">Made in Bangkok</span><span class="th">ทำในกรุงเทพฯ</span></span><span><span class="en">Product screens and figures show sample data.</span><span class="th">หน้าจอและตัวเลขในหน้านี้ใช้ข้อมูลตัวอย่าง</span></span></div>
@@ -1474,6 +1475,8 @@
   /* a friend's link can carry the code: thuragirl.com/?ref=CODE#early */
   var ref = ((/[?&]ref=([A-Za-z0-9_-]{2,24})(?:&|$)/.exec(location.search) || [])[1] || "").toUpperCase();
   if (ref) qf.elements.ref.value = ref;
+  /* ad pixels (consent.js): only sent if the visitor allowed ad cookies; never carries what was typed */
+  function track(k){ if (window.tgTrack) window.tgTrack(k); }
   function post(body, keep){ return fetch("/api/early", { method: "POST", keepalive: !!keep, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function(r){ if (!r.ok) throw r; return r.json(); }); }
   function showErr(m){ err.textContent = t(m); err.hidden = false; em.setAttribute("aria-invalid", "true"); }
   function panel(which){
@@ -1516,11 +1519,11 @@
     post({ email: v, plan: plan || "", lang: root.lang, ref: ref, company: form.company.value || "" })
       .then(function(d){
         /* the email is saved from here on; the questions are extra and never block it */
-        if (d && d.token){ saved = { email: v, token: d.token }; startQs(); }
+        if (d && d.token){ saved = { email: v, token: d.token }; track("lead"); startQs(); }
         else done(false);
       })
       .catch(function(r){
-        if (TRIAL && !(r && r.status === 400)){ saved = { trial: true }; startQs(); return; }
+        if (TRIAL && !(r && r.status === 400)){ saved = { trial: true }; track("lead"); startQs(); return; }
         showErr(r && r.status === 400 ? "bad" : "net");
       })
       .then(function(){ go.disabled = false; });
@@ -1595,10 +1598,10 @@
   function send(quiet){
     var a = answers();
     if (sent || !saved || !any(a)){ done(sent); return; }
-    if (saved.trial){ sent = true; done(true); return; }
+    if (saved.trial){ sent = true; track("answers"); done(true); return; }
     qgo.disabled = true; qerr.hidden = true;
     post({ email: saved.email, token: saved.token, answers: a, company: "" }, quiet)
-      .then(function(){ sent = true; done(true); })
+      .then(function(){ sent = true; track("answers"); done(true); })
       .catch(function(r){
         /* 403: this email has been answered or re-entered elsewhere; the sign-up itself is safe */
         if (quiet || (r && (r.status === 403 || r.status === 400))){ done(false); return; }
@@ -1759,6 +1762,7 @@
   });
 })();
 </script>
+<script src="consent.js" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"selector_matches":"[target=_blank]"}}]},"eagerness":"moderate"}]}</script>
 </body>
 </html>

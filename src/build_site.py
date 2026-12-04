@@ -3,7 +3,8 @@
 
 The landing page source lives in web/ (also served on the GitHub Pages test site at /web/).
 This copies it to site/public/ and adds the files a real domain needs: security headers,
-robots.txt, sitemap.xml and a 404 page. site/functions/ holds the early-access API.
+robots.txt, sitemap.xml and a 404 page. The security policy below names the Meta and TikTok
+pixel hosts; web/consent.js only loads them after the visitor allows ad cookies. site/functions/ holds the early-access API.
 
 Cloudflare Pages settings: root directory `site`, build command empty, output directory `public`.
 Run from the repo root:  python3 src/build_site.py
@@ -22,7 +23,7 @@ HEADERS = """/*
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://connect.facebook.net https://analytics.tiktok.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.facebook.com https://analytics.tiktok.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://www.facebook.com https://connect.facebook.net https://analytics.tiktok.com https://*.tiktokw.us; frame-src https://www.facebook.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://www.facebook.com; object-src 'none'; upgrade-insecure-requests
 
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
