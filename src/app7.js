@@ -19,9 +19,9 @@ function insights(u, B){
   var F = B.fin.mtd, out = [], A = day(B.asOf), mName = MONTH[A.getMonth()], K = F.rev - F.exp, th = lang() === "th";
   var pa = iso(new Date(A.getFullYear(), A.getMonth() - 1, 1)), pb = iso(new Date(A.getFullYear(), A.getMonth() - 1, Math.min(A.getDate(), new Date(A.getFullYear(), A.getMonth(), 0).getDate())));
   function add(k, fig, t, unit){ out.push({ k: k, fig: fig, t: t, unit: unit || "" }); }
-  if (F.rev || F.exp) add(L(mName + " so far", "เดือน" + mth(mName) + "ถึงวันนี้"), (K < 0 ? "−" : "+") + baht(Math.abs(K)),
-    K >= 0 ? L("Ahead so far: " + baht(F.rev) + " in against " + baht(F.exp) + " out.", "ถึงวันนี้ยังเป็นบวก รับ " + baht(F.rev) + " จ่าย " + baht(F.exp))
-           : L("Behind so far: " + baht(F.rev) + " in against " + baht(F.exp) + " out.", "ถึงวันนี้ยังติดลบ รับ " + baht(F.rev) + " จ่าย " + baht(F.exp)));
+  if (F.rev || F.exp) add(L(mName + (K < 0 ? " loss so far" : " profit so far"), (K < 0 ? "ขาดทุนเดือน" : "กำไรเดือน") + mth(mName) + "ถึงวันนี้"), baht(Math.abs(K)),
+    K >= 0 ? L("Profit so far: revenue of " + baht(F.rev) + " against costs of " + baht(F.exp) + ".", "ถึงวันนี้มีกำไร รายได้ " + baht(F.rev) + " ค่าใช้จ่าย " + baht(F.exp))
+           : L("A loss so far: revenue of " + baht(F.rev) + " against costs of " + baht(F.exp) + ".", "ถึงวันนี้ยังขาดทุน รายได้ " + baht(F.rev) + " ค่าใช้จ่าย " + baht(F.exp)));
   var big = F.expMix[0];
   if (big && F.exp) add(L("Biggest cost this month", "ค่าใช้จ่ายก้อนใหญ่สุดเดือนนี้"), Math.round(big[1] / F.exp * 100) + "%",
     L(cap(big[0]) + ": " + baht(big[1]) + " of the " + baht(F.exp) + " spent.", T_(big[0]) + " " + baht(big[1]) + " จากที่จ่ายไปทั้งหมด " + baht(F.exp)));

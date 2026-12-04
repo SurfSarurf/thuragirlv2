@@ -1795,3 +1795,19 @@ html.night .mb-pn.up{color:#8ED9D0}
 .mb-pday[hidden]{display:none}
 .mb-pdates{max-width:calc(var(--n,7)*76px)}
 @media (max-width:360px){ .mb-pn{font-size:10.5px} }
+/* money card, second pass: money in and out lead; one plain line under the bar says what it did to the cash */
+.mw-io{margin-top:0;gap:16px}
+.mw-k{gap:4px}
+.mw-k b{font:800 26px/1.1 var(--font-num);letter-spacing:-.025em}
+.mw-k.in b{color:var(--m-hint)}
+html.night .mw-k.in b{color:#8ED9D0}
+.mw-net{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;background:var(--m-soft);border-radius:16px;padding:12px 14px}
+.mw-net span{font:600 14px/1.35 var(--font-display);color:var(--m-ink)}
+.mw-net b,.mb-pday .mw-net b{font:800 18px/1.2 var(--font-num);letter-spacing:-.01em;white-space:nowrap;color:var(--m-ink)}
+.mw-net.up{background:color-mix(in srgb,var(--m-accent) 14%,transparent)}
+.mw-net.up b,.mw-net b.up{color:var(--m-hint)}
+html.night .mw-net.up b{color:#8ED9D0}
+.mw-ln{border-top:0;padding-top:0;margin-top:0}
+.mw-ln + .mw-ln{margin-top:-4px}
+@media (max-width:360px){ .mw-k b{font-size:22px} .mw-net b{font-size:17px} }
+@media screen and (min-width:1024px){ .mw-k b{font-size:30px} .mw-net b,.mb-pday .mw-net b{font-size:20px} }

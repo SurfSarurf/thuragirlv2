@@ -98,14 +98,18 @@ function secHead(title, kick){ var h = el("div", "mb-sh"); h.setAttribute("data-
 function flowCard(u, B, d, opt){
   var th = lang() === "th", f = dayFlow(u, d), c = el("div", "mw-flow"); c.setAttribute("data-noi18n", "");
   if (!f.nin && !f.nout){ c.appendChild(el("p", "mw-none", d > B.asOf ? L("The bank statement does not reach this day yet. The numbers show up once the next one is in.", "รายการเดินบัญชียังมาไม่ถึงวันนี้ ตัวเลขจะขึ้นเมื่อได้รายการชุดถัดไป") : L("No money moved on this day.", "วันนี้ไม่มีเงินเข้าหรือออก"))); return c; }
-  var net = el("div", "mw-net"); net.appendChild(el("span", "", f.net >= 0 ? L("More came in than went out", "เงินเข้ามากกว่าเงินออก") : L("More went out than came in", "เงินออกมากกว่าเงินเข้า")));
-  net.appendChild(el("b", "num " + (f.net >= 0 ? "up" : "dn"), (f.net >= 0 ? "+" : "−") + baht(Math.abs(f.net)))); c.appendChild(net);
-  var bar = el("div", "mw-bar"), bi = el("i"); bi.style.width = Math.max(4, Math.min(96, f.inc / (f.inc + f.out) * 100)).toFixed(1) + "%"; bar.appendChild(bi); bar.setAttribute("aria-hidden", "true"); c.appendChild(bar);
+  /* money in and money out lead, side by side, because that is what an owner looks for. Under them, one plain line says
+     what that did to the cash. It is cash, never profit, and is worded that way */
   var io = el("div", "mw-io");
-  [["in", L("Came in", "เงินเข้า"), f.inc, f.nin], ["out", L("Went out", "เงินออก"), f.out, f.nout]].forEach(function(x){
+  [["in", L("Money in", "เงินเข้า"), f.inc, f.nin], ["out", L("Money out", "เงินออก"), f.out, f.nout]].forEach(function(x){
     var k = el("div", "mw-k " + x[0]); k.appendChild(el("small", "", x[1])); k.appendChild(el("b", "num", baht(x[2])));
     k.appendChild(el("span", "", L(x[3] + (x[3] === 1 ? " payment" : " payments"), x[3] + " รายการ"))); io.appendChild(k); });
   c.appendChild(io);
+  var bar = el("div", "mw-bar"), bi = el("i"); bi.style.width = Math.max(4, Math.min(96, f.inc / (f.inc + f.out) * 100)).toFixed(1) + "%"; bar.appendChild(bi); bar.setAttribute("aria-hidden", "true"); c.appendChild(bar);
+  var net = el("div", "mw-net " + (f.net >= 0 ? "up" : "dn")), a0 = Math.round(Math.abs(f.net));
+  net.appendChild(el("span", "", !a0 ? L("Cash ended the day level", "เงินสดสิ้นวันเท่าเดิม") : f.net > 0 ? L("Cash went up on the day by", "เงินสดทั้งวันเพิ่มขึ้น") : L("Cash went down on the day by", "เงินสดทั้งวันลดลง")));
+  if (a0) net.appendChild(el("b", "num", baht(a0)));
+  c.appendChild(net);
   var cs = cashAt(B, d);
   if (opt && opt.close && cs != null){ var cl = el("div", "mw-ln"); cl.appendChild(el("span", "", L("Cash at the end of the day", "เงินสดตอนสิ้นวัน"))); cl.appendChild(el("b", "num", baht(cs))); c.appendChild(cl); }
   [[f.bigIn, L("Largest in", "เข้ามากสุด")], [f.bigOut, L("Largest out", "ออกมากสุด")]].forEach(function(x){ if (!x[0]) return;
@@ -162,7 +166,7 @@ function pastBriefs(u, B, wrap){
   for (i = 7; i >= 1; i--){ var d0 = addDays(t, -i); if (d0 >= B.first || saved[d0]) days.push(d0); }
   if (!days.length) return;
   var sec = el("section", "mb-sec mb-past"); sec.setAttribute("data-noi18n", "");
-  sec.appendChild(secHead(L("Past briefs", "สรุปย้อนหลัง"), L("In minus out, day by day. Tap a day to open", "เงินเข้าหักเงินออกของแต่ละวัน แตะวันที่เพื่อเปิดดู")));
+  sec.appendChild(secHead(L("Past briefs", "สรุปย้อนหลัง"), L("Cash up or down each day. Tap a day to open", "เงินสดเพิ่มหรือลดในแต่ละวัน แตะวันที่เพื่อเปิดดู")));
   var dates = el("div", "mb-pdates"), panel = el("div", "mb-pday"); dates.setAttribute("role", "group"); dates.setAttribute("aria-label", L("Past briefs", "สรุปย้อนหลัง")); dates.style.setProperty("--n", days.length);
   /* nothing is open to begin with: the row itself is the summary. Tapping a day opens it, tapping it again closes it */
   var open = -1; panel.hidden = true;
@@ -187,7 +191,7 @@ function pastBriefs(u, B, wrap){
     bt.appendChild(el("small", "", th ? wdName(d, true) : wdName(d, false).toUpperCase()));
     bt.appendChild(el("b", "num", String(d.getDate())));
     bt.appendChild(el("span", "num mb-pn" + (!has ? " no" : f.net >= 0 ? " up" : ""), !has ? "–" : (f.net >= 0 ? "+" : "−") + sh));
-    bt.setAttribute("aria-label", dLabel(d0, th, true) + ", " + (!has ? L("no money moved", "ไม่มีเงินเข้าออก") : f.net >= 0 ? L(baht(a) + " more in than out", "เงินเข้ามากกว่าออก " + baht(a)) : L(baht(a) + " more out than in", "เงินออกมากกว่าเข้า " + baht(a)))); bt.addEventListener("click", function(){ show(ix); if (!calm){ panel.classList.remove("sw"); void panel.offsetWidth; panel.classList.add("sw"); } }); dates.appendChild(bt);
+    bt.setAttribute("aria-label", dLabel(d0, th, true) + ", " + (!has ? L("no money moved", "ไม่มีเงินเข้าออก") : f.net >= 0 ? L("cash up " + baht(a), "เงินสดเพิ่มขึ้น " + baht(a)) : L("cash down " + baht(a), "เงินสดลดลง " + baht(a)))); bt.addEventListener("click", function(){ show(ix); if (!calm){ panel.classList.remove("sw"); void panel.offsetWidth; panel.classList.add("sw"); } }); dates.appendChild(bt);
   });
   sec.appendChild(dates); sec.appendChild(panel);
   wrap.appendChild(sec);
