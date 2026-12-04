@@ -29,16 +29,10 @@ function noticed(u, B){
   return out.slice(0, 3);
 }
 function cap(s){ s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
-function weekAhead(u, B){
-  var t = today(), end = addDays(t, 6), ev = [];
-  (u.bills || []).forEach(function(v){ if (!v.paid && v.due >= t && v.due <= end) ev.push([v.due, v.to, baht(v.amount), "out"]); });
-  (u.invoices || []).forEach(function(v){ if (!v.paid && v.due >= t && v.due <= end) ev.push([v.due, v.to + " pays you", baht(invTotal(v)), "in"]); });
-  if ((u.team || []).length && !u.done["pay:" + payKey()]){ var pd = payDay(); if (pd >= t && pd <= end) ev.push([pd, "Payroll", baht(payRun(u).net), "out"]); }
-  var T = taxPack(u, B); if (T && !u.done["tax:" + T.key]) T.forms.forEach(function(f){ if (f[3] >= t && f[3] <= end) ev.push([f[3], "File " + f[0] + " (" + f[1] + ")", baht(f[2]), "out"]); });
-  return ev;
-}
 function renderBrief(){
   var u = me(), B = books(u), pg = $("#b-brief"); if (!B) return;
+  /* the page eases in when it is opened, not every time a tap redraws it */
+  var again = !!$("#b-brief > .mb") && pg.offsetParent !== null;
   $$("#b-brief > :not(.emptyP)").forEach(function(n){ n.remove(); });
   var th = lang() === "th", now = new Date(), TK = tasks(u), p = B.pack, F = B.fin.mtd, mName = MONTH[day(B.asOf).getMonth()], hr = briefHour(), nm = first(u), ph = briefPhase();
   var mT = th ? mth(mName) : mName, K = F.rev - F.exp;
@@ -53,7 +47,7 @@ function renderBrief(){
   TK.filter(function(x){ return x.k.indexOf("rev") !== 0 && ((x.late && x.late.cls === "bad") || (x.due && diffDays(x.due, today()) <= 1) || x.rank <= 1); }).forEach(function(x){ urgent.push({ ic: x.ic || "i-clock", h: x.story ? x.story.h : x.t, p: x.story ? x.story.p : (x.m || ""), btn: x.btn, fn: x.fn, k: x.k, amt: x.amt, late: x.late }); });
   var top = urgent.slice(0, 3), allN = TK.filter(function(x){ return x.k.indexOf("rev") !== 0; }).length + (p && !u.done["rev:" + p.key] ? 1 : 0), restN = allN + laterBills(u).length - top.length;
 
-  var wrap = el("div", "mb");
+  var wrap = el("div", "mb" + (again || calm ? "" : " in"));
 
   // ── hero
   var hero = el("header", "mb-hero");
@@ -97,13 +91,21 @@ function renderBrief(){
     : L("You have <b>" + esc(shortB(B.cash)) + "</b> in the bank, and nothing is due out this week.", "มีเงินในบัญชี <b>" + esc(shortB(B.cash)) + "</b> สัปดาห์นี้ยังไม่มีรายจ่ายครบกำหนด");
   var PG = briefProgress(u, top);
   /* later in the day the headline reports progress against this morning's list */
-  if (ph !== "morning" && PG.total){
-    hl.innerHTML = ph === "midday"
-      ? L("Since this morning, <em>" + PG.done + " of " + PG.total + "</em> done" + (PG.left ? ", and <em>" + PG.left + (PG.left === 1 ? " thing" : " things") + "</em> still need" + (PG.left === 1 ? "s" : "") + " you." : ". Nothing else needs you today."), "ตั้งแต่เช้า ทำไปแล้ว <em>" + PG.done + " จาก " + PG.total + "</em> เรื่อง" + (PG.left ? " ยังรอคุณอีก <em>" + PG.left + " เรื่อง</em>" : " วันนี้ไม่มีอะไรต้องทำแล้ว"))
-      : L("Today you cleared <em>" + PG.done + " of " + PG.total + "</em>." + (PG.left ? " <em>" + PG.left + "</em> can wait for tomorrow." : " Nothing carries over."), "วันนี้เคลียร์ไป <em>" + PG.done + " จาก " + PG.total + "</em> เรื่อง" + (PG.left ? " อีก <em>" + PG.left + " เรื่อง</em>ไว้พรุ่งนี้" : " ไม่มีอะไรค้าง"));
+  var eve = ph === "evening", nT = top.length, dN = PG.done || 0;
+  if (ph === "midday" && PG.total){
+    hl.innerHTML = L("Since this morning, <em>" + PG.done + " of " + PG.total + "</em> done" + (PG.left ? ", and <em>" + PG.left + (PG.left === 1 ? " thing" : " things") + "</em> still need" + (PG.left === 1 ? "s" : "") + " you." : ". Nothing else needs you today."), "ตั้งแต่เช้า ทำไปแล้ว <em>" + PG.done + " จาก " + PG.total + "</em> เรื่อง" + (PG.left ? " ยังรอคุณอีก <em>" + PG.left + " เรื่อง</em>" : " วันนี้ไม่มีอะไรต้องทำแล้ว"));
+  }
+  /* the wrap closes the day in one plain sentence: what got done, and what tomorrow starts with. The numbers in it are the same
+     ones the Tomorrow list below shows, so the headline and the list can never disagree */
+  if (eve){
+    var things = function(n){ return n + (n === 1 ? " thing" : " things"); };
+    hl.innerHTML = dN && !nT ? L(dN === 1 ? "You cleared today's <em>1 thing</em>. Tomorrow starts clean." : "You cleared <em>all " + dN + "</em> today. Tomorrow starts clean.", "วันนี้เคลียร์ครบ <em>" + dN + " เรื่อง</em>แล้ว <span class=\"nb\">พรุ่งนี้</span>เริ่มวันใหม่ได้สบาย ๆ")
+      : dN ? L("<em>" + dN + " done</em> today. <em>" + things(nT) + "</em> to start tomorrow with.", "วันนี้เสร็จไป <em>" + dN + " เรื่อง</em> <span class=\"nb\">พรุ่งนี้</span>เริ่มจากอีก <em>" + nT + " เรื่อง</em>")
+      : nT ? L("Today is done. <em>" + things(nT) + "</em> " + (nT === 1 ? "is" : "are") + " first up tomorrow.", "วันนี้ปิดงานเรียบร้อย <span class=\"nb\">พรุ่งนี้</span>เริ่มจาก <em>" + nT + " เรื่อง</em>นี้ก่อน")
+      : L("A quiet day. Nothing needed you, and nothing is waiting.", "วันนี้เงียบดีค่ะ ไม่มีอะไรต้องทำ และไม่มีอะไรค้าง");
   }
   hero.appendChild(hl);
-  if (ph !== "morning" && PG.total){ var pr = el("div", "mb-prog"); pr.style.setProperty("--p", Math.round(PG.done / PG.total * 100)); pr.appendChild(el("i")); hero.appendChild(pr); }
+  if (ph === "midday" && PG.total){ var pr = el("div", "mb-prog"); pr.style.setProperty("--p", Math.round(PG.done / PG.total * 100)); pr.appendChild(el("i")); hero.appendChild(pr); }
   hero.appendChild(sub);
   var mgP = F.rev ? K / F.rev * 100 : 0, nb = (u.bills || []).filter(function(v){ return !v.paid && v.due >= today() && diffDays(v.due, today()) <= 7 && !top.some(function(t){ return t.k === "bill:" + v.id; }); }).sort(function(a, z){ return a.due < z.due ? -1 : 1; })[0];
   function bb(v){ return "<b>" + esc(v) + "</b>"; }
@@ -111,9 +113,9 @@ function renderBrief(){
     esc(mT) + " ถึงวันนี้ รายได้ " + bb(baht(F.rev)) + " ค่าใช้จ่าย " + bb(baht(F.exp)) + (K >= 0 ? " กำไร " + bb(baht(K)) + " (" + bb(mgP.toFixed(1) + "%") + " ของรายได้)" : " ขาดทุน " + bb(baht(-K))) + (F.d != null && Math.abs(F.d) < 200 && K > 0 ? " " + bb((F.d >= 0 ? "+" : "−") + pctTxt(F.d)) + " เทียบเดือนก่อน" : "") + "")]);
   if (nb) bparts.push(["i-clock", L("Next bill: " + esc(nb.to) + ", " + bb(baht(nb.amount)) + " on " + bb(nice(nb.due)), "บิลถัดไป: " + esc(T_(nb.to)) + " " + bb(baht(nb.amount)) + " วันที่ " + bb(dTH(nb.due)))]);
   /* what needs a yes sits right under the headline, each with its own button, so reading and acting happen in one place */
-  if (top.length){
+  function buildActs(){
     var al = el("div", "mb-acts");
-    al.appendChild(NI(el("span", "mb-al", ph === "evening" ? L("Pick these up first thing tomorrow", "พรุ่งนี้เริ่มจากเรื่องเหล่านี้ก่อน") : L(top.length + (top.length === 1 ? " thing needs" : " things need") + " you today", "วันนี้มี " + top.length + " เรื่องรอคุณอยู่"))));
+    if (!eve) al.appendChild(NI(el("span", "mb-al", L(top.length + (top.length === 1 ? " thing needs" : " things need") + " you today", "วันนี้มี " + top.length + " เรื่องรอคุณอยู่"))));
     top.forEach(function(s, i){
       var r = el("article", "mb-act" + (i === 0 ? " lead" : ""));
       r.innerHTML = '<i class="mb-bi"><svg class="i"><use href="#' + s.ic + '"/></svg></i>';
@@ -128,24 +130,16 @@ function renderBrief(){
       al.appendChild(r);
     });
     if (restN > 0){ var lk = btn("mb-more", L(restN + (restN === 1 ? " more thing" : " more things") + " can wait. See all on Home", "อีก " + restN + " เรื่องรอได้ ดูทั้งหมดที่หน้าหลัก"), function(){ go(""); }); NI(lk); lk.insertAdjacentHTML("beforeend", '<svg class="i"><use href="#i-chevr"/></svg>'); al.appendChild(lk); }
-    hero.appendChild(al);
+    return al;
   }
+  if (top.length && !eve) hero.appendChild(buildActs());
   var bl = NI(el("ul", "mb-blurb"));
   bparts.forEach(function(x){ var li = el("li"); li.innerHTML = '<i class="mb-bi"><svg class="i"><use href="#' + x[0] + '"/></svg></i><span>' + x[1].replace(/\.\s*$/, "") + '</span>'; bl.appendChild(li); });
-  hero.appendChild(bl);
-  var st = el("div", "mb-stats");
-  [[L("Cash", "เงินสด"), baht(B.cash), B.cashD == null ? "" : (B.cashD >= 0 ? "↑ " : "↓ ") + pctTxt(B.cashD)],
-   [L("Revenue", "รายได้"), baht(F.rev), F.dIn == null ? mT : (F.dIn >= 0 ? "↑ " : "↓ ") + pctTxt(F.dIn)],
-   [L("Costs", "ค่าใช้จ่าย"), baht(F.exp), F.dOut == null ? mT : (F.dOut >= 0 ? "↑ " : "↓ ") + pctTxt(F.dOut)],
-   [L("Profit in ", "กำไรเดือน") + mT, (K < 0 ? "−" : "") + baht(Math.abs(K)), mgP.toFixed(1) + L("% margin", "% อัตรากำไร")]].forEach(function(x){
-    var t = NI(el("div", "mb-stat")); t.appendChild(el("span", "", x[0])); t.appendChild(el("b", "num", x[1])); if (x[2]) t.appendChild(el("small", "num", x[2])); st.appendChild(t);
-  });
-  var tiles = $$(".mb-stat", st), mg = F.rev ? Math.max(0, Math.min(100, K / F.rev * 100)) : 0;
-  var spv = B.series.map(function(z){ return z[1]; });
-  tiles[0].insertAdjacentHTML("beforeend", sparkSvg(spv, 120, 26).replace("br-spk", "br-spk mb-spk"));
-  fitSpark(tiles[0].lastElementChild, spv);
-  var ring = el("i", "mb-ring"); ring.style.setProperty("--p", mg.toFixed(1)); ring.appendChild(el("em", "num", Math.round(mg) + "%")); tiles[3].appendChild(ring);
-  hero.appendChild(st); wrap.appendChild(hero);
+  if (!eve) hero.appendChild(bl);
+  if (eve) hero.classList.add("wrapd");
+  wrap.appendChild(hero);
+  /* the wrap looks back, then ahead: how the latest day in the bank went, then what tomorrow and the week bring. Home keeps the totals and the full list */
+  if (eve){ wrapDay(u, B, wrap); wrapTomorrow(u, B, wrap, top.length ? buildActs() : null, top); }
 
   // ── insights, a swipeable rail
   var ns = noticed(u, B), big = F.expMix[0];
@@ -172,20 +166,18 @@ function renderBrief(){
   function cnt(n, one, many){ return n + " " + (n === 1 ? one : many); }
   var G = { money: [], dead: [], books: [], eye: [] };
   function row(g, ic, en, tH, fn){ G[g].push({ ic: ic, t: L(en, tH), fn: fn }); }
-  var nin = 0, sin = 0, nout = 0, sout = 0, mN = 0;
-  (u.tx || []).forEach(function(x){ if (x.d >= F.from) mN++; if (x.d < since) return; if (x.a > 0){ nin++; sin += x.a; } else if (x.a < 0){ nout++; sout -= x.a; } });
-  var invs = u.invoices || [], bls = u.bills || [], mMatch = 0;
+  var nin = 0, sin = 0, nout = 0, sout = 0;
+  (u.tx || []).forEach(function(x){ if (x.d < since) return; if (x.a > 0){ nin++; sin += x.a; } else if (x.a < 0){ nout++; sout -= x.a; } });
+  var invs = u.invoices || [], bls = u.bills || [];
   invs.forEach(function(v){
-    if (v.paid && v.via === "statement" && v.paid >= F.from) mMatch++;
     if (v.paid && v.via === "statement" && v.paid >= since){ var aft = v.reminded && v.reminded <= v.paid;
       row("money", "i-check", v.to + " paid " + baht(invTotal(v)) + (aft ? " after the reminder" : "") + ". Matched to invoice " + v.id, v.to + " จ่ายแล้ว " + baht(invTotal(v)) + (aft ? " หลังส่งข้อความเตือน" : "") + " จับคู่กับใบแจ้งหนี้ " + v.id + " แล้ว", function(){ openInvoice(v); }); }
   });
   bls.forEach(function(v){
-    if (v.paid && v.via === "statement" && v.paid >= F.from) mMatch++;
     if (v.paid && v.via === "statement" && v.paid >= since) row("money", "i-check", "Your " + baht(v.amount) + " payment to " + v.to + " showed up in the bank. Bill closed", "พบรายการจ่าย " + v.to + " " + baht(v.amount) + " ในบัญชีแล้ว ปิดบิลให้แล้ว", function(){ openBill(v); });
   });
-  if (nin) row("money", "i-check", baht(Math.round(sin)) + " came in across " + cnt(nin, "payment", "payments") + ". All recorded", "เงินเข้า " + baht(Math.round(sin)) + " จาก " + nin + " รายการ บันทึกครบแล้ว", function(){ go("money"); });
-  if (nout) row("money", "i-check", baht(Math.round(sout)) + " went out across " + cnt(nout, "payment", "payments") + ". Each one sorted", "เงินออก " + baht(Math.round(sout)) + " จาก " + nout + " รายการ จัดหมวดครบแล้ว", function(){ go("money"); });
+  if (nin && !eve) row("money", "i-check", baht(Math.round(sin)) + " came in across " + cnt(nin, "payment", "payments") + ". All recorded", "เงินเข้า " + baht(Math.round(sin)) + " จาก " + nin + " รายการ บันทึกครบแล้ว", function(){ go("money"); });
+  if (nout && !eve) row("money", "i-check", baht(Math.round(sout)) + " went out across " + cnt(nout, "payment", "payments") + ". Each one sorted", "เงินออก " + baht(Math.round(sout)) + " จาก " + nout + " รายการ จัดหมวดครบแล้ว", function(){ go("money"); });
   var TP = taxPack(u, B), tOk = TP && u.done["tax:" + TP.key];
   if (TP && TP.forms.length && TP.due >= today()){ var tT = th ? mth(TP.name) : TP.name;
     row("dead", "i-check", TP.name + " taxes " + (tOk ? "approved" : "prepared and checked") + ": " + cnt(TP.forms.length, "form", "forms") + ", " + baht(TP.total) + ". First one due " + nice(TP.due), "ภาษีเดือน" + tT + (tOk ? " อนุมัติแล้ว " : " เตรียมและตรวจแล้ว ") + TP.forms.length + " แบบ รวม " + baht(TP.total) + " ครบกำหนดแรก " + dTH(TP.due), openTax); }
@@ -209,21 +201,6 @@ function renderBrief(){
     });
     rp.appendChild(gp);
   });
-  /* the value of the month, once, at the foot: an estimate of the hand work behind it, with its sums on show */
-  var rc = Object.keys(u.rcpt || {}).length, mins = 0, basis = [];
-  function est(m, en, tH){ mins += m; basis.push([L(en, tH), m]); }
-  if (mN) est(mN / 6, cnt(mN, "bank line", "bank lines") + " × 10 sec to sort by hand", mN + " รายการ × 10 วินาที ถ้าแยกเอง");
-  if (mMatch) est(mMatch * 2, cnt(mMatch, "payment", "payments") + " × 2 min to match", mMatch + " รายการ × 2 นาที ในการจับคู่");
-  if (rc) est(rc * 2, cnt(rc, "receipt", "receipts") + " × 2 min to file", rc + " ใบ × 2 นาที ในการเก็บ");
-  if (TP) est(45, "Tax forms: 45 min to prepare", "แบบภาษี: 45 นาที ในการเตรียม");
-  if (p) est(30, "Month-end pack: 30 min", "สรุปสิ้นเดือน: 30 นาที");
-  var mr = Math.max(5, Math.round(mins / 5) * 5), h = Math.floor(mr / 60), mm = mr % 60, tot = el("div", "mb-rt");
-  tot.appendChild(NI(el("span", "", L("Work done for you in " + mName + ", about", "งานที่ทำให้ในเดือน" + mT + " ประมาณ"))));
-  tot.appendChild(NI(el("b", "num", L(((h ? h + " h " : "") + (mm ? mm + " min" : "")).trim(), ((h ? h + " ชม. " : "") + (mm ? mm + " นาที" : "")).trim())))); rp.appendChild(tot);
-  var how = el("details", "mb-how"), hs = el("summary", "", "How I work this out"); how.appendChild(hs);
-  var hl2 = NI(el("ul"));
-  basis.forEach(function(x){ var li = el("li"); li.appendChild(el("span", "", x[0])); var mn = Math.round(x[1]); li.appendChild(el("b", "num", mn >= 60 ? Math.floor(mn / 60) + L(" h ", " ชม. ") + (mn % 60 ? mn % 60 + L(" min", " นาที") : "") : mn + L(" min", " นาที"))); hl2.appendChild(li); });
-  how.appendChild(hl2); how.appendChild(el("p", "", "Typical times for a small business doing this by hand. An estimate, not a measurement.")); rp.appendChild(how);
   rs.appendChild(rp); wrap.appendChild(rs);
 
   // ── sign-off
@@ -248,7 +225,7 @@ function renderBrief(){
   /* the one way to put it away: back to Home, where it folds into the strip */
   var gi = btn("pill mb-done", L("Got it", "รับทราบ"), function(){ go(""); }, "i-check"); gi.setAttribute("data-noi18n", ""); end.appendChild(gi);
   wrap.appendChild(end);
-  pastBriefs(u, wrap);
+  pastBriefs(u, B, wrap);
   briefSave(u, { cash: B.cash, inc: F.rev, exp: F.exp, done: PG.done, total: PG.total, left: PG.left, items: PG.items || [] });
   var bd = briefDay(u); if (!bd.seen){ bd.seen = Date.now(); u.briefSeen = true; save(); }
   pg.appendChild(wrap);
@@ -273,8 +250,3 @@ function mbBold(root){
   });
 }
 function T_(s){ return lang() === "th" ? T(s) : s; }
-function dayRow(e){
-  var dd = day(e[0]), r = el("div", "pb-row"), dy = el("span", "pb-day");
-  dy.appendChild(el("small", "", e[0] === today() ? "Today" : dd.toLocaleDateString("en-GB", { weekday: "short" }))); dy.appendChild(el("b", "num", String(dd.getDate()))); r.appendChild(dy);
-  r.appendChild(el("span", "pb-rt", e[1])); r.appendChild(el("b", "num pb-v " + e[3], (e[3] === "in" ? "+" : "−") + e[2])); return r;
-}
