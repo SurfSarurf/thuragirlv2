@@ -168,8 +168,9 @@ brain = (function(orig){
     }
     if (/payroll|pay day|payday|when.*(pay|salar)|salar(y|ies).*(when|how much)|เงินเดือน.*(วันไหน|เมื่อไหร่|เท่าไหร่|เท่าไร)|วันจ่ายเงินเดือน|จ่ายเงินเดือน/.test(t) && (u.team || []).length){
       var R = payRun(u), A = day(today()), pd = hrPayDate(u, A.getFullYear(), A.getMonth()), n = R.rows.length;
-      return L("Pay day is " + nice(pd) + ". This month's payroll is " + baht(R.net) + " to " + n + (n === 1 ? " person" : " people") + ", after " + baht(R.sso) + " social security and " + baht(R.tax) + " salary tax. Total pay before deductions is " + baht(R.gross) + ". Open Team and payroll to review and approve it.",
-        "วันจ่ายเงินเดือนคือ " + dmy(pd) + " เดือนนี้จ่ายสุทธิ " + baht(R.net) + " ให้พนักงาน " + n + " คน หลังหักประกันสังคม " + baht(R.sso) + " และภาษีเงินเดือน " + baht(R.tax) + " รวมค่าจ้างก่อนหัก " + baht(R.gross) + " ตรวจและอนุมัติได้ที่หน้าทีมและเงินเดือนค่ะ");
+      if (!hrPayConfirmed(u)) return hrPayLabel(u, pd);
+      return hrPayLabel(u, pd) + L(". This month's payroll is " + baht(R.net) + " to " + n + (n === 1 ? " person" : " people") + ", after " + baht(R.sso) + " social security and " + baht(R.tax) + " salary tax. Total pay before deductions is " + baht(R.gross) + ". Open Team and payroll to review and approve it.",
+        " เดือนนี้จ่ายสุทธิ " + baht(R.net) + " ให้พนักงาน " + n + " คน หลังหักประกันสังคม " + baht(R.sso) + " และภาษีเงินเดือน " + baht(R.tax) + " รวมค่าจ้างก่อนหัก " + baht(R.gross) + " ตรวจและอนุมัติได้ที่หน้าทีมและเงินเดือนค่ะ");
     }
     if (/to file|file anything|filing|deadline|due.*tax|tax.*due|ต้องยื่น|ยื่นภาษี|ยื่นอะไร|กำหนดยื่น|ภาษี.*ครบกำหนด/.test(t)){
       var fs = taxFilings(u, B).list.filter(function(f){ return f.st !== "paid" && f.k !== "pnd50"; }).sort(function(a, b){ return a.due < b.due ? -1 : 1; }).slice(0, 4);

@@ -2424,7 +2424,7 @@ function renderBrief(){
   var t0 = today(), wEnd = addDays(t0, 6), wOut = 0, wLast = "";
   function due(d0, a0){ if (d0 >= t0 && d0 <= wEnd && a0 > 0){ wOut += a0; if (d0 > wLast) wLast = d0; } }
   (u.bills || []).forEach(function(v){ if (!v.paid) due(v.due, v.amount); });
-  if ((u.team || []).length && !u.done["pay:" + payKey()]) due(payDay(), payRun(u).net);
+  if ((u.team || []).length && hrPayConfirmed(u) && !u.done["pay:" + payKey()]) due(payDay(), payRun(u).net);
   var TW = taxPack(u, B); if (TW) TW.forms.forEach(function(f){ due(f[3], f[2]); });
   var lateI = (u.invoices || []).filter(function(v){ return !v.paid && v.due < t0; }), lateS = lateI.reduce(function(m, v){ return m + invTotal(v); }, 0), lateC = {}; lateI.forEach(function(v){ lateC[v.to] = 1; }); var lateN = Object.keys(lateC).length;
   var sp90 = 0; (u.tx || []).forEach(function(x){ if (x.d > addDays(B.asOf, -90) && x.a < 0) sp90 -= x.a; });
@@ -2524,8 +2524,8 @@ function renderBrief(){
   if (TP && TP.forms.length && TP.due >= today()){ var tT = th ? mth(TP.name) : TP.name;
     row("dead", "i-check", [TP.name + " taxes " + (tOk ? "approved" : "prepared and checked"), "ภาษีเดือน" + tT + (tOk ? " อนุมัติแล้ว" : " เตรียมและตรวจแล้ว")],
       [cnt(TP.forms.length, "form", "forms") + ", " + baht(TP.total) + " · first one due " + nbd(nice(TP.due)), TP.forms.length + " แบบ รวม " + baht(TP.total) + " · ครบกำหนดแรก " + nbd(dTH(TP.due))], openTax); }
-  if ((u.team || []).length && !u.done["pay:" + payKey()] && payDay() >= today()){ var PR = payRun(u), nP = u.team.length;
-    row("dead", "i-check", [mName + " payroll worked out", "คำนวณเงินเดือน" + mT + "แล้ว"], [baht(PR.net) + " for " + cnt(nP, "person", "people") + " · pay day " + nbd(nice(payDay())), baht(PR.net) + " สำหรับ " + nP + " คน · จ่ายวันที่ " + nbd(dTH(payDay()))], function(){ go("team"); }); }
+  if ((u.team || []).length && hrPayConfirmed(u) && !u.done["pay:" + payKey()] && payDay() >= today()){ var PR = payRun(u), nP = u.team.length;
+    row("dead", "i-check", [mName + " payroll worked out", "คำนวณเงินเดือน" + mT + "แล้ว"], [baht(PR.net) + " for " + cnt(nP, "person", "people") + " · " + hrPayLabel(u, payDay()), baht(PR.net) + " สำหรับ " + nP + " คน · " + hrPayLabel(u, payDay())], function(){ go("team"); }); }
   if (p && u.done["rev:" + p.key]) row("books", "i-check", [p.name + " books closed and signed off", "ปิดบัญชีเดือน" + (th ? mth(p.name) : p.name) + "และรับรองแล้ว"], null, openSheet);
   row("books", "i-check", ["Books are up to date", "บัญชีเป็นปัจจุบัน"], ["Every bank line through " + nbd(nice(B.asOf)) + " is sorted", "จัดหมวดรายการครบถึงวันที่ " + dTH(B.asOf)], function(){ go("money"); });
   invs.filter(function(v){ return !v.paid && v.reminded && diffDays(today(), v.reminded) <= 7; }).forEach(function(v){ var dn = diffDays(today(), v.reminded);
@@ -2533,18 +2533,45 @@ function renderBrief(){
   var owed = invs.filter(function(v){ return !v.paid && v.due >= today(); }), oS = owed.reduce(function(m, v){ return m + invTotal(v); }, 0);
   if (owed.length) row("eye", "i-eye", ["Customers owe you " + baht(Math.round(oS)), "ลูกค้าค้างจ่าย " + baht(Math.round(oS))], ["On " + cnt(owed.length, "invoice", "invoices") + ", none due yet", "จากใบแจ้งหนี้ " + owed.length + " ใบ ยังไม่ถึงกำหนด"], function(){ go("money"); });
   var rp = el("div", "mb-rcpt res"), quiet = !G.money.length && !G.dead.length && !G.eye.length && G.books.length === 1;
-  [["money", L("Money", "เงิน")], ["dead", L("Deadlines", "กำหนดส่ง")], ["books", L("Books", "บัญชี")], ["eye", L("Keeping an eye on", "คอยดูให้อยู่"), L("Nothing for you to do", "ไม่ต้องทำอะไร")]].forEach(function(g){
-    var rows = G[g[0]]; if (!rows.length) return;
-    var gp = el("div", "mb-rg"); if (!quiet){ var gh = NI(el("div", "mb-rgh")); gh.appendChild(el("b", "", g[1])); if (g[2]) gh.appendChild(el("small", "", g[2])); gp.appendChild(gh); }
-    rows.forEach(function(x){
-      var r = el(x.fn ? "button" : "div", "mb-rl" + (x.fn ? " tap" : "")); if (x.fn){ r.type = "button"; r.addEventListener("click", x.fn); }
-      r.innerHTML = '<svg class="i"><use href="#' + x.ic + '"/></svg>'; var sp = NI(el("span", "mb-r2")); sp.appendChild(el("b", "", (quiet ? L("All quiet. ", "เงียบดีค่ะ ") : "") + x.t)); if (x.d) sp.appendChild(el("small", "", x.d)); r.appendChild(sp);
-      if (x.fn) r.insertAdjacentHTML("beforeend", '<svg class="i go"><use href="#i-chevr"/></svg>');
-      gp.appendChild(r);
+  var groups = [["money", L("Money", "เงิน")], ["dead", L("Deadlines", "กำหนดส่ง")], ["books", L("Books", "บัญชี")], ["eye", L("Keeping an eye on", "คอยดูให้อยู่"), L("Nothing for you to do", "ไม่ต้องทำอะไร")]];
+  var totalResults = groups.reduce(function(n, g){ return n + G[g[0]].length; }, 0);
+  function renderResults(limit){
+    rp.replaceChildren();
+    var remaining = limit;
+    groups.forEach(function(g){
+      var rows = G[g[0]].slice(0, remaining); if (!rows.length) return;
+      remaining -= rows.length;
+      var gp = el("div", "mb-rg"); if (!quiet){ var gh = NI(el("div", "mb-rgh")); gh.appendChild(el("b", "", g[1])); if (g[2]) gh.appendChild(el("small", "", g[2])); gp.appendChild(gh); }
+      rows.forEach(function(x){
+        var r = el(x.fn ? "button" : "div", "mb-rl" + (x.fn ? " tap" : "")); if (x.fn){ r.type = "button"; r.addEventListener("click", x.fn); }
+        r.innerHTML = '<svg class="i"><use href="#' + x.ic + '"/></svg>'; var sp = NI(el("span", "mb-r2")); sp.appendChild(el("b", "", (quiet ? L("All quiet. ", "เงียบดีค่ะ ") : "") + x.t)); if (x.d) sp.appendChild(el("small", "", x.d)); r.appendChild(sp);
+        if (x.fn) r.insertAdjacentHTML("beforeend", '<svg class="i go"><use href="#i-chevr"/></svg>');
+        gp.appendChild(r);
+      });
+      rp.appendChild(gp);
     });
-    rp.appendChild(gp);
-  });
-  rs.appendChild(rp); wrap.appendChild(rs);
+  }
+  var firstResults = 50;
+  renderResults(firstResults);
+  rs.appendChild(rp);
+  if (totalResults > firstResults){
+    var more = NI(btn("mb-more", L("See all " + totalResults, "ดูทั้งหมด " + totalResults + " รายการ"), function(){
+      var expanded = more.getAttribute("aria-expanded") === "true";
+      renderResults(expanded ? firstResults : totalResults);
+      more.setAttribute("aria-expanded", String(!expanded));
+      more.textContent = expanded ? L("See all " + totalResults, "ดูทั้งหมด " + totalResults + " รายการ") : L("Show fewer", "แสดงน้อยลง");
+      if (!expanded){
+        var firstNew = $$(".mb-rl", rp)[firstResults];
+        firstNew.tabIndex = firstNew.matches("button") ? 0 : -1;
+        firstNew.focus();
+      }
+    }));
+    rp.id = "mb-results";
+    more.setAttribute("aria-controls", rp.id);
+    more.setAttribute("aria-expanded", "false");
+    rs.appendChild(more);
+  }
+  wrap.appendChild(rs);
 
   // ── sign-off
   var end = el("div", "mb-end"); end.innerHTML = '<svg class="tg" width="44" height="46"><use href="#tg"/></svg>';
@@ -4214,7 +4241,7 @@ function wrapTomorrow(u, B, wrap, acts, top, eve){
   function inTop(k){ return top.some(function(x){ return x.k === k; }); }
   (u.bills || []).forEach(function(v){ if (!v.paid && v.due > t && v.due <= end && !inTop("bill:" + v.id)) ev.push({ d: v.due, t: L("Pay " + v.to, "จ่าย " + T_(v.to)), a: v.amount, dir: "out", fn: function(){ openBill(v); } }); });
   (u.invoices || []).forEach(function(v){ if (!v.paid && v.due > t && v.due <= end) ev.push({ d: v.due, t: L(v.to + " is due to pay you", "ครบกำหนดที่ " + v.to + " ต้องจ่าย"), a: invTotal(v), dir: "in", fn: function(){ openInvoice(v); } }); });
-  if ((u.team || []).length && !u.done["pay:" + payKey()]){ var pd = payDay(), nP = u.team.length; if (pd > t && pd <= end) ev.push({ d: pd, t: L("Payroll for " + nP + (nP === 1 ? " person" : " people"), "จ่ายเงินเดือน " + nP + " คน"), a: payRun(u).net, dir: "out", fn: function(){ go("team"); } }); }
+  if ((u.team || []).length && hrPayConfirmed(u) && !u.done["pay:" + payKey()]){ var pd = payDay(), nP = u.team.length; if (pd > t && pd <= end) ev.push({ d: pd, t: L("Payroll for " + nP + (nP === 1 ? " person" : " people"), "จ่ายเงินเดือน " + nP + " คน"), a: payRun(u).net, dir: "out", fn: function(){ go("team"); } }); }
   var T = taxPack(u, B); if (T) T.forms.forEach(function(f){ if (f[3] > t && f[3] <= end && f[2] > 0) ev.push({ d: f[3], t: L(f[0] + " to the Revenue Department", "นำส่ง" + T_(f[0])), a: f[2], dir: "out", fn: openTax }); });
   ev.sort(function(a, z){ return a.d < z.d ? -1 : a.d > z.d ? 1 : z.a - a.a; });
   if (!eve && !ev.length) return;
@@ -4609,7 +4636,7 @@ function hrId(){ return "p" + Math.random().toString(36).slice(2, 8); }
 function hrEnsure(u){
   u.team = u.team || [];
   u.team.forEach(function(p){ if (!p.id){ p.id = hrId(); } if (!p.type){ p.type = "monthly"; } if (p.rate == null) p.rate = p.pay; });
-  if (!u.hr) u.hr = { set: { payDay: "25", cutoff: "end", annual: 6, holidays: 13, pvd: { on: false, ee: 3, er: 3 }, bank: "KBank" }, log: [], run: {} };
+  if (!u.hr) u.hr = { set: { payDay: "last", payDayConfirmed: false, cutoff: "end", annual: 6, holidays: 13, pvd: { on: false, ee: 3, er: 3 }, bank: "KBank" }, log: [], run: {} };
   var H = u.hr; H.set.pvd = H.set.pvd || { on: false, ee: 3, er: 3 }; H.log = H.log || []; H.run = H.run || {};
   if (u.sample && !H.seeded && u.team.length){
     H.seeded = 1; H.set.pvd.on = true;
@@ -4636,9 +4663,23 @@ function hrEnsure(u){
   return H;
 }
 
+function hrPayConfirmed(u){
+  if (!u.hr) return false;
+  var S = u.hr.set;
+  // Before confirmation was stored, 25 was the default. Any other valid saved value came from the setting.
+  return S.payDayConfirmed ?? (S.payDay === "last" || (+S.payDay !== 25 && /^([1-9]|[12][0-9]|3[01])$/.test(S.payDay)));
+}
+function hrPayLabel(u, pd){
+  var date = nice(pd);
+  return hrPayConfirmed(u)
+    ? L("Pay day " + date + " (public holidays unverified)", "วันจ่ายเงินเดือน " + dates(date) + " (ยังไม่ได้ตรวจสอบวันหยุดราชการ)")
+    : L("Month-end preview " + date + " (public holidays unverified) · Confirm pay day in payroll settings", "วันที่ประมาณการสิ้นเดือน " + dates(date) + " (ยังไม่ได้ตรวจสอบวันหยุดราชการ) · ยืนยันวันจ่ายในการตั้งค่าเงินเดือน");
+}
+function hrPaySettings(){ setTab = "team"; go("settings"); }
+
 /* pay day for a month: a set date (moved back to Friday when it falls on a weekend) or the last working day */
 function hrPayDate(u, y, m){
-  var H = hrEnsure(u), last = new Date(y, m + 1, 0).getDate(), d = H.set.payDay === "last" ? last : Math.min(+H.set.payDay || 25, last), dt = new Date(y, m, d);
+  var H = hrEnsure(u), last = new Date(y, m + 1, 0).getDate(), d = !hrPayConfirmed(u) || H.set.payDay === "last" ? last : Math.min(+H.set.payDay, last), dt = new Date(y, m, d);
   while (dt.getDay() === 0 || dt.getDay() === 6) dt.setDate(dt.getDate() - 1);
   return iso(dt);
 }
@@ -4720,7 +4761,7 @@ function hrDownload(name, text, type){ var url = URL.createObjectURL(new Blob(["
 /* ── Settings › Team ── */
 teamCard = function(u, root){
   var H = hrEnsure(u), c = card(L("Staff", "พนักงาน")), R = payRun(u), pd = payDay();
-  if (!u.team.length || tab !== "team") c.appendChild(el("p", "st-p", u.team.length ? L(R.rows.length + " people · pay day " + nice(pd) + " · " + baht(R.gross) + " this month before deductions", R.rows.length + " คน · วันจ่ายเงินเดือน " + dates(nice(pd)) + " · เดือนนี้ " + baht(R.gross) + " ก่อนหักต่าง ๆ")
+  if (!u.team.length || tab !== "team") c.appendChild(el("p", "st-p", u.team.length ? L(R.rows.length + " people", R.rows.length + " คน") + " · " + hrPayLabel(u, pd) + " · " + L(baht(R.gross) + " this month before deductions", "เดือนนี้ " + baht(R.gross) + " ก่อนหักต่าง ๆ")
     : L("Add the people you pay. ThuraGirl works out leave, overtime, social security, tax and provident fund, and asks you to approve before pay day.", "เพิ่มคนที่คุณจ่ายเงินให้ ธุระเกิร์ลคิดวันลา โอที ประกันสังคม ภาษี และกองทุนสำรองเลี้ยงชีพให้ แล้วให้คุณอนุมัติก่อนวันจ่าย")));
   var rows = el("div", "ob-rows");
   u.team.forEach(function(p){
@@ -4769,8 +4810,8 @@ function timeCard(u, root){
 }
 function paySetCard(u, root){
   var H = hrEnsure(u), S = H.set, c = card("Payroll settings"), g = el("div", "fgrid");
-  var days = [["last", L("Last day of the month", "วันสุดท้ายของเดือน")]]; for (var i = 1; i <= 31; i++) days.push([String(i), L("Day " + i + " of the month", "วันที่ " + i + " ของเดือน")]);
-  var f1 = fld("Pay day", S.payDay, { options: days, on: function(v){ S.payDay = v; save(); hrRe(); toast(L("Pay day saved", "บันทึกวันจ่ายแล้ว")); } }); g.appendChild(f1);
+  var days = [["", L("Choose a pay day", "เลือกวันจ่ายเงินเดือน")], ["last", L("Last day of the month", "วันสุดท้ายของเดือน")]]; for (var i = 1; i <= 31; i++) days.push([String(i), L("Day " + i + " of the month", "วันที่ " + i + " ของเดือน")]);
+  var f1 = fld("Pay day", hrPayConfirmed(u) ? S.payDay : "", { options: days, on: function(v){ if (!v) return; S.payDay = v; S.payDayConfirmed = true; save(); hrRe(); toast(L("Pay day saved", "บันทึกวันจ่ายแล้ว")); } }); $("option", f1).disabled = true; g.appendChild(f1);
   g.appendChild(fld("Cut-off for leave and overtime", S.cutoff, { options: [["end", L("End of the month", "สิ้นเดือน")], ["15", L("15th", "วันที่ 15")], ["20", L("20th", "วันที่ 20")], ["25", L("25th", "วันที่ 25")]], on: function(v){ S.cutoff = v; save(); toast("Saved"); } }));
   g.appendChild(fld("Annual leave days a year", S.annual, { mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); var n = +inp.value; if (n < 6) return L("The law asks for at least 6", "กฎหมายกำหนดอย่างน้อย 6 วัน"); S.annual = n; save(); return ""; } }));
   g.appendChild(fld("Paid public holidays a year", S.holidays, { mode: "numeric", on: function(v, inp){ inp.value = v.replace(/\D/g, ""); var n = +inp.value; if (n < 13) return L("The law asks for at least 13", "กฎหมายกำหนดอย่างน้อย 13 วัน"); S.holidays = n; save(); return ""; } }));
@@ -4943,8 +4984,9 @@ function openImport(){
 
 /* ── the pay run ── */
 openPayroll = function(){
-  var u = me(), ym = payKey(), R = payRun(u, ym), RUN = hrRun(u, ym), m = MONTH[day(today()).getMonth()], pd = payDay(), k = "pay:" + ym, done = u.done[k], th = lang() === "th";
-  var b = openGS("Payroll", L(m + " payroll", "เงินเดือน" + hrT(m)), L(R.rows.length + " people · paid on " + nice(pd), R.rows.length + " คน · จ่ายวันที่ " + dates(nice(pd))));
+  var u = me(); if (!hrPayConfirmed(u)){ hrPaySettings(); return; }
+  var ym = payKey(), R = payRun(u, ym), RUN = hrRun(u, ym), m = MONTH[day(today()).getMonth()], pd = payDay(), k = "pay:" + ym, done = u.done[k], th = lang() === "th";
+  var b = openGS("Payroll", L(m + " payroll", "เงินเดือน" + hrT(m)), L(R.rows.length + " people", R.rows.length + " คน") + " · " + hrPayLabel(u, pd));
   b.setAttribute("data-noi18n", "");
   var tiles = el("div", "hrtiles");
   [[L("Gross pay", "รวมค่าจ้าง"), R.gross], [L("Deducted", "หักไว้"), R.sso + R.tax + R.pvd + R.ded], [L("Net to staff", "จ่ายสุทธิ"), R.net], [L("Company also pays", "บริษัทจ่ายเพิ่ม"), R.sso + R.pvdEr]].forEach(function(x, i){
@@ -5017,11 +5059,11 @@ function printSlip(u, s, ym){
 /* ── Team is its own page (icon in the top bar); Settings keeps only the one-time payroll setup ── */
 function hrOpenRun(){ go("team"); openPayroll(); }
 function hrRe(){ if (tab === "team") renderTeam(); else if (tab === "settings") renderSettings(); else refresh(); }
-function teamDot(u){ var d = $("#b-team-dot"); if (!d) return; var on = false; try { if ((u.team || []).length && u.hasData){ var ym = payKey(), pd = payDay(); on = (!u.done["pay:" + ym] && diffDays(pd, today()) <= 5) || (!!u.done["pay:" + ym] && !hrRun(u, ym).paid); } } catch (e) {} d.hidden = !on || tab === "team"; }
+function teamDot(u){ var d = $("#b-team-dot"); if (!d) return; var on = false; try { if ((u.team || []).length && u.hasData && hrPayConfirmed(u)){ var ym = payKey(), pd = payDay(); on = (!u.done["pay:" + ym] && diffDays(pd, today()) <= 5) || (!!u.done["pay:" + ym] && !hrRun(u, ym).paid); } } catch (e) {} d.hidden = !on || tab === "team"; }
 function renderTeam(){
   var u = me(), root = $("#b-team"), H = hrEnsure(u); root.textContent = "";
   var h = el("div", "pgh"); h.appendChild(el("h1", "", L("Team and payroll", "ทีมและเงินเดือน")));
-  h.appendChild(el("p", "", u.team.length ? L(u.team.length + " people · pay day " + nice(payDay()), u.team.length + " คน · วันจ่ายเงินเดือน " + dates(nice(payDay()))) : L("Your staff, their leave and time, and the monthly pay run.", "พนักงาน วันลาและเวลาทำงาน และเงินเดือนประจำเดือน")));
+  h.appendChild(el("p", "", u.team.length ? L(u.team.length + " people", u.team.length + " คน") + " · " + hrPayLabel(u, payDay()) : L("Your staff, their leave and time, and the monthly pay run.", "พนักงาน วันลาและเวลาทำงาน และเงินเดือนประจำเดือน")));
   root.appendChild(h);
   if (u.team.length) payCard(u, root);
   teamCard(u, root);
@@ -5035,15 +5077,15 @@ function payCard(u, root){
   var c = el("section", "setc hrpay"), top = el("div", "hrpay-t");
   var a = el("div", ""); a.appendChild(el("span", "hrpay-k", L(m + " payroll", "เงินเดือน" + hrT(m))));
   a.appendChild(el("b", "num hrpay-n", baht(R.net)));
-  a.appendChild(el("span", "hrpay-s", L("Net to " + R.rows.length + " people · pay day " + nice(pd), "จ่ายสุทธิ " + R.rows.length + " คน · วันจ่าย " + dates(nice(pd)))));
+  a.appendChild(el("span", "hrpay-s", L("Net to " + R.rows.length + " people", "จ่ายสุทธิ " + R.rows.length + " คน") + " · " + hrPayLabel(u, pd)));
   top.appendChild(a);
-  var st = paid ? ["ok", L("Paid", "จ่ายแล้ว")] : ap ? ["warn", L("Approved, not paid yet", "อนุมัติแล้ว ยังไม่ได้จ่าย")] : pd < t ? ["bad", L(lateTxt(pd), lateTxt(pd).replace(/(\d+) days? late/, "เลยกำหนด $1 วัน"))] : diffDays(pd, t) <= 5 ? ["warn", L("Ready for your approval", "รอคุณอนุมัติ")] : ["", L("Building through the month", "กำลังรวบรวมตลอดเดือน")];
+  var st = !hrPayConfirmed(u) ? ["", L("Pay day awaiting confirmation", "รอยืนยันวันจ่ายเงินเดือน")] : paid ? ["ok", L("Paid", "จ่ายแล้ว")] : ap ? ["warn", L("Approved, not paid yet", "อนุมัติแล้ว ยังไม่ได้จ่าย")] : pd < t ? ["bad", L(lateTxt(pd), lateTxt(pd).replace(/(\d+) days? late/, "เลยกำหนด $1 วัน"))] : diffDays(pd, t) <= 5 ? ["warn", L("Ready for your approval", "รอคุณอนุมัติ")] : ["", L("Building through the month", "กำลังรวบรวมตลอดเดือน")];
   top.appendChild(el("span", "hrtag hrst " + st[0], st[1])); c.appendChild(top);
   var nums = el("div", "hrtiles");
   [[L("Gross pay", "รวมค่าจ้าง"), R.gross], [L("Social security", "ประกันสังคม"), R.sso], [L("Salary tax", "ภาษีเงินเดือน"), R.tax], [L("Provident fund", "กองทุนสำรองเลี้ยงชีพ"), R.pvd]].forEach(function(x){ var d = el("div", "hrt"); d.appendChild(el("span", "", x[0])); d.appendChild(el("b", "num", baht(x[1]))); nums.appendChild(d); });
   c.appendChild(nums);
   var ch = el("div", "chips");
-  ch.appendChild(btn("pill acc", paid ? L("See payroll", "ดูเงินเดือน") : ap ? L("Pay your staff", "จ่ายเงินเดือนพนักงาน") : L("Check and approve", "ตรวจและอนุมัติ"), openPayroll));
+  ch.appendChild(btn("pill acc", !hrPayConfirmed(u) ? L("Set pay day", "ตั้งวันจ่ายเงินเดือน") : paid ? L("See payroll", "ดูเงินเดือน") : ap ? L("Pay your staff", "จ่ายเงินเดือนพนักงาน") : L("Check and approve", "ตรวจและอนุมัติ"), openPayroll));
   /* one action here. Logging leave lives in its own card just below */
   c.appendChild(ch); root.appendChild(c);
 }
@@ -5066,11 +5108,11 @@ moreTasks = function(u, B, out){
   for (var i = out.length - 1; i >= 0; i--) if (/^pay:/.test(out[i].k)) out.splice(i, 1);
   if (!(u.team || []).length) return;
   var H = hrEnsure(u), t = today(), ym = payKey(), pd = payDay(), k = "pay:" + ym;
-  if (diffDays(pd, t) <= 5 && !u.done[k]){
+  if (hrPayConfirmed(u) && diffDays(pd, t) <= 5 && !u.done[k]){
     var R = payRun(u, ym);
     out.push({ k: k, ic: "i-users", t: MONTH[day(t).getMonth()] + " payroll is ready", m: R.rows.length + " people", amt: R.net, late: { txt: pd < t ? lateTxt(pd) : pd === t ? "Pay day is today" : "Pay day " + nice(pd), cls: pd < t ? "bad" : pd === t ? "warn" : "" }, btn: "Approve", rank: pd <= t ? 2 : 3, fn: hrOpenRun,
       story: { h: "Payroll is ready for your yes", p: baht(R.net) + " to " + R.rows.length + " people on " + nice(pd) + ", after social security and tax." } });
-  } else if (u.done[k] && !hrRun(u, ym).paid){
+  } else if (hrPayConfirmed(u) && u.done[k] && !hrRun(u, ym).paid){
     out.push({ k: "paid:" + ym, ic: "i-pay", t: "Pay your staff", m: "Bank file ready for " + H.set.bank, amt: payRun(u, ym).net, late: { txt: pd < t ? lateTxt(pd) : "Pay day " + nice(pd), cls: pd < t ? "bad" : "warn" }, btn: "Pay", rank: 2, fn: hrOpenRun,
       story: { h: "Payroll is approved", p: "Download the bank file and upload it in business banking." } });
   }
@@ -6461,8 +6503,9 @@ brain = (function(orig){
     }
     if (/payroll|pay day|payday|when.*(pay|salar)|salar(y|ies).*(when|how much)|เงินเดือน.*(วันไหน|เมื่อไหร่|เท่าไหร่|เท่าไร)|วันจ่ายเงินเดือน|จ่ายเงินเดือน/.test(t) && (u.team || []).length){
       var R = payRun(u), A = day(today()), pd = hrPayDate(u, A.getFullYear(), A.getMonth()), n = R.rows.length;
-      return L("Pay day is " + nice(pd) + ". This month's payroll is " + baht(R.net) + " to " + n + (n === 1 ? " person" : " people") + ", after " + baht(R.sso) + " social security and " + baht(R.tax) + " salary tax. Total pay before deductions is " + baht(R.gross) + ". Open Team and payroll to review and approve it.",
-        "วันจ่ายเงินเดือนคือ " + dmy(pd) + " เดือนนี้จ่ายสุทธิ " + baht(R.net) + " ให้พนักงาน " + n + " คน หลังหักประกันสังคม " + baht(R.sso) + " และภาษีเงินเดือน " + baht(R.tax) + " รวมค่าจ้างก่อนหัก " + baht(R.gross) + " ตรวจและอนุมัติได้ที่หน้าทีมและเงินเดือนค่ะ");
+      if (!hrPayConfirmed(u)) return hrPayLabel(u, pd);
+      return hrPayLabel(u, pd) + L(". This month's payroll is " + baht(R.net) + " to " + n + (n === 1 ? " person" : " people") + ", after " + baht(R.sso) + " social security and " + baht(R.tax) + " salary tax. Total pay before deductions is " + baht(R.gross) + ". Open Team and payroll to review and approve it.",
+        " เดือนนี้จ่ายสุทธิ " + baht(R.net) + " ให้พนักงาน " + n + " คน หลังหักประกันสังคม " + baht(R.sso) + " และภาษีเงินเดือน " + baht(R.tax) + " รวมค่าจ้างก่อนหัก " + baht(R.gross) + " ตรวจและอนุมัติได้ที่หน้าทีมและเงินเดือนค่ะ");
     }
     if (/to file|file anything|filing|deadline|due.*tax|tax.*due|ต้องยื่น|ยื่นภาษี|ยื่นอะไร|กำหนดยื่น|ภาษี.*ครบกำหนด/.test(t)){
       var fs = taxFilings(u, B).list.filter(function(f){ return f.st !== "paid" && f.k !== "pnd50"; }).sort(function(a, b){ return a.due < b.due ? -1 : 1; }).slice(0, 4);

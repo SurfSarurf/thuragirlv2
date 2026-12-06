@@ -86,7 +86,7 @@ function renderBrief(){
   var t0 = today(), wEnd = addDays(t0, 6), wOut = 0, wLast = "";
   function due(d0, a0){ if (d0 >= t0 && d0 <= wEnd && a0 > 0){ wOut += a0; if (d0 > wLast) wLast = d0; } }
   (u.bills || []).forEach(function(v){ if (!v.paid) due(v.due, v.amount); });
-  if ((u.team || []).length && !u.done["pay:" + payKey()]) due(payDay(), payRun(u).net);
+  if ((u.team || []).length && hrPayConfirmed(u) && !u.done["pay:" + payKey()]) due(payDay(), payRun(u).net);
   var TW = taxPack(u, B); if (TW) TW.forms.forEach(function(f){ due(f[3], f[2]); });
   var lateI = (u.invoices || []).filter(function(v){ return !v.paid && v.due < t0; }), lateS = lateI.reduce(function(m, v){ return m + invTotal(v); }, 0), lateC = {}; lateI.forEach(function(v){ lateC[v.to] = 1; }); var lateN = Object.keys(lateC).length;
   var sp90 = 0; (u.tx || []).forEach(function(x){ if (x.d > addDays(B.asOf, -90) && x.a < 0) sp90 -= x.a; });
@@ -186,8 +186,8 @@ function renderBrief(){
   if (TP && TP.forms.length && TP.due >= today()){ var tT = th ? mth(TP.name) : TP.name;
     row("dead", "i-check", [TP.name + " taxes " + (tOk ? "approved" : "prepared and checked"), "ภาษีเดือน" + tT + (tOk ? " อนุมัติแล้ว" : " เตรียมและตรวจแล้ว")],
       [cnt(TP.forms.length, "form", "forms") + ", " + baht(TP.total) + " · first one due " + nbd(nice(TP.due)), TP.forms.length + " แบบ รวม " + baht(TP.total) + " · ครบกำหนดแรก " + nbd(dTH(TP.due))], openTax); }
-  if ((u.team || []).length && !u.done["pay:" + payKey()] && payDay() >= today()){ var PR = payRun(u), nP = u.team.length;
-    row("dead", "i-check", [mName + " payroll worked out", "คำนวณเงินเดือน" + mT + "แล้ว"], [baht(PR.net) + " for " + cnt(nP, "person", "people") + " · pay day " + nbd(nice(payDay())), baht(PR.net) + " สำหรับ " + nP + " คน · จ่ายวันที่ " + nbd(dTH(payDay()))], function(){ go("team"); }); }
+  if ((u.team || []).length && hrPayConfirmed(u) && !u.done["pay:" + payKey()] && payDay() >= today()){ var PR = payRun(u), nP = u.team.length;
+    row("dead", "i-check", [mName + " payroll worked out", "คำนวณเงินเดือน" + mT + "แล้ว"], [baht(PR.net) + " for " + cnt(nP, "person", "people") + " · " + hrPayLabel(u, payDay()), baht(PR.net) + " สำหรับ " + nP + " คน · " + hrPayLabel(u, payDay())], function(){ go("team"); }); }
   if (p && u.done["rev:" + p.key]) row("books", "i-check", [p.name + " books closed and signed off", "ปิดบัญชีเดือน" + (th ? mth(p.name) : p.name) + "และรับรองแล้ว"], null, openSheet);
   row("books", "i-check", ["Books are up to date", "บัญชีเป็นปัจจุบัน"], ["Every bank line through " + nbd(nice(B.asOf)) + " is sorted", "จัดหมวดรายการครบถึงวันที่ " + dTH(B.asOf)], function(){ go("money"); });
   invs.filter(function(v){ return !v.paid && v.reminded && diffDays(today(), v.reminded) <= 7; }).forEach(function(v){ var dn = diffDays(today(), v.reminded);
@@ -195,18 +195,45 @@ function renderBrief(){
   var owed = invs.filter(function(v){ return !v.paid && v.due >= today(); }), oS = owed.reduce(function(m, v){ return m + invTotal(v); }, 0);
   if (owed.length) row("eye", "i-eye", ["Customers owe you " + baht(Math.round(oS)), "ลูกค้าค้างจ่าย " + baht(Math.round(oS))], ["On " + cnt(owed.length, "invoice", "invoices") + ", none due yet", "จากใบแจ้งหนี้ " + owed.length + " ใบ ยังไม่ถึงกำหนด"], function(){ go("money"); });
   var rp = el("div", "mb-rcpt res"), quiet = !G.money.length && !G.dead.length && !G.eye.length && G.books.length === 1;
-  [["money", L("Money", "เงิน")], ["dead", L("Deadlines", "กำหนดส่ง")], ["books", L("Books", "บัญชี")], ["eye", L("Keeping an eye on", "คอยดูให้อยู่"), L("Nothing for you to do", "ไม่ต้องทำอะไร")]].forEach(function(g){
-    var rows = G[g[0]]; if (!rows.length) return;
-    var gp = el("div", "mb-rg"); if (!quiet){ var gh = NI(el("div", "mb-rgh")); gh.appendChild(el("b", "", g[1])); if (g[2]) gh.appendChild(el("small", "", g[2])); gp.appendChild(gh); }
-    rows.forEach(function(x){
-      var r = el(x.fn ? "button" : "div", "mb-rl" + (x.fn ? " tap" : "")); if (x.fn){ r.type = "button"; r.addEventListener("click", x.fn); }
-      r.innerHTML = '<svg class="i"><use href="#' + x.ic + '"/></svg>'; var sp = NI(el("span", "mb-r2")); sp.appendChild(el("b", "", (quiet ? L("All quiet. ", "เงียบดีค่ะ ") : "") + x.t)); if (x.d) sp.appendChild(el("small", "", x.d)); r.appendChild(sp);
-      if (x.fn) r.insertAdjacentHTML("beforeend", '<svg class="i go"><use href="#i-chevr"/></svg>');
-      gp.appendChild(r);
+  var groups = [["money", L("Money", "เงิน")], ["dead", L("Deadlines", "กำหนดส่ง")], ["books", L("Books", "บัญชี")], ["eye", L("Keeping an eye on", "คอยดูให้อยู่"), L("Nothing for you to do", "ไม่ต้องทำอะไร")]];
+  var totalResults = groups.reduce(function(n, g){ return n + G[g[0]].length; }, 0);
+  function renderResults(limit){
+    rp.replaceChildren();
+    var remaining = limit;
+    groups.forEach(function(g){
+      var rows = G[g[0]].slice(0, remaining); if (!rows.length) return;
+      remaining -= rows.length;
+      var gp = el("div", "mb-rg"); if (!quiet){ var gh = NI(el("div", "mb-rgh")); gh.appendChild(el("b", "", g[1])); if (g[2]) gh.appendChild(el("small", "", g[2])); gp.appendChild(gh); }
+      rows.forEach(function(x){
+        var r = el(x.fn ? "button" : "div", "mb-rl" + (x.fn ? " tap" : "")); if (x.fn){ r.type = "button"; r.addEventListener("click", x.fn); }
+        r.innerHTML = '<svg class="i"><use href="#' + x.ic + '"/></svg>'; var sp = NI(el("span", "mb-r2")); sp.appendChild(el("b", "", (quiet ? L("All quiet. ", "เงียบดีค่ะ ") : "") + x.t)); if (x.d) sp.appendChild(el("small", "", x.d)); r.appendChild(sp);
+        if (x.fn) r.insertAdjacentHTML("beforeend", '<svg class="i go"><use href="#i-chevr"/></svg>');
+        gp.appendChild(r);
+      });
+      rp.appendChild(gp);
     });
-    rp.appendChild(gp);
-  });
-  rs.appendChild(rp); wrap.appendChild(rs);
+  }
+  var firstResults = 50;
+  renderResults(firstResults);
+  rs.appendChild(rp);
+  if (totalResults > firstResults){
+    var more = NI(btn("mb-more", L("See all " + totalResults, "ดูทั้งหมด " + totalResults + " รายการ"), function(){
+      var expanded = more.getAttribute("aria-expanded") === "true";
+      renderResults(expanded ? firstResults : totalResults);
+      more.setAttribute("aria-expanded", String(!expanded));
+      more.textContent = expanded ? L("See all " + totalResults, "ดูทั้งหมด " + totalResults + " รายการ") : L("Show fewer", "แสดงน้อยลง");
+      if (!expanded){
+        var firstNew = $$(".mb-rl", rp)[firstResults];
+        firstNew.tabIndex = firstNew.matches("button") ? 0 : -1;
+        firstNew.focus();
+      }
+    }));
+    rp.id = "mb-results";
+    more.setAttribute("aria-controls", rp.id);
+    more.setAttribute("aria-expanded", "false");
+    rs.appendChild(more);
+  }
+  wrap.appendChild(rs);
 
   // ── sign-off
   var end = el("div", "mb-end"); end.innerHTML = '<svg class="tg" width="44" height="46"><use href="#tg"/></svg>';
