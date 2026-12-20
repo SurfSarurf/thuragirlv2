@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตรวจร่างจากแชต · ThuraGirl</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f2;color:#213e38;font:16px/1.55 system-ui,sans-serif}main{max-width:540px;margin:auto;padding:24px 16px 48px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding-bottom:16px;border-bottom:1px solid #d2dcd6}
+strong{font-size:21px;letter-spacing:-.6px}small,label,dt{color:#50665e;font-size:14px}small{background:#e2ede4;padding:5px 12px;border-radius:20px}
+h1{font-size:24px;line-height:1.35;margin:22px 0 10px}h2{font-size:19px;margin:0 0 12px}
+textarea,input,select,button{font:inherit;color:inherit;border:1px solid #b9cac3;border-radius:10px;background:white;padding:10px 12px;width:100%}
+textarea{resize:vertical;min-height:92px}button{font-weight:600;cursor:pointer;min-height:46px}button:focus-visible{outline:3px solid #ce822b}button:disabled{opacity:.55;cursor:wait}
+.primary{background:#126450;color:white;border-color:#126450}section{background:white;border:1px solid #d4dfd8;border-radius:20px;padding:20px;box-shadow:0 4px 22px #143d3110}
+#question{margin:22px 0 16px auto;background:#d9eee3;padding:12px 16px;border-radius:18px 18px 2px 18px;width:fit-content;max-width:92%;overflow-wrap:anywhere}
+dl{margin:0}dl .row{margin:9px 0}dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}.total{border-top:1px dashed #b9cac3;padding:12px 0}.total dd{font-size:24px;font-weight:700}
+label{display:block;margin:12px 0}input,select{display:block;margin-top:4px;font-size:16px}footer{margin-top:12px}#status{font-size:15px}#status:empty{display:none}
+[hidden]{display:none!important}#cancel{color:#8b3535}#summary{font-size:14px;padding-top:18px}
+</style>
+<main>
+<header><strong>ThuraGirl</strong><small>ข้อมูลจำลอง</small></header>
+<form id="compose">
+<h1>บันทึกรายจ่ายจากแชต</h1>
+<label for="message">ตัวอย่างใบกำกับภาษี · ใช้ข้อมูลจำลองเท่านั้น</label>
+<textarea id="message" readonly>ซื้ออุปกรณ์สำนักงาน 1,000 บาท VAT 70 บาท โอนแล้ว</textarea>
+<button class="primary">สร้างร่างจากข้อความ</button>
+</form>
+<p id="question" hidden></p><p id="status" role="status"></p>
+<section id="card" hidden>
+<h2>ค่าอุปกรณ์สำนักงาน</h2>
+<dl id="view">
+<div class="row"><dt>วันที่เอกสาร</dt><dd id="dateText"></dd></div>
+<div class="row"><dt>การชำระ</dt><dd id="paidText"></dd></div>
+<div class="row"><dt>ก่อนภาษี</dt><dd id="netText"></dd></div>
+<div class="row"><dt>VAT</dt><dd id="vatText"></dd></div>
+<div class="row total"><dt>รวมทั้งสิ้น</dt><dd id="grossText"></dd></div>
+</dl>
+<form id="editor" hidden>
+<label>วันที่เอกสาร<input type="date" id="date" required></label>
+<label>การชำระ<select id="paid"><option value="bank">โอนแล้ว</option><option value="unpaid">ยังไม่จ่าย</option><option value="unknown">ไม่แน่ใจ</option></select></label>
+<div class="row"><label>ก่อนภาษี (บาท)<input id="net" type="number" required min="0.01" step="0.01" max="9999999"></label>
+<label>VAT (บาท)<input id="vat" type="number" required min="0" step="0.01" max="9999999"></label></div>
+<footer><button type="button" id="back">ย้อนกลับ</button><button class="primary">บันทึกร่าง</button></footer>
+</form>
+<div id="actions"><button class="primary" id="confirm">ยืนยันลงบัญชี</button>
+<footer><button id="edit">แก้ไขร่าง</button><button id="cancel">ยกเลิกร่าง</button></footer></div>
+</section>
+<button id="reset" hidden>ลองใหม่</button>
+<div id="summary">รายการจำลองที่ลงบัญชีแล้ว <b id="count">0</b> รายการ</div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const money = n => (n / 100).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' บาท';
+const today = new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+const methods = {bank:'โอนแล้ว',unpaid:'ยังไม่จ่าย',unknown:'ไม่แน่ใจ'};
+let current, busy=false, count=0;
+const sample = () => ({kind:'purchase_bill',docType:'tax_invoice',docDate:today,lines:[{amount:100000,category:'office',vat:'std'}],
+  totals:{net:100000,vat:7000,gross:107000},payment:{status:'paid',method:'bank'}});
+// The standalone preview stays offline. A local test host can supply a session-scoped API path.
+async function send(action,body){
+  const base = document.body.dataset.chatApi;
+  if(!base){
+    if(!action) return {id:'sample',revision:1,state:'pending',document:sample()};
+    if(action==='edit') return {...current,revision:body.revision+1,document:body.document};
+    if(action==='reject') return {state:'rejected'};
+    return {state:current.document.payment.status==='unknown'?'held':'confirmed'};
+  }
+  const url = base+(action?'/cards/'+encodeURIComponent(current.id)+'/'+action:'');
+  const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok){
+    const code=(await res.json()).error?.code;
+    throw new Error(({AI_CONSENT_REQUIRED:'กรุณาตรวจความยินยอมก่อนใช้ AI',AI_CREDIT_EXHAUSTED:'เครดิตไม่พอ กรุณากรอกเอง',CHAT_LIMIT_REACHED:'ใช้แชตครบโควตาแล้ว',DOCUMENT_CHANGED:'ร่างมีการแก้ไข กรุณาตรวจฉบับล่าสุด',DOCUMENT_WRONG_STEP:'ร่างนี้หมดอายุหรือใช้ไปแล้ว'})[code]||'ดำเนินการไม่ได้ กรุณาตรวจสอบอีกครั้ง');
+  }
+  if(action) return res.json();
+  const data=(await res.text()).split('\n').find(s=>s.startsWith('data: '));
+  return JSON.parse(data.slice(6));
+}
+async function run(work){
+  if(busy)return;
+  busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{await work()}catch(e){el('status').textContent=e.message}
+  finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+function review(){
+  const d=current.document;
+  el('compose').hidden=true;el('question').hidden=false;el('question').textContent=el('message').value;
+  el('card').hidden=false;el('editor').hidden=true;el('actions').hidden=el('view').hidden=false;
+  el('status').textContent='ร่างที่ '+current.revision+' · ตรวจสอบก่อนยืนยัน ยังไม่ลงบัญชี';
+  el('dateText').textContent=d.docDate.split('-').reverse().join('/');
+  el('paidText').textContent=methods[d.payment.method||d.payment.status];
+  for(const k of ['net','vat','gross'])el(k+'Text').textContent=money(d.totals[k]);
+}
+el('compose').onsubmit=e=>{e.preventDefault();run(async()=>{current=await send('',{message:el('message').value});review()})};
+el('edit').onclick=()=>{
+  const d=current.document;
+  el('date').max=today;el('date').value=d.docDate;el('paid').value=d.payment.method||d.payment.status;
+  for(const k of ['net','vat'])el(k).value=(d.totals[k]/100).toFixed(2);
+  el('view').hidden=el('actions').hidden=true;el('editor').hidden=false;el('net').focus();
+};
+el('back').onclick=review;
+el('editor').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const net=Math.round(el('net').valueAsNumber*100),vat=Math.round(el('vat').valueAsNumber*100);
+  const d=structuredClone(current.document);d.docDate=el('date').value;d.lines[0].amount=net;d.lines[0].vat=vat?'std':'none';
+  d.totals={net,vat,gross:net+vat};d.payment=el('paid').value==='bank'?{status:'paid',method:'bank'}:{status:el('paid').value};
+  current=await send('edit',{revision:current.revision,document:d});review();
+})};
+function finish(action){return run(async()=>{
+  const result=await send(action,{revision:current.revision});
+  if(result.state==='confirmed')el('count').textContent=++count;
+  el('status').textContent=result.state==='confirmed'?'ลงบัญชีจำลองแล้ว '+money(current.document.totals.gross):
+    result.state==='rejected'?'ยกเลิกร่างแล้ว ไม่มีรายการลงบัญชี':'ต้องตรวจข้อมูลเพิ่ม ยังไม่ลงบัญชี';
+  el('card').hidden=true;el('reset').hidden=false;
+})}
+el('confirm').onclick=()=>finish('confirm');el('cancel').onclick=()=>finish('reject');
+el('reset').onclick=()=>{el('compose').hidden=false;el('question').hidden=el('reset').hidden=true;el('status').textContent='';current=null};
+</script>
+</html>

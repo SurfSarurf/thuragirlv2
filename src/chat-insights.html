@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThuraGirl · Sales &amp; Guides</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#183d35;font:16px/1.55 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:22px 16px 50px}
+header,nav,.row,.key{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header b{font-size:23px;letter-spacing:-1px}small{color:#52675f}h1{font-size:clamp(21px,4vw,29px);line-height:1.35;margin:22px 0 10px}
+h2{font-size:18px;margin:16px 0 6px}button,input,select{font:inherit;color:inherit;border:1px solid #b6c8bf;background:white;padding:9px 13px;border-radius:12px;min-height:44px;max-width:100%}
+button{cursor:pointer}button:hover,button:focus-visible{outline:2px solid #df983d}button[aria-pressed=true],.primary{background:#105f4c;color:white;border-color:#105f4c}
+nav{justify-content:start;margin-top:22px}section,article{background:white;border:1px solid #d6e0d9;padding:clamp(14px,3vw,26px);margin-top:16px;border-radius:18px}article{background:#e5efe9}
+#legend{justify-content:start;gap:24px;padding:20px 0 8px}.dot{display:inline-block;border-radius:50%;width:11px;height:11px;margin-right:7px}
+#chart{display:grid;gap:9px}.month{font-size:14px;font-weight:600;margin-top:10px}
+.bar{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:right;gap:12px;border:0;background:#f5f7f5;border-radius:9px;font-variant-numeric:tabular-nums}
+.bar span{border-radius:3px;display:block;height:13px}.bar strong{min-width:85px;font-size:15px}#details{margin-top:16px;border-top:1px solid #dfebe3}#details p{overflow-wrap:anywhere}
+#pins>div{margin:6px 0;display:flex;gap:8px}#log p{padding:10px 0;border-bottom:1px solid #d6e0d9;overflow-wrap:anywhere}#notice{color:#934720}#notice:empty{display:none}
+#question{padding:13px;background:#f6f5ef;border-radius:12px;margin-top:16px}#compare,#ask{width:100%;margin-top:10px}label{display:block;margin:8px 0}#topic{width:100%}
+</style>
+<main>
+<header><b>ThuraGirl</b><small id="mode"></small><button id="language">EN</button></header>
+<nav><button id="salesTab"></button><button id="helpTab"></button></nav>
+<p id="notice" role="alert"></p>
+<div id="sales">
+<h1 id="title"></h1>
+<div class="row"><label for="month" id="period"></label><input id="month" type="month" value="2025-01" min="2000-01" max="2099-12" required></div>
+<button id="compare" class="primary"></button>
+<section id="result" hidden>
+<div class="row"><b id="range"></b><button id="pin"></button></div>
+<small id="summary"></small>
+<div class="key" id="legend"></div><div id="chart"></div>
+<div id="details" aria-live="polite"></div>
+</section>
+<h2 id="pinTitle"></h2><div id="pins"></div>
+</div>
+<div id="help" hidden>
+<h1 id="helpTitle"></h1>
+<section><label id="topicLabel" for="topic"></label><select id="topic"></select><div id="question"></div><button id="ask" class="primary"></button></section>
+<article id="answer" hidden aria-live="polite"></article>
+<h2 id="history"></h2><div id="log"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), base=document.body.dataset.companyApi;
+let lang='th', through='', pins=[], historyRows=[], threadId, busy=false;
+// Only the offline demo's fixed examples use browser storage. Connected data stays per session on the server.
+function rememberDemo(){
+ if(base)return;
+ try{sessionStorage.setItem('tg.demo.insights.v1',JSON.stringify({pins,historyRows:historyRows.slice(0,20)}))}catch{}
+}
+const t=(th,en)=>lang==='th'?th:en;
+const fmt=n=>(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const topics=[
+ ['registration','registrationNumber','ทะเบียนบริษัท · เลขทะเบียน','Company registration · number','ดูเลข 13 หลักบนหนังสือรับรอง ตรวจชื่อบริษัทให้ตรงก่อนกรอก','Find the 13-digit number on the company certificate. Check the company name before entry.'],
+ ['opening','bankBalance','ยอดยกมา · เงินฝากธนาคาร','Opening balance · bank','ดูยอดปิดตามใบแจ้งยอดวันก่อนเริ่มทำบัญชี แยกแต่ละบัญชีและแนบหลักฐานให้ผู้สอบตรวจ','Use each bank statement’s closing balance from the day before bookkeeping started. Attach evidence for review.'],
+ ['upload','documentDate','อัปโหลด · วันที่เอกสาร','Upload · document date','ใช้วันที่ออกใบเสร็จหรือใบกำกับภาษี ตรวจยอดและ VAT ก่อนยืนยัน','Use the issue date on the receipt or tax invoice. Check the total and VAT before confirming.'],
+ ['close','approval','ปิดเดือน · อนุมัติยอด','Month close · approval','ตรวจรายการค้างและกระทบยอดธนาคาร เปิดรายงานและอนุมัติเมื่อยอดถูกต้อง จากนั้นผู้สอบจึงลงนามและล็อกงวด','Resolve open items and reconcile the bank. Review and approve the report pack before the auditor signs and locks the period.'],
+ ['reopen','reason','เปิดงวดใหม่ · เหตุผล','Reopen · reason','ระบุเหตุผลและแนบหลักฐาน เช่น ใบเสร็จตกหล่น ส่งให้ผู้มีสิทธิ์ตรวจคำขอก่อนแก้รายการ','State the reason, attach supporting documents and request review before changing any entry.']
+];
+const rows=[['grabfood','2024-11-01',100000,'GF-01'],['grabfood','2024-12-01',50000,'GF-02'],['lineman','2025-01-30',-10700,'LM-01'],['lineman','2025-01-31',200000,'LM-02']];
+function node(tag,text){const item=document.createElement(tag);item.textContent=text;return item}
+function btn(text,fn){const b=node('button',text);b.onclick=()=>run(fn);return b}
+async function run(fn){
+ if(busy)return;busy=true;$('notice').textContent='';
+ try{await fn()}catch(e){$('notice').textContent=e.message}finally{busy=false}
+}
+async function api(path,body,method=body?'POST':'GET'){
+ const r=await fetch(base+'/'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw Error(r.status===403?t('ตรวจสิทธิ์และความยินยอมก่อนใช้งาน','Check access and consent first'):t('ดำเนินการไม่ได้ กรุณาลองอีกครั้ง','Unable to complete this request'));
+ if(r.status===204)return;
+ if(path==='chat')return JSON.parse((await r.text()).split('\n').find(s=>s.startsWith('data: ')).slice(6));
+ return r.json()
+}
+function offline(end){
+ const [year,m]=end.split('-').map(Number),date=offset=>new Date(Date.UTC(year,m-1+offset,1)).toISOString().slice(0,7);
+ const labels=[date(-2),date(-1),date(0)],details=rows.filter(r=>labels.includes(r[1].slice(0,7))).map(([channel,date,amountSatang,entryId])=>({channel,date,amountSatang,entryId}));
+ return {labels,details,from:labels[0]+'-01',to:new Date(Date.UTC(year,m,0)).toISOString().slice(0,10),
+ series:['grabfood','lineman'].map((channel,i)=>({name:i?'LINE MAN':'GrabFood',channel,values:labels.map(d=>details.filter(r=>r.channel===channel&&r.date.startsWith(d)).reduce((s,r)=>s+r.amountSatang,0))}))}
+}
+async function show(end,ask=false){
+ if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(end))throw Error(t('เลือกเดือนสิ้นสุด','Choose an end month'));
+ const chart=!base?offline(end):ask?(await api('chat',{intent:'compare',message:$('title').textContent,through:end,language:lang})).chart:await api('analytics/sales-by-channel?through='+end+'&language='+lang);
+ through=end;$('month').value=end;$('result').hidden=false;$('details').replaceChildren();$('range').textContent=chart.from+' – '+chart.to;
+ $('summary').textContent=chart.details.length?t('ยอดหลังคืนสินค้า ไม่รวม VAT · บาท · แตะแถบเพื่อดูรายการ','Net of refunds, excluding VAT · THB · Select a bar for entries'):t('ไม่มีรายการขายในช่วงนี้','No sales in this period');
+ const max=Math.max(1,...chart.series.flatMap(s=>s.values.map(Math.abs)));
+ $('chart').replaceChildren();$('legend').replaceChildren();
+ const colors=['#19755e','#bb641b'];
+ chart.series.forEach((s,i)=>{const k=node('span',s.name),dot=node('i','');dot.className='dot';dot.style.background=colors[i];k.prepend(dot);$('legend').append(k)});
+ chart.labels.forEach((label,i)=>{
+   const month=node('div',label);month.className='month';$('chart').append(month);
+   chart.series.forEach((s,j)=>{
+    const amount=s.values[i],button=btn('',()=>{
+      const list=chart.details.filter(r=>r.date.startsWith(label)&&r.channel===s.channel);
+      $('details').replaceChildren(node('h2',s.name+' · '+label));
+      if(!list.length)$('details').append(node('p',t('ไม่มีรายการ','No entries')));
+      list.forEach(r=>$('details').append(node('p',r.date+' · '+fmt(r.amountSatang)+' THB · '+r.entryId)));
+    });
+    button.className='bar';button.setAttribute('aria-label',s.name+' '+label+' '+fmt(amount));
+    const bar=node('span','');bar.style.width=Math.abs(amount)/max*100+'%';bar.style.background=colors[j];button.append(bar,node('strong',fmt(amount)));$('chart').append(button);
+   });
+ });renderPins()
+}
+function renderPins(){
+ $('pins').replaceChildren();$('pin').textContent=pins.some(p=>p.through===through)?t('ปักแล้ว','Pinned'):t('ปักกราฟ','Pin chart');
+ for(const pin of pins){
+  const row=node('div','');row.append(btn('GrabFood / LINE MAN · '+pin.through,()=>show(pin.through)),btn(t('ถอนหมุด','Remove'),async()=>{
+   if(base)await api('pinned-charts/'+pin.id,null,'DELETE');
+   pins=pins.filter(p=>p.id!==pin.id);rememberDemo();renderPins();
+  }));$('pins').append(row);
+ }
+ $('pinTitle').textContent=t('กราฟที่ปักไว้','Pinned charts')+' · '+pins.length+'/4';
+}
+function renderHistory(){
+ $('log').replaceChildren();historyRows.forEach(r=>$('log').append(node('p',r.question+' — '+r.text)));
+}
+function labels(){
+ document.documentElement.lang=lang;
+ const index=$('topic').selectedIndex;
+ $('topic').replaceChildren(...topics.map(r=>node('option',t(r[2],r[3]))));$('topic').selectedIndex=Math.max(0,index);
+ for(const [id,th,en] of [['mode','ข้อมูลจำลอง','Sample data'],['language','EN','ไทย'],['salesTab','ยอดขาย','Sales'],['helpTab','ถามเรื่องช่องนี้','Field help'],['title','เทียบ GrabFood กับ LINE MAN 3 เดือน','Compare GrabFood and LINE MAN for 3 months'],['period','เดือนสุดท้าย','Through month'],['compare','เปรียบเทียบยอดขาย','Compare sales'],['helpTitle','ตัวช่วยทีละขั้น','Step-by-step help'],['topicLabel','หน้าจอและช่องที่เลือก','Selected screen and field'],['question','ช่องนี้คืออะไร ต้องทำอะไรต่อ','What is this field and what comes next?'],['ask','ดูคำแนะนำ','Explain this field'],['history','ประวัติคำแนะนำ','Help history']])$(id).textContent=t(th,en);
+ renderPins();renderHistory();
+}
+$('compare').onclick=()=>run(()=>show($('month').value,true));
+$('pin').onclick=()=>run(async()=>{
+ if(pins.some(p=>p.through===through))return;
+ if(pins.length>=4)throw Error(t('ถอนหมุดเดิมก่อนเพิ่มกราฟใหม่','Remove a pin first'));
+ pins.push(base?await api('pinned-charts',{through}):{id:through,through});rememberDemo();renderPins();
+});
+$('ask').onclick=()=>run(async()=>{
+ const topic=topics[$('topic').selectedIndex],question=$('question').textContent;
+ const result=base?await api('chat',{intent:'help',message:question,language:lang,threadId,context:{screen:topic[0],field:topic[1],missing:true}}):{text:t(topic[4],topic[5])};
+ threadId=result.threadId;$('answer').hidden=false;$('answer').textContent=result.text;
+ historyRows.unshift({question:topic[t(2,3)]+' · '+question,text:result.text});rememberDemo();renderHistory();
+});
+$('topic').onchange=()=>{$('answer').hidden=true};
+$('language').onclick=()=>run(async()=>{lang=t('en','th');labels();$('answer').hidden=true;if(through)await show(through)});
+function tab(help){$('help').hidden=!help;$('sales').hidden=help;$('salesTab').setAttribute('aria-pressed',String(!help));$('helpTab').setAttribute('aria-pressed',String(help))}
+$('salesTab').onclick=()=>tab(false);$('helpTab').onclick=()=>tab(true);
+tab(false);labels();
+run(async()=>{
+ if(base){
+   pins=await api('pinned-charts');const threads=await api('chat/threads');
+   for(const r of threads){const turns=await api('chat/threads/'+r.threadId);if(turns.some(x=>x.text)){threadId=r.threadId;historyRows=turns.filter(x=>x.text);break}}
+ }else{
+   try{const saved=JSON.parse(sessionStorage.getItem('tg.demo.insights.v1'));if(saved){pins=saved.pins;historyRows=saved.historyRows}}catch{}
+ }
+ renderHistory();
+ await show(pins[0]?.through||$('month').value)
+});
+</script>
+</html>
