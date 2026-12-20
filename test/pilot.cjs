@@ -1,7 +1,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 
-module.exports = async (origin, mail, otp, storage, png, register) => {
+module.exports = async (origin, mail, otp, storage, png, register, startTrial) => {
   const browser = await chromium.launch({headless:true});
   const page = async () => {
     const p = await browser.newPage({viewport:{width:390,height:844}});
@@ -121,6 +121,9 @@ module.exports = async (origin, mail, otp, storage, png, register) => {
     const c = await page();
     await signup(c,other);
     assert.equal((await probe(c,'companies/'+id)).status,404);
+    for (const route of ['plan','referral','ai/usage']) {
+      assert.equal((await probe(c,'companies/'+id+'/'+route)).status,404);
+    }
     assert.equal((await probe(c,'me',{currentCompanyId:id})).status,400);
     await signup(a,first,true);
     await click(a,'ลืมรหัสผ่าน');
@@ -167,6 +170,9 @@ module.exports = async (origin, mail, otp, storage, png, register) => {
     await click(a,'ยืนยัน');
     await heading(a,'สมาชิก');
     assert.equal((await probe(c,'companies/'+id)).status,404);
+    for (const route of ['plan','referral','ai/usage']) {
+      assert.equal((await probe(c,'companies/'+id+'/'+route)).status,404);
+    }
     await c.reload();
     await heading(c,'เลือกบริษัท');
     await click(a,'กลับไปเลือกบริษัท');
@@ -237,6 +243,21 @@ module.exports = async (origin, mail, otp, storage, png, register) => {
     await register(id);
     await a.reload();
     await click(a,'ไทย');
+    await click(a,'แผนและสิทธิ์');
+    await heading(a,'แผนและสิทธิ์');
+    assert.equal(await a.locator('progress').count(),4);
+    assert.equal(await a.locator('#su').getByText(/Lite/i).count(),0);
+    for (const name of ['Standard','Pro']) for (const term of ['รายเดือน','รายปี']) {
+      await click(a,name+' · '+term);
+      await a.getByText('ยังไม่เปิดชำระเงิน ไม่มีการเรียกเก็บเงิน').waitFor();
+      assert.ok((await a.locator('#su [aria-live=polite]').innerText()).includes(name+' · '+term));
+    }
+    await click(a,'กลับหน้าหลัก');
+    const expires = await startTrial(id);
+    await click(a,'แผนและสิทธิ์');
+    const display = new Date(expires).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});
+    await a.getByText('สิ้นสุดทดลอง · '+display+' (GMT+7)',{exact:true}).waitFor();
+    await click(a,'กลับหน้าหลัก');
     await click(a,'Statement');
     await a.getByText('ยังไม่มี Statement',{exact:true}).waitFor();
     await click(a,'ย้อนกลับ');
