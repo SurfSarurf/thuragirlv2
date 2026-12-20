@@ -5,8 +5,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { Test } from '@nestjs/testing';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import type { Response } from 'express';
+import type { Express, Response } from 'express';
 import { inject, it } from 'vitest';
+import { CompanyRegistry } from '../../src/company/registry.js';
 import { AppModule } from '../../src/app.module.js';
 import { setUpApp } from '../../src/app.setup.js';
 import { CONFIG } from '../../src/config/config.module.js';
@@ -24,8 +25,12 @@ function fromBase32(text: string): Buffer {
   return Buffer.from((bits.match(/.{8}/g) ?? []).map((byte) => parseInt(byte, 2)));
 }
 
-it('pilot owner journey', async () => {
-  const root = process.env.PILOT_WEB!;
+it('pilot owner journey', () => runJourney('pilot'), 90000);
+it('registered company lookup and certificate fallback', () => runJourney('dbd'), 90000);
+
+async function runJourney(scenario: 'pilot' | 'dbd') {
+  const root = process.env.PILOT_WEB;
+  if (!root) throw new Error('Set PILOT_WEB to the local frontend');
   const origin = 'http://127.0.0.1:58273';
   const outbox: Email[] = [];
   const config = loadConfig({
@@ -36,16 +41,27 @@ it('pilot owner journey', async () => {
     S3_BUCKET_WORKING: 'tg-working-test', S3_BUCKET_EVIDENCE: 'tg-evidence-test',
   });
   const storage = new MemoryFileStorage();
-  const mod = await Test.createTestingModule({ imports: [AppModule] })
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  if (scenario === 'dbd') {
+    builder.overrideProvider(CompanyRegistry).useValue({
+      source: 'stand-in',
+      lookup(id: string) {
+        if (id.startsWith('099')) return Promise.reject(new Error('offline'));
+        return Promise.resolve({ nameTh: 'บริษัท จำลอง จำกัด', type: 'limited' });
+      },
+    });
+  }
+  const mod = await builder
     .overrideProvider(FileStorage).useValue(storage)
     .overrideProvider(FileScanner).useValue(new EicarOnlyScanner())
     .overrideProvider(CONFIG).useValue(config)
-    .overrideProvider(Mailer).useValue({ delivers: true, async send(email: Email) { outbox.push(email); } })
+    .overrideProvider(Mailer).useValue({ delivers: true, send(email: Email) { outbox.push(email); return Promise.resolve(); } })
     .compile();
-  const app = mod.createNestApplication<NestExpressApplication>({ logger: false });
+  const app = mod.createNestApplication<NestExpressApplication>();
+  app.useLogger(false);
   try {
     setUpApp(app, config);
-    const http = app.getHttpAdapter();
+    const http: Express = app.getHttpAdapter().getInstance();
     const html = readFileSync(root + '/signup/index.html','utf8')
       .replace(/<link [^>]*https:[^>]*>/g, '')
       .replace(/<script src="[^"]*app\.js[^"]*"/, '<script type="module" src="/src/pilot.js"');
@@ -54,9 +70,12 @@ it('pilot owner journey', async () => {
     }
     for (const file of ['src/pilot.js','src/pilot-finance.js','assets/app.css','assets/favicon.svg',
       'assets/fonts/anuphan.woff2','assets/fonts/bricolage.woff2','assets/fonts/mitr-500-thai.woff2']) {
-      http.get('/' + file, (_: unknown, res: Response) => res.sendFile(root + '/' + file));
+      http.get('/' + file, (_: unknown, res: Response) => { res.sendFile(root + '/' + file); });
     }
     await app.listen(58273, '127.0.0.1');
-    await createRequire(import.meta.url)(root + '/test/pilot.cjs')(origin, outbox, (key: string) => codeForStep(fromBase32(key),stepAt(Date.now())),storage,SAMPLES.png);
+    const journey = createRequire(import.meta.url)(root + '/test/' + scenario + '.cjs') as (
+      url: string, mail: Email[], otp: (key: string) => string, files: MemoryFileStorage, image: Buffer
+    ) => Promise<void>;
+    await journey(origin, outbox, (key: string) => codeForStep(fromBase32(key),stepAt(Date.now())),storage,SAMPLES.png);
   } finally { await app.close(); }
-}, 90000);
+}

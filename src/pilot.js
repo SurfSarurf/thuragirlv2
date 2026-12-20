@@ -268,7 +268,37 @@ async function companySetup(id) {
   const {accounts,taxes,verify} = state.steps;
   const status = value => value == null ? t('รอยืนยัน','Pending') : value ? t('จดแล้ว','Registered') : t('ยังไม่จด','Unregistered');
   add(f,'p','','VAT · '+status(taxes.vatRegistered)+' / SSO · '+status(taxes.ssoRegistered));
-  add(f,'p','',t('ตรวจสอบบริษัท','Company verification')+' · '+(verify.done ? t('ครบแล้ว','Complete') : t('รอหลักฐาน','Pending evidence')));
+  const proof = verify.by === 'registry' ? t('ตรงกับ DBD','Matched DBD')
+    : verify.by === 'certificate' ? t('ส่งหนังสือรับรองแล้ว รอตรวจ','Certificate submitted for review')
+    : t('รอหลักฐาน','Pending evidence');
+  add(f,'p','',t('ทะเบียนบริษัท','Company registration')+' · '+proof);
+  if (!verify.done && company.registrationState !== 'draft' && company.role === 'owner') {
+    button(f,t('แนบหนังสือรับรอง','Attach certificate'),async () => {
+      const files = path+'/files';
+      const {items} = await api(files+'?class=registration&state=clean');
+      const form = screen(refresh,t('ส่งหนังสือรับรองให้ตรวจ','Submit certificate for review'),company.profile.nameTh,true);
+      const send = async fileId => {
+        await api(path+'/certificate',{fileId},'PUT');
+        await refresh();
+      };
+      const input = field(form,'file',t('หนังสือรับรอง PDF หรือรูปภาพ','Certificate PDF or image'),'file');
+      input.accept = 'application/pdf,image/png,image/jpeg';
+      submit(form,t('ส่งให้ตรวจ','Submit for review'),async ({file}) => {
+        const ticket = await api(files+'/upload-url',{class:'registration',name:file.name,size:file.size,type:file.type});
+        const url = new URL(ticket.url);
+        if (url.protocol !== 'https:') throw new Error('Upload requires TLS');
+        const body = new FormData();
+        for (const [key,value] of Object.entries(ticket.fields)) body.append(key,value);
+        body.append('file',file);
+        const res = await fetch(url,{method:'POST',body,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
+        if (!res.ok) throw new Error('Upload failed');
+        await api(files+'/'+ticket.fileId+'/complete',{});
+        await send(ticket.fileId);
+      });
+      for (const item of items) button(form,t('ส่งไฟล์ ','Submit ')+item.name,() => send(item.id));
+      button(form,t('ย้อนกลับ','Back'),refresh);
+    });
+  }
   if (company.registrationState !== 'draft') button(f,t('แก้ข้อมูลภาษี','Edit tax status'),() => {
     const edit = screen(refresh,t('แก้ข้อมูลภาษี','Edit tax status'),company.profile.nameTh,true);
     for (const key of ['vatRegistered','ssoRegistered']) {
@@ -356,19 +386,80 @@ function prove(summary,action,back) {
 function create() {
   const f = screen(create,createLabel(),null,true);
   const path = field(f,'path',t('สถานะ','Registration'),[['existing',t('จดทะเบียนแล้ว','Registered')],['new',t('รอจดทะเบียน','Not yet registered')]]);
-  field(f,'nameTh',t('ชื่อกิจการ','Business name')).maxLength = 200;
+  const name = field(f,'nameTh',t('ชื่อกิจการ','Business name'));
+  name.maxLength = 200;
   const type = field(f,'type',t('ประเภท','Type'),[['limited',t('บริษัทจำกัด','Limited')],['partnership',t('ห้างหุ้นส่วน','Partnership')],['public_limited',t('บริษัทมหาชน','Public limited')],['sole_proprietor',t('บุคคลธรรมดา','Sole proprietor')]]);
   const tax = field(f,'taxId',t('เลขประจำตัวผู้เสียภาษี','Tax ID'));
   tax.pattern = '[0-9]{13}';
   tax.inputMode = 'numeric';
+  let record, filledName, previousType, checkedId;
+  const manual = t('กรอกเองได้ แล้วแนบหนังสือรับรองที่ตั้งค่าบริษัท','Enter details manually, then attach your certificate in Company setup.');
+  const lookup = button(f,t('ค้นจาก DBD','Look up in DBD'),() => checkRegistry(true));
+  async function checkRegistry(fill) {
+    if (!tax.reportValidity()) return;
+    reset();
+    try {
+      const result = await api('dbd/company/'+tax.value);
+      checkedId = tax.value;
+      if (!result.found) {
+        note.textContent = (result.available ? t('ไม่พบเลขนี้ ','No record. ') : t('DBD ไม่พร้อม ','DBD unavailable. '))+manual;
+        return;
+      }
+      record = result;
+      if (fill && record.nameTh && !name.value.trim()) {
+        filledName = record.nameTh;
+        name.value = filledName;
+      }
+      if (fill && record.type) {
+        previousType = type.value;
+        type.value = record.type;
+      }
+      note.textContent = [record.nameTh,record.status,t('ข้อมูลทะเบียนไม่ยืนยันตัวบุคคล','Registry data does not verify your identity.')].filter(Boolean).join(' · ');
+    } catch (err) {
+      if (err.code !== 'DBD_NOT_AVAILABLE' && err.code !== 'TOO_MANY_REQUESTS' && !(err instanceof TypeError)) throw err;
+      checkedId = tax.value;
+      note.textContent = t('DBD ไม่พร้อม ','DBD unavailable. ')+manual;
+    }
+  }
+  const note = add(f,'p','su-hint',manual);
+  note.setAttribute('role','status');
+  function reset() {
+    if (filledName === name.value) name.value = '';
+    if (previousType && type.value === record?.type) type.value = previousType;
+    previousType = filledName = checkedId = null;
+    record = null;
+    note.textContent = manual;
+  }
+  tax.oninput = reset;
+  type.onchange = () => {
+    previousType = null;
+    lookup.hidden = note.hidden = type.value === 'sole_proprietor' || path.value === 'new';
+    if (lookup.hidden) reset();
+  };
   path.onchange = () => {
     const draft = path.value === 'new';
     tax.disabled = tax.parentElement.hidden = type.lastElementChild.disabled = draft;
     if (draft && type.value === 'sole_proprietor') type.value = 'limited';
+    if (draft) reset();
+    lookup.hidden = note.hidden = draft;
   };
   submit(f,createLabel(),async data => {
-    const company = await api('companies',data);
-    await choose(company.id);
+    // Check manual submissions too, without overwriting the owner's entries.
+    if (data.path === 'existing' && data.type !== 'sole_proprietor' && checkedId !== data.taxId) {
+      await checkRegistry(false);
+    }
+    if ((record?.type && record.type !== data.type) || (record?.nameTh && record.nameTh !== data.nameTh.trim())) {
+      note.textContent = t('ข้อมูลไม่ตรงกับ DBD โปรดตรวจชื่อและประเภท','Check the name and type against DBD.')+' '+[record.nameTh,record.type].filter(Boolean).join(' · ');
+      return;
+    }
+    try {
+      const company = await api('companies',data);
+      await choose(company.id);
+    } catch (err) {
+      if (err.code !== 'COMPANY_TAX_ID_TAKEN') throw err;
+      note.textContent = t('เลขนี้ถูกใช้แล้ว โปรดตรวจเลขอีกครั้งหรือติดต่อฝ่ายช่วยเหลือ','This tax ID is in use. Check the number or contact support.');
+      note.hidden = false;
+    }
   });
   button(f,t('ย้อนกลับ','Back'),home);
 }
