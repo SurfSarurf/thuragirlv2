@@ -70,7 +70,7 @@ async function runJourney(scenario: 'pilot' | 'dbd') {
     }
     for (const file of ['src/pilot.js','src/pilot-finance.js','assets/app.css','assets/favicon.svg',
       'assets/fonts/anuphan.woff2','assets/fonts/bricolage.woff2','assets/fonts/mitr-500-thai.woff2']) {
-      http.get('/' + file, (_: unknown, res: Response) => { res.sendFile(root + '/' + file); });
+      http.get('/' + file, (_: unknown, res: Response) => res.type(file.slice(file.lastIndexOf('.'))).send(readFileSync(root + '/' + file)));
     }
     await app.listen(58273, '127.0.0.1');
     const journey = createRequire(import.meta.url)(root + '/test/' + scenario + '.cjs') as (
