@@ -1,7 +1,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 
-module.exports = async (origin, mail, otp, storage, png) => {
+module.exports = async (origin, mail, otp, storage, png, register) => {
   const browser = await chromium.launch({headless:true});
   const page = async () => {
     const p = await browser.newPage({viewport:{width:390,height:844}});
@@ -81,11 +81,43 @@ module.exports = async (origin, mail, otp, storage, png) => {
     await create(a,'บริษัท ทดสอบ');
     const id = (await probe(a,'me')).body.currentCompanyId;
     assert.ok(id);
+    const locked = async p => {
+      assert.ok(await p.getByRole('button',{name:'Statement',exact:true}).isDisabled());
+      assert.equal((await probe(p,'companies/'+id+'/statements')).status,409);
+    };
+    await locked(a);
+    await click(a,'ติดตามการจดทะเบียน');
+    await a.getByText('แบบร่าง',{exact:true}).waitFor();
+    await fill(a,'objectives','ขายสินค้า');
+    await fill(a,'capital','100000');
+    await fill(a,'people','กรรมการทดสอบ');
+    await click(a,'บันทึกแบบร่าง');
+    await a.getByText('บันทึกแล้ว',{exact:true}).waitFor();
     await click(a,'ออกจากระบบ');
     await heading(a,'เข้าสู่ระบบ');
     assert.equal((await probe(a,'me')).status,401);
     const b = await page();
     await login(b,pw);
+    await click(b,'ติดตามการจดทะเบียน');
+    assert.equal(await b.locator('[name=capital]').inputValue(),'100000');
+    await fill(b,'office','สำนักงานหนึ่ง');
+    await click(b,'ส่งคำขอ');
+    await b.getByText('ส่งแล้ว รอตรวจ',{exact:true}).waitFor();
+    await b.reload();
+    await locked(b);
+    await click(b,'ติดตามการจดทะเบียน');
+    await fill(b,'office','สำนักงานสอง');
+    await click(b,'บันทึกแบบร่าง');
+    await b.getByText('บันทึกแล้ว',{exact:true}).waitFor();
+    await b.reload();
+    await click(b,'ติดตามการจดทะเบียน');
+    await b.getByText('ยังไม่ได้ส่งข้อมูลแก้ไข',{exact:true}).waitFor();
+    await click(b,'ส่งข้อมูลแก้ไข');
+    await b.getByText('ส่งข้อมูลแล้ว',{exact:true}).waitFor();
+    await b.reload();
+    await click(b,'ติดตามการจดทะเบียน');
+    assert.equal(await b.locator('[name=office]').inputValue(),'สำนักงานสอง');
+    assert.equal((await probe(b,'companies/'+id+'/registration/status')).body.state,'submitted');
     const c = await page();
     await signup(c,other);
     assert.equal((await probe(c,'companies/'+id)).status,404);
@@ -201,6 +233,15 @@ module.exports = async (origin, mail, otp, storage, png) => {
     await click(a,'Back');
     await click(a,'ไทย');
     await heading(a,'บริษัท ทดสอบ');
+    await locked(a);
+    await register(id);
+    await a.reload();
+    await click(a,'Statement');
+    await a.getByText('ยังไม่มี Statement',{exact:true}).waitFor();
+    await click(a,'ย้อนกลับ');
+    await click(a,'ติดตามการจดทะเบียน');
+    await a.getByText('จดทะเบียนแล้ว',{exact:true}).waitFor();
+    assert.equal(await a.locator('[name=office]').count(),0);
   } catch (err) {
     for (const ctx of browser.contexts()) for (const p of ctx.pages())
       console.error(await p.locator('#su h2, #su [role=alert]').allInnerTexts());

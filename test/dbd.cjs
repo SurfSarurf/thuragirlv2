@@ -95,6 +95,9 @@ module.exports = async (origin, mail, otp, storage, png) => {
     await click(a,'ยืนยัน');
     await heading(a,'เก็บรหัสสำรอง');
     await click(a,'บันทึกแล้ว');
+    await click(a,'Statement');
+    await a.getByText('ยังไม่มี Statement',{exact:true}).waitFor();
+    await click(a,'ย้อนกลับ');
     await click(a,'ตั้งค่าบริษัท');
     await a.getByText(/ตรงกับ DBD/).waitFor();
     const registered = (await probe(a,'me')).body.currentCompanyId;

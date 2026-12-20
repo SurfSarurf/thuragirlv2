@@ -229,14 +229,76 @@ async function home() {
     if (c === current) b.className = 'su-next';
   }
   if (current && current.role !== 'staff') {
+    const statements = button(f,'Statement',() => statementList(current));
+    statements.disabled = !registered(current.registrationState);
+    if (statements.disabled) add(f,'small','',t('เปิด Statement ได้เมื่อจดทะเบียนแล้ว','Statements unlock after registration.'));
     button(f,t('การเงิน','Finance'),() => financeUI({api,screen,button,field,submit,add,t,home})(current));
   }
   if (current) button(f,t('สมาชิก','Team'),() => team(current));
   if (current && ['owner','manager'].includes(current.role)) {
+    if (current.registrationState !== 'existing') button(f,registrationLabel(),() => registration(current));
     button(f,t('ตั้งค่าบริษัท','Company setup'),() => companySetup(current.id));
   }
   button(f,createLabel(),create);
   button(f,t('บัญชีส่วนตัว','My account'),account);
+}
+const registered = state => ['registered','existing'].includes(state);
+async function statementList(company) {
+  const {statements} = await api('companies/'+company.id+'/statements');
+  const f = screen(() => statementList(company),'Statement',company.profile.nameTh,true);
+  button(f,t('ย้อนกลับ','Back'),home);
+  if (!statements.length) add(f,'p','',t('ยังไม่มี Statement','No statements yet'));
+  for (const item of statements) add(f,'p','',[item.from,item.to,item.state].filter(Boolean).join(' · '));
+}
+const registrationLabel = () => t('ติดตามการจดทะเบียน','Track registration');
+async function registration(company,notice = '') {
+  const owner = company.role === 'owner';
+  const path = 'companies/'+company.id+'/registration';
+  const record = await api(path+(owner ? '' : '/status'));
+  const states = {
+    draft:t('แบบร่าง','Draft'), submitted:t('ส่งแล้ว รอตรวจ','Submitted for review'),
+    name_reserved:t('จองชื่อแล้ว','Name reserved'), documents_signed:t('ลงนามแล้ว','Documents signed'),
+    registered:t('จดทะเบียนแล้ว','Registered'), rejected:t('ต้องแก้ไขและส่งใหม่','Update and resubmit'),
+    existing:t('บริษัทเดิม','Existing company')
+  };
+  const f = screen(() => registration(company),registrationLabel(),company.profile.nameTh,true);
+  button(f,t('ย้อนกลับ','Back'),home);
+  add(f,'strong','',states[record.state]);
+  if (notice) add(f,'p','',notice).setAttribute('role','status');
+  if (registered(record.state)) return;
+  add(f,'p','',t('เปิด Statement ได้เมื่อจดทะเบียนแล้ว','Statements unlock after registration.'));
+  if (!owner) return;
+  if (record.unsent && record.state !== 'draft') add(f,'strong','',t('ยังไม่ได้ส่งข้อมูลแก้ไข','Changes have not been submitted'));
+  add(f,'small','',t('ส่งให้ทีมตรวจในระบบเท่านั้น ยังไม่ได้ยื่นกับ DBD','For internal review only. This does not file with DBD.'));
+  const fields = [
+    ['name',t('ชื่อที่ขอจด','Proposed name'),200],
+    ['objectives',t('วัตถุประสงค์','Objectives'),500],
+    ['capital',t('ทุนจดทะเบียน (บาท)','Capital (THB)'),12],
+    ['people',t('ผู้เกี่ยวข้อง','People involved'),500],
+    ['office',t('ที่ตั้งสำนักงาน','Office address'),500]
+  ];
+  for (const [key,label,limit] of fields) {
+    const input = field(f,key,label);
+    input.maxLength = limit;
+    input.value = record.draft?.[key] ?? (key === 'name' ? company.profile.nameTh : '');
+    if (key === 'capital') {
+      input.inputMode = 'numeric';
+      input.pattern = '[1-9][0-9]{0,11}';
+    }
+  }
+  async function save(draft) {
+    const saved = await api(path,{revision:record.revision,draft},'PUT');
+    record.revision = saved.revision;
+  }
+  button(f,t('บันทึกแบบร่าง','Save draft'),async () => {
+    await save(Object.fromEntries(new FormData(f)));
+    await registration(company,t('บันทึกแล้ว','Saved'));
+  });
+  submit(f,record.state === 'draft' ? t('ส่งคำขอ','Submit request') : t('ส่งข้อมูลแก้ไข','Submit changes'),async data => {
+    await save(data);
+    await api(path+'/submit',{revision:record.revision});
+    await registration(company,t('ส่งข้อมูลแล้ว','Submitted'));
+  });
 }
 async function account() {
   const [me,sessions] = await Promise.all([api('me'),api('me/sessions')]);
@@ -272,7 +334,7 @@ async function companySetup(id) {
     : verify.by === 'certificate' ? t('ส่งหนังสือรับรองแล้ว รอตรวจ','Certificate submitted for review')
     : t('รอหลักฐาน','Pending evidence');
   add(f,'p','',t('ทะเบียนบริษัท','Company registration')+' · '+proof);
-  if (!verify.done && company.registrationState !== 'draft' && company.role === 'owner') {
+  if (!verify.done && registered(company.registrationState) && company.role === 'owner') {
     button(f,t('แนบหนังสือรับรอง','Attach certificate'),async () => {
       const files = path+'/files';
       const {items} = await api(files+'?class=registration&state=clean');
@@ -299,7 +361,7 @@ async function companySetup(id) {
       button(form,t('ย้อนกลับ','Back'),refresh);
     });
   }
-  if (company.registrationState !== 'draft') button(f,t('แก้ข้อมูลภาษี','Edit tax status'),() => {
+  if (registered(company.registrationState)) button(f,t('แก้ข้อมูลภาษี','Edit tax status'),() => {
     const edit = screen(refresh,t('แก้ข้อมูลภาษี','Edit tax status'),company.profile.nameTh,true);
     for (const key of ['vatRegistered','ssoRegistered']) {
       field(edit,key,key === 'vatRegistered'?'VAT':'SSO',[['',t('เลือก','Select')],['true',status(true)],['false',status(false)]]).value = String(taxes[key] ?? '');

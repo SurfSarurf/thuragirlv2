@@ -1,6 +1,7 @@
 // Copy into a disposable backend checkout under test/db; set PILOT_WEB to the frontend checkout.
 // TEST_DATABASE_ADMIN_URL points at the local disposable cluster. No SMTP, inbox route or test actor.
 import 'reflect-metadata';
+import pg from 'pg';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { Test } from '@nestjs/testing';
@@ -31,7 +32,8 @@ it('registered company lookup and certificate fallback', () => runJourney('dbd')
 async function runJourney(scenario: 'pilot' | 'dbd') {
   const root = process.env.PILOT_WEB;
   if (!root) throw new Error('Set PILOT_WEB to the local frontend');
-  const origin = 'http://127.0.0.1:58273';
+  const port = Number(process.env.PILOT_WEB_PORT ?? 58273);
+  const origin = 'http://127.0.0.1:' + String(port);
   const outbox: Email[] = [];
   const config = loadConfig({
     NODE_ENV: 'test', DATABASE_URL: inject('appUrl'), DATABASE_AUTH_URL: inject('authUrl'),
@@ -72,10 +74,15 @@ async function runJourney(scenario: 'pilot' | 'dbd') {
       'assets/fonts/anuphan.woff2','assets/fonts/bricolage.woff2','assets/fonts/mitr-500-thai.woff2']) {
       http.get('/' + file, (_: unknown, res: Response) => res.type(file.slice(file.lastIndexOf('.'))).send(readFileSync(root + '/' + file)));
     }
-    await app.listen(58273, '127.0.0.1');
+    await app.listen(port, '127.0.0.1');
     const journey = createRequire(import.meta.url)(root + '/test/' + scenario + '.cjs') as (
-      url: string, mail: Email[], otp: (key: string) => string, files: MemoryFileStorage, image: Buffer
+      url: string, mail: Email[], otp: (key: string) => string, files: MemoryFileStorage, image: Buffer, register: (id: string) => Promise<void>
     ) => Promise<void>;
-    await journey(origin, outbox, (key: string) => codeForStep(fromBase32(key),stepAt(Date.now())),storage,SAMPLES.png);
+    await journey(origin, outbox, (key: string) => codeForStep(fromBase32(key),stepAt(Date.now())),storage,SAMPLES.png,async id => {
+      const admin = new pg.Client({ connectionString: inject('adminUrl') });
+      await admin.connect();
+      try { await admin.query("update companies set registration_state='registered' where id=$1 and registration_state='submitted'",[id]); }
+      finally { await admin.end(); }
+    });
   } finally { await app.close(); }
 }
