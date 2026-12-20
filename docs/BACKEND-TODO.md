@@ -1,6 +1,6 @@
 # Backend TODO: what is mocked, and what the real app needs
 
-Everything in this repository runs in the browser. This list covers each piece that is faked or kept in `localStorage`, where it lives in the code, and a suggested API to replace it. The endpoint names are suggestions to agree with the backend team (Surf); they are not built anywhere yet.
+Everything in this repository runs in the browser. This list covers each piece that is faked or kept in `localStorage`, where it lives in the code, and a suggested API to replace it. Endpoint names are proposals unless a section identifies a backend contract. Section 12 describes the local desk API.
 
 General rules for the real build:
 - All money is THB and stored as integer satang. Dates are ISO `YYYY-MM-DD` in Asia/Bangkok.
@@ -105,20 +105,82 @@ General rules for the real build:
 - A scheduler that sends deadline reminders from the filings calendar, and the daily Morning Brief summary.
 - Chat ("Ask ThuraGirl") answers today come from canned logic in `src/app5.js`. The real app needs the AI service behind `POST /companies/:id/chat`.
 
-## 12. Auditor accounts and assignment
-**Today:** `src/auditor.html` keeps everything locally:
-- `tg.aud.users` (auditor accounts, salted hashes, CPA number, role lead/auditor, passkeys, TOTP), `tg.aud.session` (12-hour session).
-- `tg.aud.assign` (company → auditor), written back into `tg.v2` as `u.auditor`.
-- `tg.aud2` overrides: per company and period, document ticks (`ST`), filed forms (`FILED`), after-filing notes (`AFT`), closed months (`CLOSED`), triggers (`TRIG`). Key format `companyId|period|formId|itemId`, periods `YYYY-MM` or `FY<year>`.
-- `tg.aud.samples` toggles demo companies.
-**Needs:**
-- Separate auditor auth (same passkey and TOTP endpoints with an `auditor` realm). Lead invites auditors: `POST /auditors/invite`, `POST /auditors/accept`.
-- `GET /auditor/companies?scope=mine|unassigned|all`, `POST /auditor/companies/:id/assign { auditorId }` (lead only). ThuraGirl assigns the auditor; owners never pick one.
-- `GET /auditor/companies/:id/filings?period=`, `PATCH .../filings/:formId { filed, filedAt, receiptFileId }`, `PATCH .../checklist/:itemId { done }`, `POST .../periods/:period/close`.
-- Deadline calculation (`dueOf`, `fyEnd` in `src/auditor.html`) should move server-side so reminders and the auditor desk agree. Add Thai public holidays (today only weekends roll forward).
-- Audit trail of every auditor action.
-- Auditor demo (`demoBtn` in `src/auditor.html`): today it creates a local demo lead (`demo-auditor@thuragirl.test`) with sample companies. The real app should serve a read-only demo desk with sample companies only, never real client data.
-- Language: `src/aud-th.js` translates the auditor pages on the client from a dictionary. Once data comes from the server, send Thai labels for forms and statuses from the API rather than translating English strings.
+## 12. Auditor desk and month close · Lane 10 integration
+
+### Run the isolated desk locally
+
+From the workspace root run `bash backend/scripts/desk-local.sh` with Node 26, installed backend dependencies, generated Prisma client and PostgreSQL tools (`initdb`, `pg_ctl`) on PATH. The launcher creates a private database and removes it on exit. It runs for 15 minutes by default. Set `DESK_LOCAL_SECONDS` to 1–1800 to change this. Restart for new sample data.
+
+Serve the test client at `http://127.0.0.1:4173`. Use `http://127.0.0.1:4174/api` as its API base. Only this sandbox accepts `X-Desk-Actor` with `lead`, `owner`, `staff` or `successor`. Keep the header out of production builds. Once ready, run the following from the test client's console.
+
+```js
+const desk = await fetch('http://127.0.0.1:4174/api/local/fixture', {
+  headers: { 'X-Desk-Actor': 'lead' }
+}).then(response => response.json())
+console.log(desk)
+```
+
+Use the returned company, month, document and VAT IDs to request a receipt as lead, reply as owner, then refresh the lead queue and resolve the item. Staff can open the assigned VAT form. The successor has no access until reassignment. The fixture simulates identity and accounting sources with elevated test database privileges. It cannot prove production permissions, send invitations or submit tax returns.
+
+The top-level fixture is January 2025 for the first company. `desk.additional` contains January for another company and February for the first company. Use each row's own IDs. Opening confirmation belongs to the company, while review items, evidence and VAT grants belong to the specific month.
+
+For the first company, `desk.reviewMonths.mixed` has three March 2025 entries, one each in `open`, `waiting_owner` and `resolved`. Switch to `desk.reviewMonths.empty` (April 2025) to check that the queue and details clear. The company’s `openItems` counts pending work across all months, including postings awaiting queue creation. Use the review summary for the selected month.
+
+Two more checks use the second company in January.
+
+- As `staff`, list `GET /api/staff/companies/:companyId/forms?period=2025-01`. Expect VAT, PND 2, 3, 53, 54 and payroll tax. Use the returned form ID, kind and version for each detail request. The withholding and payroll rows are synthetic examples. Payroll uses the current generic `payroll` shape. It does not establish the final PND 1 or social security record format.
+- After signing, have the owner request reopening. As `lead`, reassign the company to its `successorId` with a reason. The previous reviewer loses access to the queue immediately. As `successor`, reload the queue, check that the deadline has stayed the same and reject the request using the new assignment ID. The owner should see a locked month with no pending request after reload.
+
+To simulate an exception, send `POST /api/local/scenarios` as `lead` with JSON `{"scenario":"evidence"}`, `{"scenario":"revoke"}` or `{"scenario":"hold"}`. Only the top-level fixture changes. Repeating a scenario has no additional effect. Restart to reset.
+
+- `evidence` changes the report after approval. Expect stale sign-off, then undo approval and refresh.
+- `revoke` removes staff access to the January VAT form immediately, including through a saved link.
+- `hold` puts that return into correction review. The owner sees no disputed receipt. Signing is blocked until the issue is resolved.
+
+To test the read-only auditor screen, start `node frontend/test/desk-local.cjs` from the workspace root alongside the fresh API sandbox. With Chrome installed and Playwright available to Node, run `node frontend/test/desk-queue.cjs` in another terminal. Add `--handover` to transfer the second company at the end. Restart the API sandbox to restore the original assignments.
+
+For an unattended API check, stop the manual sandbox and free ports 4173 and 4174. Run `bash backend/scripts/desk-local.sh --browser`. If Playwright is installed separately, set `NODE_PATH` to its parent `node_modules` directory. The check opens four isolated Chrome contexts, exercises the API from a blank test page and shuts down the sandbox.
+
+### Request and response conventions
+
+**Local contract only.** The backend's full `DeskModule.register(stores, services)` is isolated from `AppModule` pending shared access checks and live providers. Keep real actions disabled until mounted. The [prototype](../src/auditor.html) still uses `tg.aud.*`, `tg.aud2` and `tg.v2`. Keep the demo read-only and sample-only. Never fall back to browser identities, saved assignments or local success on failure.
+
+Prefix paths with `/api`. Below, `A` means `/auditor/companies/:companyId`, `C` means `/companies/:companyId`, `M` means `YYYY-MM`, and `P` allows either `M` or `FY2026` style. Use server UUIDs unless a checklist key is specified. Send only listed JSON fields. `?` after a field marks it optional. Copy `assignmentId` into `expectedAssignmentId` from the view being acted on. Never send roles, consent or actor IDs.
+
+### Team and company selection
+
+Use an auditor session with completed MFA. The firm directory grants no access to books. Only the current assigned auditor or assigned lead may open a company desk. The lead manages assignments within the firm. Owners never select the auditor.
+
+- Lead invites via `POST /auditor/invite {email}`. The verified recipient uses public `POST /auditor/accept {token}` with the 43-character token in the body. Both return 201. Other successful desk calls return 200.
+- `GET /auditor/companies?scope=mine` returns `companies[]` with assignment, open count and next deadline. Only leads may request `all` or `unassigned`, read `GET /auditor/team` and `GET A/assignment-history`, or `POST A/assign {expectedAssignmentId, auditorId, reason}`. Start with automatic matching. To change an active assignment use the selected team member’s `auditorId` and a visible reason up to 500 characters. Reload after success. No null “Unassign” action.
+- `GET /auditor/deadlines?from=YYYY-MM-DD&to=YYYY-MM-DD` covers assigned work inclusively. Use returned dates. `GET /auditor/metrics?month=M` shows own work or firm totals for leads. `GET /admin/desk/metrics?month=M` requires separate platform access. Omit month for the last ended month.
+
+### Evidence and review
+
+- Read `GET A/ledger?period=M`, `GET A/trial-balance?period=M`, `GET A/tax-registers?period=M` and `GET A/documents/:did`. Exports require explicit permission and fresh second-step proof. Use `GET A/exports/month?period=M` (ZIP), `GET A/exports/journal?period=M` (CSV) or `GET A/exports/year?year=YYYY` (CSV, fiscal start year).
+- `GET /auditor/review?companyId=:companyId&period=M` returns `assignmentId`, `items` and whole-month `summary`. Optional `kind` is entry, sample, research_rule, missing_fact, tax, late_change, reopen_request or platform. Optional `state` is open, waiting_owner or resolved. An empty filtered list cannot clear the sign-off gate.
+- On an open item at your desk, `POST A/requests?period=M {itemId, expectedAssignmentId, expectedVersion, text}` asks one question. Use the queue item's UUID and `expectedVersion`. There is no bulk request or conversion from a local missing-document key.
+- Owner only, `GET C/requests?period=M` returns `questions[]`. Answer via `PATCH C/requests/:itemId?period=M {expectedVersion, text, documentIds?}` with 1–20 distinct company document UUIDs if attached. The item returns to open.
+- Reload, then `POST /auditor/review/:itemId/resolve?companyId=:companyId&period=M {expectedAssignmentId, expectedVersion, text}` records the reason. Handle reopen requests separately below. Request, answer and resolve return `{itemId, state, version}`.
+
+### Checklist, filings and staff
+
+- `GET` and `PATCH A/checklist/:itemId?period=P&formId=:key` use checklist keys for both IDs. Send `{expectedAssignmentId, expectedVersion, done?, note?}` with at least one change. `GET` and `PUT A/notes?period=P` read and replace the entire period's `{forms}`. PUT requires `{expectedAssignmentId, expectedVersion, forms:[{formId, note, triggered, afterFiling}]}`. Use unique form keys and an array of unique task keys for `afterFiling`. Both editors use the last returned `version` as `expectedVersion`, starting at 0.
+- `GET A/filings?period=P` returns `assignmentId` and `filings[]` with `labelTh`, `labelEn`, due date and amount in satang. `PATCH A/filings/:formId?period=P {expectedAssignmentId, revision, status, receiptFileId?}` requires a return UUID and positive revision. Advance one step at a time through `estimated → confirmed → filed → paid`. Include a receipt UUID only for `filed`, where it is required. The server verifies authority, dates and payment. No “Undo filed” toggle.
+- If held, stop advancing. For monthly returns `GET A/filings/:formId/holds?period=M` lists events. Cause `entry` means a new tax register line needs review. It does not establish that the amount changed. `POST A/filings/:formId/holds/:eventId/review?period=M {expectedAssignmentId, revision, decision, reason}` takes `release` or `correction`. A correction keeps the original blocked. Release requires confirmation from the shared service. Reload the filing after each decision because other events may still be pending. Owner only, `GET C/filings?period=P` returns `{period, filings}`. Show `reviewRequired: true` in place of any previous amount or status.
+- Staff need an auditor session and an explicit form grant. `GET /staff/companies` then `GET /staff/companies/:companyId/forms` accept optional `period=M`, `cursor` (UUID) and `limit` (1–100, default 50). Follow `{items, nextCursor}`. Open one prepared form with `GET /staff/companies/:companyId/forms/:formId?period=M&kind=:kind&version=:version` using its positive version and kind (vat, pnd2, pnd3, pnd53, pnd54, payroll). This read grants no write access.
+- A monthly hold decision needs a reason of 3–500 characters after trimming. Read access alone does not authorize release. With the retained payroll reader, `state: "withdrawn"` and `hold: "review"` mean the approved runs were withdrawn. Show a review notice and hide filing actions. Never fill in missing totals from a previous version.
+
+### Month approval and reopening
+
+Read `GET C/periods/:period` as owner or manager and `GET A/overview?period=M` as assigned auditor or lead. Both return `status`, `revision`, `evidenceHash`, `approvalId`, `signatureId` and `reopening`. Use a month for `:period`. Reload after each transition. Do not substitute legacy `/ledger/periods` calls or the prototype's “Close year” button.
+
+1. When required, the assigned reviewer confirms opening balances via `POST A/periods/:period/opening/confirm {expectedAssignmentId, version}`. Copy `openingVersion` from the overview.
+2. Owner or manager approves the reviewed pack via `POST C/periods/:period/close {revision, evidenceHash}` (open → closed). Before signature they can undo via `POST C/periods/:period/reopen {revision, approvalId, reason}` with fresh second-step proof (closed → open).
+3. Only the assigned lead signs via `POST A/periods/:period/signoff {expectedAssignmentId, approvalId, statement}` (closed → locked). Require typing the statement shown in the overview.
+4. After signing, owner or manager submits `POST C/periods/:period/reopen-requests {revision, approvalId, signatureId, reason}`. Show the pending `requestId`, `dueAt` and `overdue` from `reopening`. The month stays locked until the assigned lead sends `POST A/periods/:period/reopen {expectedAssignmentId, requestId, decision}` with `approve` (open) or `reject` (locked).
+
+**Failure handling.** Use `error.code`. Correct invalid input on 400. On 401 sign in or complete MFA. On 403 `REAUTH_REQUIRED` obtain fresh proof. On other 403 responses or 404 clear protected data and return to the permitted list. On 409 `DESK_STALE` reload before asking the user to act again. For `DESK_BLOCKED` show available `error.details.blockers`. For `DESK_REVIEW_REQUIRED` route to review and keep the previous status. Never replay a write automatically.
 
 ## 13. Real PDF data
 **Today:** the Review Pack and P&L PDFs are drawn in the browser (`src/app86.js`) from the local figures, so their numbers are demo numbers whenever the sample is used.
