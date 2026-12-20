@@ -1,7 +1,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 
-module.exports = async (origin, mail, otp, storage, png, register, startTrial) => {
+module.exports = async (origin, mail, otp, storage, png, register, trialExpiry) => {
   const browser = await chromium.launch({headless:true});
   const page = async () => {
     const p = await browser.newPage({viewport:{width:390,height:844}});
@@ -253,7 +253,7 @@ module.exports = async (origin, mail, otp, storage, png, register, startTrial) =
       assert.ok((await a.locator('#su [aria-live=polite]').innerText()).includes(name+' · '+term));
     }
     await click(a,'กลับหน้าหลัก');
-    const expires = await startTrial(id);
+    const expires = await trialExpiry(id);
     await click(a,'แผนและสิทธิ์');
     const display = new Date(expires).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'});
     await a.getByText('สิ้นสุดทดลอง · '+display+' (GMT+7)',{exact:true}).waitFor();
