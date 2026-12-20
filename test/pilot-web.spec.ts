@@ -87,7 +87,7 @@ async function runJourney(scenario: 'pilot' | 'dbd') {
       } finally { await admin.end(); }
     };
     const journey = createRequire(import.meta.url)(root + '/test/' + scenario + '.cjs') as (
-      url: string, mail: Email[], otp: (key: string) => string, files: MemoryFileStorage, image: Buffer, register: (id: string) => Promise<void>, startTrial: typeof startTrial
+      url: string, mail: Email[], otp: (key: string) => string, files: MemoryFileStorage, image: Buffer, register: (id: string) => Promise<void>, beginTrial: typeof startTrial
     ) => Promise<void>;
     await journey(origin, outbox, (key: string) => codeForStep(fromBase32(key),stepAt(Date.now())),storage,SAMPLES.png,async id => {
       const admin = new pg.Client({ connectionString: inject('adminUrl') });
