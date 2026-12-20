@@ -1,8 +1,9 @@
+import {planPage} from './pilot-plan.js';
 import {financeUI} from './pilot-finance.js';
 // Same-origin pilot entry for the existing signup shell. Never load the demo app alongside it.
 const root = document.querySelector('#su');
 root.closest('.scr').hidden = false;
-const route = location.pathname;
+const route = location.pathname.replace(/\/$/, '');
 let token = new URLSearchParams(location.hash.slice(1)).get('token');
 history.replaceState(null, '', '/signup/');
 let lang = 'th';
@@ -228,6 +229,7 @@ async function home() {
     b.setAttribute('aria-pressed',String(c === current));
     if (c === current) b.className = 'su-next';
   }
+  if (current?.role === 'owner') button(f,t('แผนและสิทธิ์','Plan and usage'),() => planPage(current,{api,screen,button,add,t,home}));
   if (current && current.role !== 'staff') {
     const statements = button(f,'Statement',() => statementList(current));
     statements.disabled = !registered(current.registrationState);

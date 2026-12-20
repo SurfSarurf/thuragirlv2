@@ -2,6 +2,7 @@
 // TEST_DATABASE_ADMIN_URL points at the local disposable cluster. No SMTP, inbox route or test actor.
 import 'reflect-metadata';
 import pg from 'pg';
+import { first } from './fixtures.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { Test } from '@nestjs/testing';
@@ -70,19 +71,28 @@ async function runJourney(scenario: 'pilot' | 'dbd') {
     for (const path of ['/', '/signup/', '/verify-email', '/forgot-password', '/reset-password', '/invite']) {
       http.get(path, (_: unknown, res: Response) => res.send(html));
     }
-    for (const file of ['src/pilot.js','src/pilot-finance.js','assets/app.css','assets/favicon.svg',
+    for (const file of ['src/pilot.js','src/pilot-finance.js','src/pilot-plan.js','assets/app.css','assets/favicon.svg',
       'assets/fonts/anuphan.woff2','assets/fonts/bricolage.woff2','assets/fonts/mitr-500-thai.woff2']) {
       http.get('/' + file, (_: unknown, res: Response) => res.type(file.slice(file.lastIndexOf('.'))).send(readFileSync(root + '/' + file)));
     }
     await app.listen(port, '127.0.0.1');
+    const trialExpiry = async (id:string) => {
+      const admin = new pg.Client({connectionString: inject('adminUrl')});
+      await admin.connect();
+      try {
+        const result = await admin.query<{trial_ends_at:Date}>(`
+          select trial_ends_at from subscriptions where company_id=$1`,[id]);
+        return first(result.rows).trial_ends_at.toISOString();
+      } finally { await admin.end(); }
+    };
     const journey = createRequire(import.meta.url)(root + '/test/' + scenario + '.cjs') as (
-      url: string, mail: Email[], otp: (key: string) => string, files: MemoryFileStorage, image: Buffer, register: (id: string) => Promise<void>
+      url: string, mail: Email[], otp: (key: string) => string, files: MemoryFileStorage, image: Buffer, register: (id: string) => Promise<void>, readTrialExpiry: typeof trialExpiry
     ) => Promise<void>;
     await journey(origin, outbox, (key: string) => codeForStep(fromBase32(key),stepAt(Date.now())),storage,SAMPLES.png,async id => {
       const admin = new pg.Client({ connectionString: inject('adminUrl') });
       await admin.connect();
       try { await admin.query("update companies set registration_state='registered' where id=$1 and registration_state='submitted'",[id]); }
       finally { await admin.end(); }
-    });
+    }, trialExpiry);
   } finally { await app.close(); }
 }
