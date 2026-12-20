@@ -1,0 +1,10 @@
+/* The auditor template supplies all layout and component styles. */
+#detail table{width:100%;font:600 14px var(--num);font-variant-numeric:tabular-nums}
+#detail :is(th,td){padding:9px 4px;text-align:right;border-top:1px solid var(--line)}
+#detail th{font-size:12.5px;color:var(--mute)}
+#detail :is(th,td):first-child{text-align:left}
+/* Keep the floating switch below ledger rows in the full-page mobile detail. */
+@media(max-width:900px){
+  body.focus{position:relative;min-height:100vh}
+  body.focus .lng{position:absolute}
+}
