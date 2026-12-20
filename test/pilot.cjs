@@ -236,6 +236,7 @@ module.exports = async (origin, mail, otp, storage, png, register) => {
     await locked(a);
     await register(id);
     await a.reload();
+    await click(a,'ไทย');
     await click(a,'Statement');
     await a.getByText('ยังไม่มี Statement',{exact:true}).waitFor();
     await click(a,'ย้อนกลับ');

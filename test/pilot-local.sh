@@ -6,7 +6,7 @@ api=$(cd "${PILOT_API:-$web/../backend}" && pwd)
 dir=$(mktemp -d /tmp/tg-pilot.XXXXXXXX)
 dir=$(cd "$dir" && pwd -P)
 mkdir "$dir/api" "$dir/web"
-git -C "$api" archive 08fa0117fc82c5df11a80d137760ab43de25af54 | tar -xf - -C "$dir/api"
+git -C "$api" archive f3e750ab329c51f8f2d0c2771566e6b523e5ec84 | tar -xf - -C "$dir/api"
 git -C "$web" archive 4077ec40 | tar -xf - -C "$dir/web"
 ln -s "$api/node_modules" "$dir/api/node_modules"
 mkdir -p "$dir/web/test"

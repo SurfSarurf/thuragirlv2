@@ -231,7 +231,7 @@ async function home() {
   if (current && current.role !== 'staff') {
     const statements = button(f,'Statement',() => statementList(current));
     statements.disabled = !registered(current.registrationState);
-    if (statements.disabled) add(f,'small','',t('เปิด Statement ได้เมื่อจดทะเบียนแล้ว','Statements unlock after registration.'));
+    if (statements.disabled) add(f,'small','',statementNotice());
     button(f,t('การเงิน','Finance'),() => financeUI({api,screen,button,field,submit,add,t,home})(current));
   }
   if (current) button(f,t('สมาชิก','Team'),() => team(current));
@@ -242,6 +242,7 @@ async function home() {
   button(f,createLabel(),create);
   button(f,t('บัญชีส่วนตัว','My account'),account);
 }
+const statementNotice = () => t('เปิด Statement ได้เมื่อจดทะเบียนแล้ว','Statements unlock after registration.');
 const registered = state => ['registered','existing'].includes(state);
 async function statementList(company) {
   const {statements} = await api('companies/'+company.id+'/statements');
@@ -266,7 +267,7 @@ async function registration(company,notice = '') {
   add(f,'strong','',states[record.state]);
   if (notice) add(f,'p','',notice).setAttribute('role','status');
   if (registered(record.state)) return;
-  add(f,'p','',t('เปิด Statement ได้เมื่อจดทะเบียนแล้ว','Statements unlock after registration.'));
+  add(f,'p','',statementNotice());
   if (!owner) return;
   if (record.unsent && record.state !== 'draft') add(f,'strong','',t('ยังไม่ได้ส่งข้อมูลแก้ไข','Changes have not been submitted'));
   add(f,'small','',t('ส่งให้ทีมตรวจในระบบเท่านั้น ยังไม่ได้ยื่นกับ DBD','For internal review only. This does not file with DBD.'));
