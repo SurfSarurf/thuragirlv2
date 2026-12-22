@@ -40,26 +40,11 @@ function newPass(acc, onDone){
 /* ── delete my account (PDPA right to erasure) ── */
 function deleteCard(u, root){
   var c = card(L("Delete my account", "ลบบัญชีของฉัน"));
-  c.appendChild(el("p", "st-p", L("This removes your sign-in, your companies' books, files and settings from ThuraGirl. Filed tax records we must keep by law are kept for 5 years, then deleted.", "ลบการเข้าสู่ระบบ บัญชี ไฟล์ และการตั้งค่าของบริษัทคุณออกจากธุระเกิร์ล เอกสารภาษีที่ยื่นแล้วซึ่งกฎหมายกำหนดให้เก็บ จะเก็บไว้ 5 ปีแล้วลบ")));
-  c.appendChild(btn("pill soft danger-out", L("Delete my account", "ลบบัญชีของฉัน"), function(){ openDelete(u); }));
+  c.appendChild(el("p", "st-p", L("Review all your companies and download your books before deleting your login.", "ตรวจผลกระทบต่อทุกบริษัทและดาวน์โหลดบัญชีก่อนลบบัญชีส่วนตัว")));
+  c.appendChild(btn("pill soft danger-out", L("Review account deletion", "ตรวจสอบก่อนลบ"), function(){
+    location.assign("../web/delete-account/");
+  }));
   root.appendChild(c);
-}
-function openDelete(u){
-  var b = openGS(L("Account", "บัญชี"), L("Delete your account?", "ลบบัญชีของคุณ?"), L("This can't be undone.", "ย้อนกลับไม่ได้"));
-  var ul = el("ul", "del-l");
-  [L("Your sign-in, passkeys and two-step codes", "การเข้าสู่ระบบ พาสคีย์ และรหัสสองขั้นตอน"), L("Bank lines, invoices, bills and receipts", "รายการเดินบัญชี ใบแจ้งหนี้ บิล และใบเสร็จ"), L("Team, payroll and settings", "ทีม เงินเดือน และการตั้งค่า"), L("Any plan ends at once, with no further charge", "แพ็กเกจจะสิ้นสุดทันที ไม่มีการเรียกเก็บเงินเพิ่ม")].forEach(function(t){ ul.appendChild(el("li", "", t)); });
-  b.appendChild(ul);
-  b.appendChild(el("p", "st-p", L("Want a copy first? Use Download a copy in Settings, Files.", "ต้องการสำเนาก่อนไหม ใช้ปุ่มดาวน์โหลดสำเนาในการตั้งค่า หัวข้อไฟล์")));
-  var typed = "", word = L("DELETE", "ลบ");
-  var f = fld(L("Type " + word + " to confirm", "พิมพ์คำว่า " + word + " เพื่อยืนยัน"), "", { ph: word, on: function(v){ typed = v; del.disabled = typed.trim().toUpperCase() !== word; } });
-  b.appendChild(f);
-  var del = btn("pill inkb", L("Delete my account", "ลบบัญชีของฉัน"), function(){
-    delete db.users[u.email]; db.session = ""; save(); closeGS();
-    toast(L("Your account is deleted.", "ลบบัญชีของคุณแล้ว")); setTimeout(function(){ location.href = "../signup/"; }, 900);
-  });
-  del.disabled = true;
-  b.appendChild(foot(btn("pill soft", L("Keep my account", "เก็บบัญชีไว้"), closeGS), del));
-  b.appendChild(el("p", "tnote", L("Test build: this clears the account from this browser. The live app also deletes it from ThuraGirl's servers and emails you a confirmation.", "เวอร์ชันทดสอบ: ลบบัญชีออกจากเบราว์เซอร์นี้ ระบบจริงจะลบออกจากเซิร์ฟเวอร์ของธุระเกิร์ล และส่งอีเมลยืนยันให้")));
 }
 
 /* ── demo: /dashboard/#/demo opens a ready-made restaurant with sample books, no sign-up ── */

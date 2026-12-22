@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="same-origin">
 <title>Delete your account · ThuraGirl</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <style>
@@ -70,6 +70,14 @@ dialog p {margin:16px 0}
   section {gap:12px; padding:16px 0}
   .actions button {width:100%}
 }
+dialog {width:min(95%,580px); overflow-wrap:anywhere}
+dialog input:not([type=checkbox]) {width:100%;padding:10px;border:1px solid var(--text);border-radius:10px;font:inherit}
+dialog label,dialog a {display:block;margin:12px 0}
+dialog input[type=checkbox] {width:20px;height:20px;vertical-align:middle}
+dialog button {font-size:15px;padding:9px 14px;margin:4px 0}
+dialog article {padding:12px 0;border-top:1px solid var(--line)}
+dialog article p {margin:6px 0}
+#confirm:enabled {background:#a92c34;color:white}
 </style>
 </head>
 <body>
@@ -83,8 +91,8 @@ dialog p {margin:16px 0}
   <div class="intro">
     <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m0-10h6"/></svg></div>
     <h1><span class="th">ลบบัญชีส่วนตัว</span><span class="en">Delete your account</span></h1>
-    <p class="th">การลบบัญชี ThuraGirl ของคุณไม่ปิดบริษัทหรือยกเลิกแผนบริการ สมาชิกคนอื่นยังทำงานต่อได้ตามเดิม</p>
-    <p class="en">Deleting your ThuraGirl account does not close your company or cancel its plan. Other members keep their access.</p>
+    <p class="th">ถ้าบริษัทมีเจ้าของคนอื่น การลบบัญชี ThuraGirl ของคุณจะไม่กระทบบริษัท แผนบริการ หรือสมาชิกคนอื่น</p>
+    <p class="en">If another owner remains, deleting your ThuraGirl account leaves the company, its plan and other members’ access unchanged.</p>
   </div>
   <div class="panel">
     <h2><span class="th">สิ่งที่จะเปลี่ยนไป</span><span class="en">What happens next</span></h2>
@@ -108,24 +116,23 @@ dialog p {margin:16px 0}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h5v13M9 7h2m-2 4h2m-2 10v-5h2v5"/></svg>
       <div>
         <h3><span class="th">หากคุณเป็นเจ้าของคนสุดท้าย</span><span class="en">If you’re the last owner</span></h3>
-        <p class="th">ตรวจทุกบริษัทที่คุณดูแล หากบริษัทใดมีคุณเป็นเจ้าของเพียงคนเดียว ให้โอนสิทธิ์การเป็นเจ้าของก่อน</p>
-        <p class="en">Check each company you manage. Transfer ownership first wherever you’re the only owner.</p>
+        <p class="th">เลือกโอนสิทธิ์ก่อนเพื่อให้บริษัทใช้งานต่อ หรือปิดบริษัทใน ThuraGirl พร้อมยกเลิกแผนและลบบัญชีของคุณ สมาชิกทุกคนจะเสียสิทธิ์เข้าถึง โปรดดาวน์โหลดสมุดบัญชีก่อน</p>
+        <p class="en">Transfer ownership to keep the company open, or close it on ThuraGirl and cancel its plan when you delete your login. Everyone loses access on closure. Download the books first.</p>
       </div>
     </section>
     <button id="review" aria-haspopup="dialog" disabled><span class="th">ตรวจสอบก่อนลบ</span><span class="en">Review deletion</span></button>
-    <p class="status"><span class="th">ขณะนี้ยังส่งคำขอลบผ่านหน้านี้ไม่ได้</span><span class="en">This page can’t accept deletion requests yet.</span></p>
+    <p class="status"><span class="th">การตรวจสอบยังไม่ลบข้อมูล</span><span class="en">Reviewing your account won’t delete any data.</span></p>
   </div>
 </main>
 <dialog aria-labelledby="review-title">
   <h2 id="review-title"><span class="th">ก่อนลบบัญชีส่วนตัว</span><span class="en">Before deleting your account</span></h2>
-  <p class="th">คุณต้องยืนยันตัวตนและตรวจสิทธิ์เจ้าของทุกบริษัทก่อน เมื่อการลบเสร็จแล้ว คุณจะกู้บัญชีนี้คืนไม่ได้</p>
-  <p class="en">You’ll need to verify your identity and check ownership across all companies. Once deleted, this account can’t be restored.</p>
-  <p class="notice"><span class="th">ยังไม่ได้ส่งคำขอ ระบบยังตรวจสอบบัญชีไม่ได้ ข้อมูลของคุณยังอยู่ครบ</span><span class="en">No request has been sent. Account checks are unavailable. Your data is unchanged.</span></p>
-  <form method="dialog" class="actions">
-    <button autofocus><span class="th">ยกเลิก</span><span class="en">Cancel</span></button>
-    <!-- Confirmation stays unavailable until the service verifies identity and ownership. -->
-    <button type="button" disabled><span class="th">ยืนยันลบบัญชี</span><span class="en">Confirm deletion</span></button>
-  </form>
+  <div id="impact"></div>
+  <div id="verification"></div>
+  <p class="notice" role="status" id="notice"></p>
+  <div class="actions">
+    <button id="cancel" autofocus><span class="th">ยกเลิก</span><span class="en">Cancel</span></button>
+    <button id="confirm" disabled><span class="th">ยืนยันลบบัญชี</span><span class="en">Confirm deletion</span></button>
+  </div>
 </dialog>
 <footer>
   <a href="../privacy/"><span class="th">นโยบายความเป็นส่วนตัว</span><span class="en">Privacy policy</span></a>
@@ -148,9 +155,7 @@ dialog p {margin:16px 0}
     setLanguage(button.dataset.lang);
     try { localStorage.setItem('tg.web.lang', button.dataset.lang); } catch {}
   }));
-  const review = document.getElementById('review');
-  review.addEventListener('click', () => document.querySelector('dialog').showModal());
-  review.disabled = false;
 </script>
+<script src="./deletion.js" defer></script>
 </body>
 </html>
