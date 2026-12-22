@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Delete your account · ThuraGirl</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Bricolage Grotesque";src:url(../fonts/bricolage.woff2) format("woff2");font-weight:500 800;font-display:swap}
+  @font-face{font-family:"Mitr";src:url(../fonts/mitr-500-thai.woff2) format("woff2");font-weight:500;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
+  @font-face{font-family:"Manrope";src:url(../fonts/manrope-latin-f2edea8e.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"Anuphan";src:url(../fonts/anuphan.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0E01-0E5B,U+200B-200D,U+25CC}
+:root {
+  color-scheme:light;
+  --bg:#fbfbf9; --card:white; --ink:#0f1514; --text:#42514e; --line:#dfe6e3;
+  --mint:#e3f6f4; --deep:#066e68; --soft:#f1f3f2;
+}
+@media(prefers-color-scheme:dark) {
+  :root {color-scheme:dark; --bg:#101716; --card:#192220; --ink:#f1f7f6; --text:#c0cfcc;
+    --line:#374441; --mint:#173d39; --deep:#7fe3d8; --soft:#25322f}
+}
+* {box-sizing:border-box}
+html[lang=th] .en, html[lang=en] .th {display:none}
+body {margin:auto; max-width:1120px; padding:0 clamp(18px,5vw,64px); background:var(--bg);
+  color:var(--text); font:16px/1.65 Manrope,Anuphan,system-ui,sans-serif}
+header,footer,.actions,.languages {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header {padding:22px 0; border-bottom:1px solid var(--line)}
+img {display:block; max-width:100%; height:auto}
+a {color:var(--deep); text-underline-offset:4px}
+button {cursor:pointer; font:inherit; font-weight:700; border:none; border-radius:32px; padding:12px 22px;
+  color:var(--bg); background:var(--ink); min-height:44px}
+button:disabled {cursor:not-allowed; background:var(--soft); color:var(--text)}
+button:enabled:hover {background:var(--deep); color:var(--bg)}
+:focus-visible {outline:3px solid var(--deep); outline-offset:4px}
+.languages {background:var(--soft); padding:4px; border-radius:32px; gap:2px}
+.languages button {font-size:14px; padding:4px 14px; min-height:36px; background:transparent; color:var(--text)}
+.languages [aria-pressed=true] {background:var(--card); color:var(--ink); box-shadow:0 1px 4px #0002}
+main {display:grid; grid-template-columns:4fr 5fr; align-items:start; gap:clamp(32px,6vw,88px); margin:clamp(44px,8vw,100px) 0}
+h1,h2,h3 {margin:0; color:var(--ink); text-wrap:balance}
+h1,h2 {font-family:"Bricolage Grotesque",Mitr,Anuphan,sans-serif; font-weight:700; line-height:1.08; letter-spacing:-.035em}
+html[lang=th] :is(h1,h2) {font-weight:500; line-height:1.35; letter-spacing:0}
+h1 {font-size:clamp(36px,4.6vw,58px)}
+h2 {font-size:26px}
+h3 {font-size:17px; line-height:1.5}
+p {margin:6px 0 0}
+.intro p {font-size:18px; margin:18px 0}
+svg {flex:none; width:23px; height:23px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; fill:none; color:var(--deep)}
+.badge {display:grid; place-items:center; width:60px; height:60px; background:var(--mint); border-radius:20px; margin-bottom:24px}
+.badge svg {width:31px; height:31px}
+.panel,dialog {border:1px solid var(--line); background:var(--card); color:var(--text); border-radius:26px;
+  padding:clamp(20px,3vw,36px); box-shadow:0 12px 36px #10332c08}
+section {display:flex; align-items:start; gap:16px; padding:21px 0; border-bottom:1px solid var(--line)}
+section svg {margin-top:2px}
+.panel>button {width:100%; margin-top:26px}
+.status {font-size:14px; text-align:center; margin-top:12px}
+footer {flex-wrap:wrap; padding:22px 0 36px; border-top:1px solid var(--line); font-size:14px}
+dialog {width:min(92%,500px); max-height:90dvh}
+dialog::backdrop {background:#07181688}
+dialog p {margin:16px 0}
+.notice {background:var(--mint); color:var(--deep); padding:14px 16px; border-radius:14px}
+.actions {margin-top:24px; flex-wrap:wrap}
+@media(max-width:760px) {
+  main {grid-template-columns:1fr; gap:22px; margin:32px auto; max-width:540px}
+  .intro p {margin:12px 0 0; font-size:16px}
+  .badge {width:48px; height:48px; margin-bottom:16px}
+  .badge svg {width:26px; height:26px}
+  header {padding:14px 0}
+  section {gap:12px; padding:16px 0}
+  .actions button {width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="../"><picture><source media="(prefers-color-scheme:dark)" srcset="../img/logo-night.webp"><img src="../img/logo-day.webp" width="140" height="28" alt="ThuraGirl"></picture></a>
+  <div class="languages" role="group" aria-label="Language / ภาษา">
+    <button lang="th" data-lang="th">ไทย</button><button lang="en" data-lang="en">EN</button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m0-10h6"/></svg></div>
+    <h1><span class="th">ลบบัญชีส่วนตัว</span><span class="en">Delete your account</span></h1>
+    <p class="th">การลบบัญชี ThuraGirl ของคุณไม่ปิดบริษัทหรือยกเลิกแผนบริการ สมาชิกคนอื่นยังทำงานต่อได้ตามเดิม</p>
+    <p class="en">Deleting your ThuraGirl account does not close your company or cancel its plan. Other members keep their access.</p>
+  </div>
+  <div class="panel">
+    <h2><span class="th">สิ่งที่จะเปลี่ยนไป</span><span class="en">What happens next</span></h2>
+    <section>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M8 12h13m-5-5 5 5-5 5"/></svg>
+      <div>
+        <h3><span class="th">ออกจากระบบทุกเครื่อง</span><span class="en">You’ll be signed out everywhere</span></h3>
+        <p class="th">คุณจะเข้าใช้งานทุกบริษัทด้วยบัญชีนี้ไม่ได้อีก และจะไม่ได้รับการแจ้งเตือนในแอป</p>
+        <p class="en">You’ll lose access to all companies under this account and stop receiving app notifications.</p>
+      </div>
+    </section>
+    <section>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6"/></svg>
+      <div>
+        <h3><span class="th">ข้อมูลส่วนตัวและเอกสารบริษัท</span><span class="en">Personal data and company records</span></h3>
+        <p class="th">เราจะลบข้อมูลส่วนตัวหรือทำให้ระบุตัวคุณไม่ได้ โดยเก็บเอกสารบัญชีและภาษีตามระยะเวลาที่กฎหมายกำหนด</p>
+        <p class="en">We’ll delete or anonymize your personal data. Accounting and tax records will be kept for the legally required period.</p>
+      </div>
+    </section>
+    <section>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h5v13M9 7h2m-2 4h2m-2 10v-5h2v5"/></svg>
+      <div>
+        <h3><span class="th">หากคุณเป็นเจ้าของคนสุดท้าย</span><span class="en">If you’re the last owner</span></h3>
+        <p class="th">ตรวจทุกบริษัทที่คุณดูแล หากบริษัทใดมีคุณเป็นเจ้าของเพียงคนเดียว ให้โอนสิทธิ์การเป็นเจ้าของก่อน</p>
+        <p class="en">Check each company you manage. Transfer ownership first wherever you’re the only owner.</p>
+      </div>
+    </section>
+    <button id="review" aria-haspopup="dialog" disabled><span class="th">ตรวจสอบก่อนลบ</span><span class="en">Review deletion</span></button>
+    <p class="status"><span class="th">ขณะนี้ยังส่งคำขอลบผ่านหน้านี้ไม่ได้</span><span class="en">This page can’t accept deletion requests yet.</span></p>
+  </div>
+</main>
+<dialog aria-labelledby="review-title">
+  <h2 id="review-title"><span class="th">ก่อนลบบัญชีส่วนตัว</span><span class="en">Before deleting your account</span></h2>
+  <p class="th">คุณต้องยืนยันตัวตนและตรวจสิทธิ์เจ้าของทุกบริษัทก่อน เมื่อการลบเสร็จแล้ว คุณจะกู้บัญชีนี้คืนไม่ได้</p>
+  <p class="en">You’ll need to verify your identity and check ownership across all companies. Once deleted, this account can’t be restored.</p>
+  <p class="notice"><span class="th">ยังไม่ได้ส่งคำขอ ระบบยังตรวจสอบบัญชีไม่ได้ ข้อมูลของคุณยังอยู่ครบ</span><span class="en">No request has been sent. Account checks are unavailable. Your data is unchanged.</span></p>
+  <form method="dialog" class="actions">
+    <button autofocus><span class="th">ยกเลิก</span><span class="en">Cancel</span></button>
+    <!-- Confirmation stays unavailable until the service verifies identity and ownership. -->
+    <button type="button" disabled><span class="th">ยืนยันลบบัญชี</span><span class="en">Confirm deletion</span></button>
+  </form>
+</dialog>
+<footer>
+  <a href="../privacy/"><span class="th">นโยบายความเป็นส่วนตัว</span><span class="en">Privacy policy</span></a>
+  <a href="mailto:privacy@thuragirl.com">privacy@thuragirl.com</a>
+</footer>
+<script>
+  const languages = document.querySelectorAll('[data-lang]');
+  function setLanguage(lang) {
+    document.documentElement.lang = lang;
+    document.title = document.querySelector('h1 .' + lang).textContent + ' · ThuraGirl';
+    languages.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.lang === lang)));
+  }
+  let initial = navigator.language.startsWith('th') ? 'th' : 'en';
+  try {
+    const saved = localStorage.getItem('tg.web.lang');
+    if (saved === 'th' || saved === 'en') initial = saved;
+  } catch {}
+  setLanguage(initial);
+  languages.forEach(button => button.addEventListener('click', () => {
+    setLanguage(button.dataset.lang);
+    try { localStorage.setItem('tg.web.lang', button.dataset.lang); } catch {}
+  }));
+  const review = document.getElementById('review');
+  review.addEventListener('click', () => document.querySelector('dialog').showModal());
+  review.disabled = false;
+</script>
+</body>
+</html>
