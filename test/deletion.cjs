@@ -10,6 +10,31 @@ const assert = require('node:assert/strict');
           : {},
     );
     try {
+      if (process.env.DASHBOARD && process.env.PUBLIC_SITE) {
+        for (const fromDashboard of [true, false]) {
+          const origin = fromDashboard ? process.env.DASHBOARD : process.env.PUBLIC_SITE;
+          const page = await b.newPage({ locale: fromDashboard ? 'en' : 'th', colorScheme: fromDashboard ? 'light' : 'dark' });
+          page.setDefaultTimeout(3500);
+          await page.route('**/*', route => route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+          if (fromDashboard) {
+            await page.goto(origin + '/dashboard/#/demo');
+            await page.click('#b-co');
+            await page.getByText('Account settings', { exact: true }).first().click();
+            await page.getByText('Security', { exact: true }).first().click();
+            await page.getByText('Review account deletion', { exact: true }).click();
+            await page.waitForURL(origin + '/web/delete-account/');
+          } else await page.goto(origin + '/delete-account/');
+          await page.waitForSelector('#review:enabled');
+          assert.ok(await page.evaluate(async () => {
+            await document.fonts.ready;
+            return [...document.images].every(img => img.complete && img.naturalWidth > 0)
+              && [...document.fonts].some(font => font.status === 'loaded')
+              && [...document.fonts].every(font => font.status !== 'error');
+          }));
+          console.log(engine.name(),new URL(page.url()).pathname,'logo and fonts ok');
+          await page.close();
+        }
+      }
       for (const [lang, width, mode] of [
         ['en', 1280, 'mixed'],
         ['th', 390, 'mixed'],
@@ -17,6 +42,9 @@ const assert = require('node:assert/strict');
         ['th', 390, 'disabled'],
         ['en', 390, 'shared'],
         ['en', 768, 'stale'],
+        ['en', 390, 'transfer'],
+        ['en', 390, 'mfa'],
+        ['en', 390, 'passkey'],
         ['th', 360, 'missing'],
       ]) {
         const p = await b.newPage({
@@ -27,7 +55,7 @@ const assert = require('node:assert/strict');
         p.setDefaultTimeout(2000);
         const id = '12345678-1111-4111-8111-123456789012',
           rev = 'a'.repeat(64);
-        let deleted = 0;
+        let deleted = 0, promoted = false;
         const log = [],
           errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
@@ -38,18 +66,34 @@ const assert = require('node:assert/strict');
             status = 200;
           if (path.endsWith('/me/deletion')) {
             json = {
-              proof: 'password',
+              proof: mode === 'passkey' ? 'second_step' : 'password',
               enabled: mode !== 'disabled',
               revision: rev,
               heldUntil: mode === 'hold' ? '2026-12-27T00:00:00Z' : null,
               companies: [
                 { name: 'Shared Co', id: id.replace(/^1/, '2'), members: 2, role: 'owner', soleOwner: false },
-                ...(mode === 'shared' ? [] : [{ name: 'Sole Co', members: 3, id, soleOwner: true, role: 'owner' }]),
+                ...(mode === 'shared' || promoted ? [] : [{ name: 'Sole Co', members: 3, id, soleOwner: true, role: 'owner' }]),
               ],
             };
             if (mode === 'missing') status = 404;
+            if (mode === 'mfa') {status = 403; json = {error:{code:'MFA_SETUP_REQUIRED'}};}
+          } else if (path.endsWith('/members')) {
+            json = {you:{changesRoles:true}, members:[{memberId:id,you:false,role:'staff',email:'person@example.test'}]};
+          } else if(path.endsWith('/members/' + id)) {
+            assert.equal(r.request().method(),'PATCH');
+            assert.deepEqual(r.request().postDataJSON(),{role:'owner'});
+            promoted = true;
+            json = {memberId:id,role:'owner'};
+          } else if(path.endsWith('/passkey/reauth/options')) {
+            json = {challenge:'AA'};
+
           } else if (path.endsWith('/exports')) json = { id, state: 'ready', missing: 0, parts: [{ number: 1 }] };
-          else if (path.endsWith('/download')) json = { url: 'https://example.test/books.zip' };
+          else if (path.endsWith('/download')) {
+            if (log.filter(item => item === path).length === 1) {
+              status = 403;
+              json = { error: { code: 'REAUTH_REQUIRED' } };
+            } else json = { url: 'https://example.test/books.zip' };
+          }
           else if (path === '/api/me') {
             assert.equal(r.request().method(), 'DELETE');
             assert.deepEqual(r.request().postDataJSON(), {
@@ -75,7 +119,20 @@ const assert = require('node:assert/strict');
         await p.click('#review');
         const dlg = p.getByRole('dialog');
         await dlg.waitFor();
-        if (mode === 'missing') {
+        if (mode === 'mfa') {
+          await dlg.getByText(/Set up two-step/).waitFor();
+          assert.ok(await p.isDisabled('#confirm'));
+        } else if (mode === 'transfer') {
+          await p.click('[data-team]');
+          await p.selectOption('[data-member]', id);
+          await p.fill('#proof','mock');
+          assert.ok(await p.isDisabled('[data-promote]'));
+          await p.check('[data-approve]');
+          await p.click('[data-promote]');
+          await p.waitForFunction(()=>!document.querySelector('[data-team]') && document.querySelector('#proof'));
+          assert.ok(promoted);
+          assert.equal(deleted,0);
+        } else if (mode === 'missing') {
           await dlg.getByText(/ยังไม่ได้ส่งคำขอ/).waitFor();
           assert.equal(deleted, 0);
         } else {
@@ -83,15 +140,26 @@ const assert = require('node:assert/strict');
           assert.ok(await dlg.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
           if (['hold', 'disabled'].includes(mode)) assert.ok(await p.isDisabled('#confirm'));
           else {
-            await p.fill('#proof', 'mock-value');
+            if(mode==='passkey'){
+              await p.evaluate(() => {
+                window.PublicKeyCredential = {parseRequestOptionsFromJSON: options => options};
+                Object.defineProperty(navigator,'credentials',{value:{get: async()=>({toJSON:()=>({response:{}})})}});
+              });
+              await p.check('#passkey');
+            } else await p.fill('#proof', 'mock-value');
             if (mode !== 'shared') {
               assert.ok(await p.isDisabled('#confirm'));
-              await p.check('[type=checkbox]');
+              await p.check('#impact article > label > [type=checkbox]');
             }
             if (mode === 'mixed') {
               await p.click('[data-export]');
               await p.click('[data-download]');
+              await p.getByText(/Verify again to download|ยืนยันอีกครั้งเพื่อดาวน์โหลด/).waitFor();
+              await p.fill('#proof', 'mock-reverify');
+              await p.click('[data-download]');
+              assert.equal(log.filter(path => path.endsWith('/exports')).length, 1);
               await p.waitForFunction(() => document.querySelector('a[href*="books.zip"]'));
+              assert.deepEqual(log.slice(-2).map(item=>item.split('/').at(-1)), ['reauth','download']);
               await p.fill('#proof', 'mock-again');
             }
             await p.click('#confirm');
@@ -101,7 +169,7 @@ const assert = require('node:assert/strict');
               .first()
               .waitFor();
             assert.equal(deleted, 1);
-            assert.equal(log.at(-2), '/api/auth/reauth');
+            assert.equal(log.at(-2),mode==='passkey'?'/api/auth/passkey/reauth/verify':'/api/auth/reauth');
           }
         }
         assert.deepEqual(errors, []);
