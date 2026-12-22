@@ -161,6 +161,7 @@
         return;
       }
       busy = true;
+      checks.forEach(box => { box.disabled = true; });
       validate();
       try {
         const data = key.checked ? passkey('reauth') : api('auth/reauth', 'POST', { [view.proof === 'password' ? 'password' : 'code']: proof.value });
@@ -179,6 +180,7 @@
       } finally {
         if (!signal.aborted) {
           busy = false;
+          checks.forEach(box => { box.disabled = false; });
           validate();
         }
         if (sending) {
@@ -217,12 +219,16 @@
           ack.onchange = () => { promote.disabled = !select.value || !ack.checked; };
           promote.onclick = () => {
             const member = select.value;
-            if (!ack.checked || !uuid.test(member)) return;
+            if (busy || !allowed || !ack.checked || !uuid.test(member)) return;
+            select.disabled = ack.disabled = promote.disabled = true;
             verified(async () => {
-              select.disabled = ack.disabled = promote.disabled = cancel.disabled = sending = true;
+              if (!ack.checked || select.value !== member) throw 409;
+              cancel.disabled = sending = true;
               const result = await api(path + '/' + member, 'PATCH', { role:'owner' });
               if (result.role !== 'owner' || result.memberId !== member) throw 409;
               await load();
+            }).finally(() => {
+              if (!signal.aborted) select.disabled = ack.disabled = promote.disabled = false;
             });
           };
         } catch (e) {
@@ -245,22 +251,29 @@
             if (!Number.isSafeInteger(part.number) || part.number < 1) throw 400;
             const dl = add(out, 'button', t('สร้างลิงก์ดาวน์โหลดไฟล์ ', 'Get download link ') + part.number);
             dl.dataset.download = part.number;
+            let link;
             const download = async () => {
+              if (dl.disabled) return;
+              dl.disabled = true;
               try {
                 const grant = await api(path + '/' + file.id + '/parts/' + part.number + '/download');
                 const url = new URL(grant.url);
                 if (url.protocol !== 'https:' || url.username || url.password) throw 400;
-                const link = add(out, 'a', t('ดาวน์โหลดสมุดบัญชี ', 'Download books ') + part.number);
+                link?.remove();
+                link = add(out, 'a', t('ดาวน์โหลดสมุดบัญชี ', 'Download books ') + part.number);
                 link.href = url.href;
                 link.rel = 'noreferrer noopener';
                 link.target = '_blank';
-                dl.disabled = true;
+                dl.onclick = download;
+                dl.textContent = t('สร้างลิงก์ใหม่ ', 'Renew link ') + part.number;
               } catch (e) {
                 if (signal.aborted) return;
                 if (e === 'REAUTH_REQUIRED') {
                   dl.textContent = t('ยืนยันอีกครั้งเพื่อดาวน์โหลดไฟล์เดิม ', 'Verify again to download this part ') + part.number;
                   dl.onclick = () => verified(download);
                 } else notice.textContent = failure(e);
+              } finally {
+                dl.disabled = false;
               }
             };
             dl.onclick = download;
@@ -294,7 +307,7 @@
         ),
       );
       if (view.heldUntil === null) {
-        transfer(row, company.id);
+        if (allowed) transfer(row, company.id);
         archive(row, company.id);
       }
       const label = add(row, 'label'),

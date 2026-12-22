@@ -55,7 +55,8 @@ const assert = require('node:assert/strict');
         p.setDefaultTimeout(2000);
         const id = '12345678-1111-4111-8111-123456789012',
           rev = 'a'.repeat(64);
-        let deleted = 0, promoted = false;
+        let deleted = 0, promoted = false, release;
+        const waitForAuth = new Promise(resolve => {release=resolve});
         const log = [],
           errors = [];
         p.on('pageerror', (e) => errors.push(e.message));
@@ -105,6 +106,7 @@ const assert = require('node:assert/strict');
             json = { status: 'deleted' };
             if (mode === 'stale') status = 409;
           }
+          if(mode==='transfer' && path.endsWith('/reauth')) await waitForAuth;
           await r.fulfill({ json, status });
         });
         const root = require('node:path').resolve(__dirname, '..', lang === 'th' ? 'web' : 'site/public');
@@ -129,6 +131,10 @@ const assert = require('node:assert/strict');
           assert.ok(await p.isDisabled('[data-promote]'));
           await p.check('[data-approve]');
           await p.click('[data-promote]');
+          try {
+            assert.ok(await p.isDisabled('[data-member]'));
+            assert.ok(await p.isDisabled('[data-approve]'));
+          } finally {release();}
           await p.waitForFunction(()=>!document.querySelector('[data-team]') && document.querySelector('#proof'));
           assert.ok(promoted);
           assert.equal(deleted,0);
@@ -138,7 +144,10 @@ const assert = require('node:assert/strict');
         } else {
           await dlg.getByText(/Shared Co/).waitFor();
           assert.ok(await dlg.evaluate((e) => e.scrollWidth <= e.clientWidth + 1));
-          if (['hold', 'disabled'].includes(mode)) assert.ok(await p.isDisabled('#confirm'));
+          if (['hold', 'disabled'].includes(mode)) {
+            assert.ok(await p.isDisabled('#confirm'));
+            assert.equal(await p.locator('[data-team]').count(),0);
+          }
           else {
             if(mode==='passkey'){
               await p.evaluate(() => {
@@ -160,6 +169,7 @@ const assert = require('node:assert/strict');
               assert.equal(log.filter(path => path.endsWith('/exports')).length, 1);
               await p.waitForFunction(() => document.querySelector('a[href*="books.zip"]'));
               assert.deepEqual(log.slice(-2).map(item=>item.split('/').at(-1)), ['reauth','download']);
+              assert.ok(await p.isEnabled('[data-download]'));
               await p.fill('#proof', 'mock-again');
             }
             await p.click('#confirm');
